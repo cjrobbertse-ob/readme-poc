@@ -16,25 +16,383 @@ metadata:
 
 ### Step: Welcome
 
-| Setting     | Value                           |
-| ----------- | ------------------------------- |
-| Shown by    | Provider                        |
-| Screen type | Information                     |
-| Guidance    | Start with the customer benefit |
-| Button      | Continue → Choose your bank     |
+| Setting     | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shown by    | Lumen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Screen type | Information                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Guidance    | **Your money, in one place**<br /><br />See your balances and spending together, without switching between banking apps.<br /><br />**Read only** - No payment permission<br />**Your Choice** - Pick accounts at your bank<br /><br />**You stay in control**<br />You decide which accounts to share.  You can disconnect Open Banking connected accounts whenever you want.<br /><br />**Who provides the service?**<br />**Lumen is a fictional account information provider.  All names and data in this demo are examples.**<br /><br />**How is this secure?**<br />This is only a simulation. In a live journey, your bank authenticates you using its usual methods and does not share your login credentials with the provider. |
+| Button      | Continue → Choose your bank                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 See your balances and spending together, without switching between banking apps.
 
 ### Step: Choose your bank
 
-| Setting     | Value                              |
-| ----------- | ---------------------------------- |
-| Shown by    | Provider                           |
-| Screen type | Form                               |
-| Guidance    | Choose the bank before AIS consent |
-| Button      | Continue → Choose what to share    |
+| Setting     | Value                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| Shown by    | Lumen                                                                                               |
+| Screen type | Form                                                                                                |
+| Guidance    | **Choose your bank**<br />We will build the data request around the information your bank supports. |
+| Button      | Continue → Choose what to share                                                                     |
 
 We will tailor the data request to your bank.
+
+### Step: Share your account information
+
+<Table>
+  <thead>
+    <tr>
+      <th>
+        Setting
+      </th>
+
+      <th>
+        Value
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        Shown by
+      </td>
+
+      <td>
+        Lumen
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Screen type
+      </td>
+
+      <td>
+        Information
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Guidance
+      </td>
+
+      <td>
+        **Share your account information**
+        You are giving permission to Lumen, not granting permission to make payments.<br /><br />**Why share?**<br />To provide a personal finance service, we analyse your income and spending. You get a consolidated view and, if you choose, a regular bills forecast.<br /><br />
+
+        **What will be shared?**<br /><br />Your Account Details<br />Identify your accounts and show your available balances.
+
+        - Your account name, number and sort-code
+        - Your account balance
+
+        **Your Account Transactions**<br /><br />Understand income and spending over the last 90 days.<br /><br />Details of your transactions<br /><br />
+        **Your Regular Payments (optional)**<br />
+        Add upcoming regular payments to your budget forecast.
+
+        Your Standing Orders
+        Your Direct Debits
+
+        Include regular payments
+        Turn off to use spending analysis without a bills forecast.<br /><br />For how long?<br />Bank    Cedar Bank<br />Transaction history    Previous 90 days<br />Access    Ongoing until disconnected<br />Reconfirm with Lumen    At least every 90 days<br /><br />
+
+        Who else sees the data?<br /><br />No onward sharing is included in this account-sharing request. Optional partner insights are a separate example in Connections & lifecycle. Read the fictional privacy notice below.
+
+        Example privacy notice<br />
+        Lumen uses the account information to deliver the requested service under the example service contract. No advertising sale or onward sharing is part of this journey. Live providers must establish their actual processing basis, recipients, retention and customer rights.
+
+        <br />
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Button
+      </td>
+
+      <td>
+        Continue → Allow data sharing
+      </td>
+    </tr>
+  </tbody>
+</Table>
+
+### Step: Continue to bank
+
+<Table>
+  <thead>
+    <tr>
+      <th>
+        Setting
+      </th>
+
+      <th>
+        Value
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        Shown by
+      </td>
+
+      <td>
+        Lumen
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Screen type
+      </td>
+
+      <td>
+        Information
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Guidance
+      </td>
+
+      <td>
+        Continue to \[Bank Name]<br />You are leaving Lumen to authenticate in your bank's app.
+
+        What happens next?
+
+        1. Authenticate using your usual bank method.
+
+        2. Select the account(s) there.
+
+        3. Return to Lumen for the result.
+
+        No real redirection takes place. Use the button below to simulate the hand-off at your own pace.
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Button
+      </td>
+
+      <td>
+        Continue → Continue to \[Bank Name]
+      </td>
+    </tr>
+  </tbody>
+</Table>
+
+### Step: Sign in to your bank
+
+<Table>
+  <thead>
+    <tr>
+      <th>
+        Setting
+      </th>
+
+      <th>
+        Value
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        Shown by
+      </td>
+
+      <td>
+        Lumen
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Screen type
+      </td>
+
+      <td>
+        Information
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Guidance
+      </td>
+
+      <td>
+        Sign in to your bank
+        Lumen is requesting access. Sign in using your normal bank method.
+
+        Your bank's authentication<br /><br />Bank app: the customer's usual biometric or other supported SCA method.
+
+        Authentication is simulated by a button. No password, passcode, device factor or biometric is collected.
+
+        The bank does not ask you to consent to AIS again. After sign-in, choose the accounts to share.
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Button
+      </td>
+
+      <td>
+        Continue → Simulate bank authentication<br />or Cancel request
+      </td>
+    </tr>
+  </tbody>
+</Table>
+
+### Step: Choose accounts to share
+
+<Table>
+  <thead>
+    <tr>
+      <th>
+        Setting
+      </th>
+
+      <th>
+        Value
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        Shown by
+      </td>
+
+      <td>
+        \[Bank Name]
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Screen type
+      </td>
+
+      <td>
+        Form
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Guidance
+      </td>
+
+      <td>
+        Choose accounts to share
+        Select the accounts Lumen will be able to access. This is account selection, not a second consent request.
+
+        Current account
+        Cedar Bank / \*\*\*\* 1042
+        Available balance: GBP 1,240.00
+
+        Joint household account
+        Cedar Bank / \*\*\*\* 2043
+        Available balance: GBP 840.00
+
+        Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.
+        View requested data (optional)
+        Your Account Details
+        Your Account Transactions
+        Your Regular Payments (optional)
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Button
+      </td>
+
+      <td>
+        Continue → Continue with selected accounts
+      </td>
+    </tr>
+  </tbody>
+</Table>
+
+### Step: Redirect from bank
+
+<Table>
+  <thead>
+    <tr>
+      <th>
+        Setting
+      </th>
+
+      <th>
+        Value
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        Shown by
+      </td>
+
+      <td>
+        \[Bank Name]
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Screen type
+      </td>
+
+      <td>
+        Information
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Guidance
+      </td>
+
+      <td>
+        Returning to Lumen<br />Your session with \[Bank Name] is closed.
+
+        Stay informed<br />The provider will display the actual result of your request, not assume completion from the redirect alone.
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        Button
+      </td>
+
+      <td>
+        Continue → Return to Lumen
+      </td>
+    </tr>
+  </tbody>
+</Table>
+
+### Step: Accounts connected
+
+| Setting     | Value                                                                                                                                                                                                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shown by    | Lumen                                                                                                                                                                                                                                                                                                                                      |
+| Screen type | Information                                                                                                                                                                                                                                                                                                                                |
+| Guidance    | Accounts connected<br />Bank     \[Bank Name]<br />Accounts    \[selected accounts from earlier step]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
+| Button      | Continue → Restart journey                                                                                                                                                                                                                                                                                                                 |
+
+<br />
 
 ### Questions
 
