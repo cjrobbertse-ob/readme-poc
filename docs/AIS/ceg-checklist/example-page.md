@@ -388,10 +388,10 @@ We will tailor the data request to your bank.
 
 ### Questions
 
-| Question          | Answer type | Options                                                                                                                                                                                              | Required? | Error message                            |
-| ----------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------- |
-| Your bank         | Choice      | Birch Bank, Meadow Bank                                                                                                                                                                              | Yes       | Choose a bank to continue.               |
-| Accounts to share | Choice      | Current Account /xxxx1066 Balance £271.04 and Savings Account /xxxx2012  Balance £836.50 OR<br />Current Account /xxxx1939 Balance £1,925.09 and Instant Savings Account /xxxx1485 Balance £5,200.00 | Yes       | Choose one or more accounts to continue. |
+| Question          | Answer type | Options                                                                                                                                                                                              | Required?                                                            | Error message                            |
+| ----------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
+| Your bank         | Choice      | Birch Bank, Meadow Bank                                                                                                                                                                              | Yes                                                                  | Choose a bank to continue.               |
+| Accounts to share | Choice      | Current Account /xxxx1066 Balance £271.04 and Savings Account /xxxx2012  Balance £836.50 OR<br />Current Account /xxxx1939 Balance £1,925.09 and Instant Savings Account /xxxx1485 Balance £5,200.00 | Yes, but only the accounts related to the bank selected at Your Bank | Choose one or more accounts to continue. |
 
 ### Branches
 
