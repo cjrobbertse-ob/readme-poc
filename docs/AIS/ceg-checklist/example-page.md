@@ -32,7 +32,7 @@ See your balances and spending together, without switching between banking apps.
 | Shown by    | Lumen                                                                                               |
 | Screen type | Form                                                                                                |
 | Guidance    | **Choose your bank**<br />We will build the data request around the information your bank supports. |
-| Button      | Continue → Choose what to share                                                                     |
+| Button      | Continue → Share your account information |
 
 We will tailor the data request to your bank.
 
@@ -109,7 +109,7 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue → Allow data sharing
+        Allow data sharing → Continue to bank
       </td>
     </tr>
   </tbody>
@@ -177,7 +177,7 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue → Continue to \[Bank Name]
+        Continue to \[Bank Name] → Sign in to your bank
       </td>
     </tr>
   </tbody>
@@ -242,13 +242,23 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue → Simulate bank authentication<br />or Cancel request
+        Simulate bank authentication → Birch Bank accounts
       </td>
+    </tr>
+
+    <tr>
+      <td>Cancel button</td>
+      <td>Cancel request</td>
+    </tr>
+
+    <tr>
+      <td>Cancel goes to</td>
+      <td>Request cancelled</td>
     </tr>
   </tbody>
 </Table>
 
-### Step: Choose accounts to share
+### Step: Birch Bank accounts
 
 <Table>
   <thead>
@@ -292,8 +302,6 @@ We will tailor the data request to your bank.
       <td>
         **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.
 
-        \[Insert Account Selection for accounts at the bank already selected]
-
         Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.
 
         - View requested data (optional)
@@ -309,11 +317,20 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue → Continue with selected accounts
+        Continue with selected accounts → Redirect from bank
       </td>
     </tr>
   </tbody>
 </Table>
+
+### Step: Meadow Bank accounts
+
+| Setting | Value |
+| --- | --- |
+| Shown by | Meadow Bank |
+| Screen type | Form |
+| Guidance | **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.<br /><br />Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.<br /><br />**View requested data (optional)**<br />- Your Account Details<br />- Your Account Transactions<br />- Your Regular Payments (optional) |
+| Button | Continue with selected accounts → Redirect from bank |
 
 ### Step: Redirect from bank
 
@@ -369,7 +386,7 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue → Return to Lumen
+        Return to Lumen → Accounts connected
       </td>
     </tr>
   </tbody>
@@ -377,29 +394,58 @@ We will tailor the data request to your bank.
 
 ### Step: Accounts connected
 
-| Setting     | Value                                                                                                                                                                                                                                                                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shown by    | Lumen                                                                                                                                                                                                                                                                                                                                          |
-| Screen type | Information                                                                                                                                                                                                                                                                                                                                    |
-| Guidance    | **Accounts connected**<br />Bank     \[Bank Name]<br />Accounts    \[selected accounts from earlier step]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
-| Button      | Continue → Restart journey                                                                                                                                                                                                                                                                                                                     |
+| Setting | Value |
+| --- | --- |
+| Shown by | Lumen |
+| Screen type | Result |
+| Guidance | **Accounts connected**<br />Bank     \[Bank Name]<br />Accounts    \[Accounts to share at Birch Bank]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
+| Button | Restart journey |
+
+### Step: Meadow Bank result
+
+| Setting | Value |
+| --- | --- |
+| Shown by | Lumen |
+| Screen type | Result |
+| Guidance | **Accounts connected**<br />Bank     \[Bank Name]<br />Accounts    \[Accounts to share at Meadow Bank]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
+| Button | Restart journey |
+
+### Step: Bank unavailable
+
+| Setting | Value |
+| --- | --- |
+| Shown by | Lumen |
+| Screen type | Problem |
+| Guidance | **Bank unavailable**<br />Lumen couldn’t continue with \[Bank Name]. No accounts were connected. |
+| Button | Restart journey |
+
+### Step: Request cancelled
+
+| Setting | Value |
+| --- | --- |
+| Shown by | Lumen |
+| Screen type | Problem |
+| Guidance | **Request cancelled**<br />You cancelled the request at your bank. No accounts were connected or shared with Lumen. |
+| Button | Restart journey |
 
 <br />
 
 ### Questions
 
-| Question          | Answer type | Options                                                                                                                                                                                     | Required?                                                                   | Error message                            |
-| ----------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
-| Choose your bank  | Choice      | Birch Bank, Meadow Bank                                                                                                                                                                     | Yes                                                                         | Choose a bank to continue.               |
-| Accounts to share | Choice      | Current Account /xxxx1066 Balance £271.04 and Savings Account /xxxx2012  Balance £836.50, Current Account /xxxx1939 Balance £1925.09 and Instant Savings Account /xxxx1485 Balance £5200.00 | Yes, but only the accounts related to the bank selected at Choose Your Bank | Choose one or more accounts to continue. |
+| Step | Question | Answer type | Options | Required? | Error message |
+| --- | --- | --- | --- | --- | --- |
+| Choose your bank | Choose your bank | Choice | Birch Bank, Meadow Bank | Yes | Choose a bank to continue. |
+| Birch Bank accounts | Accounts to share at Birch Bank | Choices | Current Account /xxxx1066 — Balance £271.04, Savings Account /xxxx2012 — Balance £836.50 | Yes | Choose one or more accounts to continue. |
+| Meadow Bank accounts | Accounts to share at Meadow Bank | Choices | Current Account /xxxx1939 — Balance £1925.09, Instant Savings Account /xxxx1485 — Balance £5200.00 | Yes | Choose one or more accounts to continue. |
 
 ### Branches
 
-| If                             | Then go to                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Scenario is "Bank unavailable" | Bank unavailable                                                                               |
-| Your bank is \[Birch Bank]     | Current Account /xxxx1066 Balance £271.04, Savings Account /xxxx2012  Balance £836.50          |
-| Your bank is \[Meadow Bank]    | Current Account /xxxx1939 Balance £1925.09, Instant Savings Account /xxxx1485 Balance £5200.00 |
+| Step | If | Then go to |
+| --- | --- | --- |
+| Choose your bank | Scenario is "Bank unavailable" | Bank unavailable |
+| Sign in to your bank | Choose your bank is Birch Bank | Birch Bank accounts |
+| Sign in to your bank | Choose your bank is Meadow Bank | Meadow Bank accounts |
+| Redirect from bank | Choose your bank is Meadow Bank | Meadow Bank result |
 
 ### How it works for authors
 
