@@ -290,11 +290,9 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request. \[Agent: put each account detail in a separate box with a tick box to click to the left of each account]
+        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.
 
-        Current account<br />\[Bank Name] / \*\*\*\* 1042<br />Available balance: GBP 1,240.00
-
-        Joint household account<br />\[Bank Name] / \*\*\*\* 2043<br />Available balance: GBP 840.00
+        \[Insert Account Selection for accounts at the bank already selected]
 
         Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.
 
