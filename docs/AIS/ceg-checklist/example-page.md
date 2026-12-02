@@ -157,9 +157,9 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Continue to \[Bank Name]<br />You are leaving Lumen to authenticate in your bank's app.
+        **Continue to \[Bank Name]**<br />You are leaving Lumen to authenticate in your bank's app.
 
-        What happens next?
+        **What happens next?**
 
         1. Authenticate using your usual bank method.
 
@@ -167,7 +167,7 @@ We will tailor the data request to your bank.
 
         3. Return to Lumen for the result.
 
-        No real redirection takes place. Use the button below to simulate the hand-off at your own pace.
+        Note: No real redirection takes place. Use the button below to simulate the hand-off at your own pace.
       </td>
     </tr>
 
@@ -225,10 +225,10 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Sign in to your bank
+        **Sign in to your bank**
         Lumen is requesting access. Sign in using your normal bank method.
 
-        Your bank's authentication<br /><br />Bank app: the customer's usual biometric or other supported SCA method.
+        **Your bank's authentication**<br /><br />\[Bank Name] app: the customer's usual biometric or other supported SCA method.
 
         Authentication is simulated by a button. No password, passcode, device factor or biometric is collected.
 
@@ -290,22 +290,19 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Choose accounts to share
+        **Choose accounts to share**
         Select the accounts Lumen will be able to access. This is account selection, not a second consent request.
 
-        Current account
-        Cedar Bank / \*\*\*\* 1042
-        Available balance: GBP 1,240.00
+        Current account<br />\[Bank Name] / \*\*\*\* 1042<br />Available balance: GBP 1,240.00
 
-        Joint household account
-        Cedar Bank / \*\*\*\* 2043
-        Available balance: GBP 840.00
+        Joint household account<br />\[Bank Name] / \*\*\*\* 2043<br />Available balance: GBP 840.00
 
         Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.
-        View requested data (optional)
-        Your Account Details
-        Your Account Transactions
-        Your Regular Payments (optional)
+
+        - View requested data (optional)
+        - Your Account Details
+        - Your Account Transactions
+        - Your Regular Payments (optional)
       </td>
     </tr>
 
@@ -363,9 +360,9 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        Returning to Lumen<br />Your session with \[Bank Name] is closed.
+        **Returning to Lumen**<br />Your session with \[Bank Name] is closed.
 
-        Stay informed<br />The provider will display the actual result of your request, not assume completion from the redirect alone.
+        **Stay informed**<br />The provider will display the actual result of your request, not assume completion from the redirect alone.
       </td>
     </tr>
 
@@ -383,12 +380,12 @@ We will tailor the data request to your bank.
 
 ### Step: Accounts connected
 
-| Setting     | Value                                                                                                                                                                                                                                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Shown by    | Lumen                                                                                                                                                                                                                                                                                                                                      |
-| Screen type | Information                                                                                                                                                                                                                                                                                                                                |
-| Guidance    | Accounts connected<br />Bank     \[Bank Name]<br />Accounts    \[selected accounts from earlier step]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
-| Button      | Continue → Restart journey                                                                                                                                                                                                                                                                                                                 |
+| Setting     | Value                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shown by    | Lumen                                                                                                                                                                                                                                                                                                                                          |
+| Screen type | Information                                                                                                                                                                                                                                                                                                                                    |
+| Guidance    | **Accounts connected**<br />Bank     \[Bank Name]<br />Accounts    \[selected accounts from earlier step]<br />Access    Ongoing until disconnected<br />Reconfirm at Lumen by    7 Feb 2027<br /><br />Find and disconnect accounts in Lumen's Open Banking connected accounts. A new bank login is not automatically required every 90 days. |
+| Button      | Continue → Restart journey                                                                                                                                                                                                                                                                                                                     |
 
 <br />
 
