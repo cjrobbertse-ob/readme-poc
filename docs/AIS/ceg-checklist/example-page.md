@@ -390,9 +390,10 @@ We will tailor the data request to your bank.
 
 ### Questions
 
-| Question  | Answer type | Options                 | Required? | Error message              |
-| --------- | ----------- | ----------------------- | --------- | -------------------------- |
-| Your bank | Choice      | Birch Bank, Meadow Bank | Yes       | Choose a bank to continue. |
+| Question          | Answer type | Options                                                                                                                                                  | Required? | Error message                            |
+| ----------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------- |
+| Your bank         | Choice      | Birch Bank, Meadow Bank                                                                                                                                  | Yes       | Choose a bank to continue.               |
+| Accounts to share | Choice      | If Birch Bank, Current Account /xxxx1066 and Savings Account /xxxx2012.  If Meadow Bank, Current Account /xxxx1939 and Instant Savings Account /xxxx1485 | Yes       | Choose one or more accounts to continue. |
 
 ### Branches
 
