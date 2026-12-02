@@ -395,9 +395,11 @@ We will tailor the data request to your bank.
 
 ### Branches
 
-| If                             | Then go to       |
-| ------------------------------ | ---------------- |
-| Scenario is "Bank unavailable" | Bank unavailable |
+| If                             | Then go to                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Scenario is "Bank unavailable" | Bank unavailable                                                                               |
+| Your bank is \[Birch Bank]     | Current Account /xxxx1066 Balance £271.04, Savings Account /xxxx2012  Balance £836.50          |
+| Your bank is \[Meadow Bank]    | Current Account /xxxx1939 Balance £1925.09, Instant Savings Account /xxxx1485 Balance £5200.00 |
 
 ### How it works for authors
 
