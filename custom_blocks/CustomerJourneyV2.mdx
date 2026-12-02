@@ -1,0 +1,1768 @@
+---
+name: CustomerJourneyV2
+---
+import { useState, useEffect, useRef, useId } from "react";
+
+export const CJ2IconPaths = {
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  back: "M19 12H5m6-6-6 6 6 6",
+  check: "m5 12 4 4L19 6",
+  lock: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3",
+  wallet: "M3 5h17v15H3zM3 5V3h14v2m-2 6h6v5h-6z",
+  card: "M3 5h18v14H3zM3 9h18M6 15h4",
+  repeat: "m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4m14-1v3a2 2 0 0 1-2 2H3",
+  sliders: "M4 7h16M4 17h16M8 4v6m8 4v6",
+  bank: "m3 8 9-5 9 5H3m2 13h14M6 11v7m6-7v7m6-7v7",
+  info: "M12 11v6m0-10v1",
+  help: "M8 8a4 4 0 1 1 7 2c-2 1-3 2-3 4m0 3v1",
+  search: "M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
+  close: "m6 6 12 12M6 18 18 6",
+  clock: "M12 6v6l4 2",
+  finger: "M8 10a4 4 0 0 1 8 0v3m-8-3v4a8 8 0 0 1-2 5m6-9v5a11 11 0 0 1-1 5m9-10a8 8 0 0 0-16 0v3m12 3a15 15 0 0 1-1 6",
+  document: "M6 2h8l4 4v16H6zM14 2v5h4M9 11h6m-6 4h6",
+  bell: "M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3m5 3h4",
+  external: "M14 3h7v7m0-7L10 14M10 3H3v18h18v-7",
+};
+
+export const CJ2Icons = Object.keys(CJ2IconPaths);
+
+export const CJ2Icon = ({ name = "arrow", size = 20, ...props }) => {
+  const paths = CJ2IconPaths;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{["info", "help", "clock"].includes(name) && <circle cx="12" cy="12" r="10" />}<path d={paths[name] || paths.arrow} /></svg>;
+};
+
+export const CJ2Entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…", pound: "£", euro: "€" };
+
+export const CJ2Decode = (text) => String(text ?? "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity) => {
+  if (entity[0] !== "#") return CJ2Entities[entity.toLowerCase()] ?? match;
+  const code = entity[1].toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+  return code === 160 ? " " : String.fromCodePoint(code);
+});
+
+export const CJ2Tokens = (input) => {
+  const text = String(input ?? "");
+  const out = [];
+  let buffer = "";
+  const flush = () => {
+    if (buffer) out.push({ type: "text", text: CJ2Decode(buffer) });
+    buffer = "";
+  };
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    const rest = text.slice(i);
+    if (c === "\\" && /[\\`*_{}[\]()#+\-.!|<>~]/.test(text[i + 1] || "")) {
+      buffer += text[i + 1];
+      i += 2;
+      continue;
+    }
+    if (c === "`") {
+      const end = text.indexOf("`", i + 1);
+      if (end > i) {
+        flush();
+        out.push({ type: "code", text: text.slice(i + 1, end) });
+        i = end + 1;
+        continue;
+      }
+    }
+    if (c === "[") {
+      const link = /^\[((?:\\.|[^\]\\])*)\]\(\s*<?([^)\s>]*)>?(?:\s+"[^"]*")?\s*\)/.exec(rest);
+      if (link) {
+        flush();
+        out.push({ type: "link", href: link[2], children: CJ2Tokens(link[1]) });
+        i += link[0].length;
+        continue;
+      }
+    }
+    if ((c === "*" || c === "_") && text[i + 1] === c) {
+      const end = text.indexOf(c + c, i + 2);
+      if (end > i + 2) {
+        flush();
+        out.push({ type: "strong", children: CJ2Tokens(text.slice(i + 2, end)) });
+        i = end + 2;
+        continue;
+      }
+    }
+    if (c === "*" && text[i + 1] && text[i + 1] !== " ") {
+      const end = text.indexOf("*", i + 1);
+      if (end > i + 1) {
+        flush();
+        out.push({ type: "em", children: CJ2Tokens(text.slice(i + 1, end)) });
+        i = end + 1;
+        continue;
+      }
+    }
+    if (c === "<") {
+      const tag = /^<\/?[A-Za-z][^<>]*>/.exec(rest);
+      if (tag) {
+        if (/^<br\b/i.test(tag[0])) buffer += "\n";
+        i += tag[0].length;
+        continue;
+      }
+    }
+    buffer += c;
+    i += 1;
+  }
+  flush();
+  return out;
+};
+
+export const CJ2TokensText = (tokens) => tokens.map(t => t.children ? CJ2TokensText(t.children) : t.text).join("");
+
+export const CJ2Plain = (text) => CJ2TokensText(CJ2Tokens(text)).replace(/\s+/g, " ").trim();
+
+export const CJ2Key = (text) => CJ2Plain(text).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+
+export const CJ2Slug = (text) => CJ2Plain(text).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+export const CJ2Links = (text) => {
+  const found = [];
+  const walk = (tokens) => tokens.forEach(t => {
+    if (t.type === "link") found.push({ text: CJ2Plain(CJ2TokensText(t.children)), href: t.href });
+    else if (t.children) walk(t.children);
+  });
+  walk(CJ2Tokens(text));
+  return found;
+};
+
+export const CJ2SplitRow = (line) => {
+  let s = line.trim().replace(/<br\s*\/?>/gi, "\n");
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const cells = [];
+  let current = "";
+  let code = false;
+  for (let k = 0; k < s.length; k++) {
+    const c = s[k];
+    if (c === "\\" && s[k + 1] === "|") {
+      current += "\\|";
+      k += 1;
+      continue;
+    }
+    if (c === "`") code = !code;
+    if (c === "|" && !code) {
+      cells.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += c;
+  }
+  cells.push(current.trim());
+  return cells;
+};
+
+export const CJ2CellText = (raw) => raw.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?p\b[^>]*>/gi, "\n").split("\n").map(l => l.trim()).filter(Boolean).join("\n");
+
+export const CJ2HtmlTable = (html) => {
+  const rows = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => {
+    const raw = [...r[1].matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(c => c[2]);
+    return { head: /<th\b/i.test(r[1]), raw, cells: raw.map(CJ2CellText) };
+  });
+  const headIndex = Math.max(0, rows.findIndex(r => r.head));
+  const body = rows.filter((r, k) => k !== headIndex);
+  return { type: "table", header: rows[headIndex]?.cells || [], rows: body.map(r => r.cells), raw: body.map(r => r.raw) };
+};
+
+export const CJ2ParseMarkdown = (source) => {
+  let lines = String(source ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const meta = {};
+  if (lines[0]?.trim() === "---") {
+    const end = lines.findIndex((l, k) => k > 0 && l.trim() === "---");
+    if (end > 0) {
+      for (const l of lines.slice(1, end)) {
+        const m = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(l);
+        if (m) meta[m[1]] = m[2].trim().replace(/^(["'])(.*)\1$/, "$2");
+      }
+      lines = lines.slice(end + 1);
+    }
+  }
+  const blocks = [];
+  let paragraph = [];
+  let callout = null;
+  let quote = null;
+  const flush = () => {
+    const note = callout || quote;
+    if (paragraph.length) blocks.push(note ? { type: "paragraph", text: CJ2CalloutText(paragraph.join("\n")), info: true, warning: note.warning } : { type: "paragraph", text: paragraph.join("\n").trim() });
+    paragraph = [];
+  };
+  const listItem = /^\s*([*+-]|\d+[.)])\s+/;
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t) { flush(); quote = null; continue; }
+    if (/^<(?:Callout)\b/.test(t)) {
+      flush();
+      callout = { warning: /theme=["'](warn|warning|error|danger)["']|⚠️|❗|🚧/.test(t) };
+      const inner = t.replace(/^<(?:Callout)\b[^>]*>/, "").replace(/<\/Callout>\s*$/, "").trim();
+      if (inner) paragraph.push(inner);
+      if (/<\/Callout>\s*$/.test(t)) { flush(); callout = null; }
+      continue;
+    }
+    if (/^<\/Callout>/.test(t)) { flush(); callout = null; continue; }
+    if (/^>/.test(t)) {
+      if (!quote) { flush(); quote = { warning: /^>\s*(⚠️|❗|🚧)/.test(t) }; }
+      const inner = t.replace(/^>\s?/, "");
+      if (!inner.trim()) { flush(); continue; }
+      paragraph.push(inner);
+      continue;
+    }
+    if (quote) { flush(); quote = null; }
+    if (/^(```|~~~)/.test(t)) {
+      flush();
+      const fence = t.slice(0, 3);
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith(fence)) i += 1;
+      continue;
+    }
+    if (t.startsWith("<!--")) {
+      flush();
+      while (i < lines.length && !lines[i].includes("-->")) i += 1;
+      continue;
+    }
+    if (/^<table\b/i.test(t)) {
+      flush();
+      const html = [];
+      while (i < lines.length) {
+        html.push(lines[i]);
+        if (/<\/table>/i.test(lines[i])) break;
+        i += 1;
+      }
+      blocks.push(CJ2HtmlTable(html.join("\n")));
+      continue;
+    }
+    const heading = /^(#{1,6})\s+(.*?)\s*#*$/.exec(t);
+    if (heading) {
+      flush();
+      blocks.push({ type: "heading", level: heading[1].length, text: heading[2] });
+      continue;
+    }
+    if (/^(\*{3,}|-{3,}|_{3,})$/.test(t)) { flush(); continue; }
+    if (t.startsWith("|") && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/.test(lines[i + 1]?.trim() || "")) {
+      flush();
+      const header = CJ2SplitRow(t);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(CJ2SplitRow(lines[i]));
+        i += 1;
+      }
+      i -= 1;
+      blocks.push({ type: "table", header, rows });
+      continue;
+    }
+    if (listItem.test(t)) {
+      flush();
+      const items = [];
+      while (i < lines.length && listItem.test(lines[i])) {
+        items.push(lines[i].trim().replace(listItem, ""));
+        i += 1;
+      }
+      i -= 1;
+      blocks.push({ type: "list", items });
+      continue;
+    }
+    if (/^<\/?[A-Za-z][^<>]*>$/.test(t)) { flush(); continue; }
+    paragraph.push(t);
+  }
+  flush();
+  return { meta, blocks };
+};
+
+export const CJ2CalloutText = (text) => text.trim().replace(/^(?:ℹ️|👍|⚠️|❗|🚧|📘|🚧)\s*/u, "").trim();
+
+export const CJ2TableKind = (table) => {
+  const h = table.header.map(CJ2Key);
+  const has = (...keys) => keys.some(k => h.includes(k));
+  if (h.length >= 2 && ["setting", "settings"].includes(h[0])) return "settings";
+  if (has("question")) return "questions";
+  if (has("when", "if") && has("goto", "thengoto")) return "branches";
+  if (has("scenario")) return "scenarios";
+  if (has("journey")) return "journeys";
+  if (has("dashboard")) return "dashboards";
+  if (has("status") && has("list")) return "statuses";
+  if (has("name") && has("status")) return "connections";
+  if (h.length === 2 && has("item") && has("details")) return "expandable";
+  return "display";
+};
+
+export const CJ2StructuralTables = ["settings", "questions", "branches", "scenarios", "journeys", "dashboards", "statuses", "connections"];
+
+export const CJ2Rows = (table) => table.rows.filter(r => r.some(Boolean)).map((cells, index) => {
+  const row = { _row: index + 1 };
+  table.header.forEach((h, k) => { row[CJ2Key(h)] = cells[k] ?? ""; });
+  return row;
+});
+
+export const CJ2Settings = (table) => {
+  const settings = {};
+  for (const cells of table.rows) {
+    const key = CJ2Key(cells[0] || "");
+    if (key) settings[key] = { label: CJ2Plain(cells[0]), value: (cells[1] ?? "").trim() };
+  }
+  return settings;
+};
+
+export const CJ2List = (value) => {
+  const text = String(value ?? "").trim();
+  if (!text) return [];
+  const lines = text.split(/\n|;/).map(x => x.replace(/^\s*([*+-]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+  return (lines.length > 1 ? lines : text.split(",")).map(x => x.trim()).filter(Boolean);
+};
+
+export const CJ2Yes = (value) => ["yes", "y", "true", "required", "ticked", "on"].includes(CJ2Key(value));
+
+export const CJ2Distance = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+
+export const CJ2Suggest = (name, options) => {
+  const key = CJ2Key(name);
+  const best = options.map(o => ({ o, d: CJ2Distance(key, CJ2Key(o)) })).sort((x, y) => x.d - y.d)[0];
+  return best && best.d <= Math.max(2, Math.floor(key.length / 4)) ? " Did you mean \"" + best.o + "\"?" : "";
+};
+
+export const CJ2Fill = (text, lookup) => String(text ?? "").replace(/\{([^{}\n]+)\}/g, (match, name) => {
+  const value = lookup(name.trim());
+  return value === undefined || value === null ? match : String(value);
+});
+
+export const CJ2Placeholders = (text) => [...String(text ?? "").matchAll(/\{([^{}\n]+)\}/g)].map(m => m[1].trim());
+
+export const CJ2Cache = new Map();
+
+export const CJ2CacheTime = 60000;
+
+export const CJ2Here = () => typeof window === "undefined" ? "http://localhost/docs/" : window.location.href;
+
+export const CJ2DocsBase = (from = CJ2Here()) => {
+  const url = new URL(from);
+  const at = url.pathname.indexOf("/docs/");
+  return url.origin + (at === -1 ? "/docs/" : url.pathname.slice(0, at + 6));
+};
+
+export const CJ2SafeHref = (href) => {
+  const value = String(href ?? "").trim();
+  if (!value || /[\s<>"]/.test(value)) return "";
+  if (/^(https?:|mailto:)/i.test(value)) return value;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^doc:/i.test(value)) return "";
+  return value;
+};
+
+export const CJ2Resolve = (href, from = CJ2Here()) => {
+  const value = CJ2SafeHref(href);
+  if (!value) return "";
+  if (/^doc:/i.test(value)) return new URL(value.slice(4).replace(/^\/+/, ""), CJ2DocsBase(from)).href;
+  if (/^mailto:/i.test(value)) return value;
+  try {
+    return new URL(value, from).href;
+  } catch {
+    return "";
+  }
+};
+
+export const CJ2PageAddress = (ref, from = CJ2Here()) => {
+  const value = /^[\w-]+$/.test(String(ref ?? "").trim()) ? "doc:" + String(ref).trim() : ref;
+  const resolved = CJ2Resolve(value, from);
+  if (!resolved || /^mailto:/i.test(resolved)) return "";
+  const url = new URL(resolved);
+  url.hash = "";
+  url.search = "";
+  url.pathname = url.pathname.replace(/\.md$/, "").replace(/\/+$/, "");
+  return url.href;
+};
+
+export const CJ2SameSite = (address, from = CJ2Here()) => {
+  try {
+    return new URL(address).origin === new URL(from).origin;
+  } catch {
+    return false;
+  }
+};
+
+export const CJ2PageName = (address) => {
+  try {
+    return decodeURIComponent(new URL(address).pathname.split("/").filter(Boolean).pop() || address);
+  } catch {
+    return address;
+  }
+};
+
+export const CJ2FetchPage = async (address) => {
+  const now = Date.now();
+  const cached = CJ2Cache.get(address);
+  if (cached && now - cached.time < CJ2CacheTime) return cached.promise;
+  const promise = (async () => {
+    if (typeof fetch !== "function") throw new Error("This browser cannot load pages.");
+    if (!CJ2SameSite(address)) throw new Error("The page \"" + address + "\" is on a different website. Link to a page on this ReadMe site instead.");
+    let response;
+    try {
+      response = await fetch(address + ".md", { credentials: "same-origin", headers: { Accept: "text/markdown, text/plain;q=0.9" } });
+    } catch {
+      throw new Error("The page \"" + CJ2PageName(address) + "\" could not be reached. Check your connection and try again.");
+    }
+    if (response.status === 404) throw new Error("The page \"" + CJ2PageName(address) + "\" was not found. Check the page link and that the page is published.");
+    if (response.status === 401 || response.status === 403) throw new Error("You do not have access to the page \"" + CJ2PageName(address) + "\". Sign in, or ask an administrator to check its access settings.");
+    if (!response.ok) throw new Error("The page \"" + CJ2PageName(address) + "\" could not be loaded (error " + response.status + "). Try again shortly.");
+    const text = await response.text();
+    if (/^\s*<(!doctype|html)\b/i.test(text)) throw new Error("The page \"" + CJ2PageName(address) + "\" came back as a web page rather than page text. Check the page link points to a ReadMe guide page.");
+    return { address, text, doc: CJ2ParseMarkdown(text) };
+  })();
+  CJ2Cache.set(address, { time: now, promise });
+  promise.catch(() => CJ2Cache.delete(address));
+  return promise;
+};
+
+export const CJ2UseLoad = (key, loader) => {
+  const [state, setState] = useState({ status: "loading", key: null });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!key) {
+      setState({ status: "idle", key });
+      return undefined;
+    }
+    let live = true;
+    setState(prev => ({ ...prev, status: "loading", key }));
+    loader(key).then(value => live && setState({ status: "ready", key, value }), error => live && setState({ status: "error", key, error: error && error.message ? error.message : String(error) }));
+    return () => { live = false; };
+  }, [key, attempt]);
+  const retry = () => {
+    if (key) CJ2Cache.delete(key);
+    setAttempt(n => n + 1);
+  };
+  return { ...state, retry };
+};
+
+export const CJ2Title = (doc, fallback = "") => {
+  const h1 = doc.blocks.find(b => b.type === "heading" && b.level === 1 && !/^sibling pages$/i.test(CJ2Plain(b.text)));
+  return CJ2Plain(h1 ? h1.text : doc.meta.title || fallback);
+};
+
+export const CJ2IsLabel = (block, next) => next && next.type === "table" && CJ2StructuralTables.includes(CJ2TableKind(next)) && (block.type === "heading" && block.level >= 3 || block.type === "paragraph" && /^\*\*[^*]+\*\*:?$/.test(block.text.trim()));
+
+export const CJ2SplitSections = (doc) => {
+  const top = { title: "", level: 1, blocks: [] };
+  const sections = [top];
+  let current = top;
+  doc.blocks.forEach((b, k) => {
+    if (b.type === "heading" && b.level <= 2) {
+      if (b.level === 1 && !sections.some(s => s.titleBlock) && !current.blocks.length) {
+        current.titleBlock = b;
+        return;
+      }
+      current = { title: CJ2Plain(b.text), level: b.level, raw: b.text, blocks: [] };
+      sections.push(current);
+      return;
+    }
+    if (CJ2IsLabel(b, doc.blocks[k + 1])) return;
+    current.blocks.push(b);
+  });
+  return sections;
+};
+
+export const CJ2TablesOf = (blocks, kind) => blocks.filter(b => b.type === "table" && CJ2TableKind(b) === kind);
+
+export const CJ2SettingsOf = (blocks) => Object.assign({}, ...CJ2TablesOf(blocks, "settings").map(CJ2Settings));
+
+export const CJ2Content = (blocks) => {
+  const lead = [];
+  const sections = [];
+  let current = null;
+  for (const b of blocks) {
+    if (b.type === "heading") {
+      current = { title: b.text, guidance: [], blocks: [] };
+      sections.push(current);
+      continue;
+    }
+    if (b.type === "table" && CJ2StructuralTables.includes(CJ2TableKind(b))) continue;
+    const guide = b.type === "paragraph" && /^guidance\s*:/i.exec(CJ2Plain(b.text));
+    if (guide) {
+      const links = CJ2Links(b.text);
+      (current ? current.guidance : lead.guidance = lead.guidance || []).push(...links);
+      continue;
+    }
+    (current ? current.blocks : lead).push(b);
+  }
+  return { lead, leadGuidance: lead.guidance || [], sections };
+};
+
+export const CJ2Levels = ["Required", "Recommended", "Conditional", "Information"];
+
+export const CJ2ParseGuidance = (page) => {
+  const items = [];
+  for (const s of CJ2SplitSections(page.doc).slice(1)) {
+    if (s.level !== 2 || /^sibling pages$/i.test(s.title)) continue;
+    const settings = CJ2SettingsOf(s.blocks);
+    const level = CJ2Levels.find(l => CJ2Key(l) === CJ2Key(settings.level?.value || "")) || "Information";
+    const source = CJ2Links(settings.source?.value || settings.sourcelink?.value || "")[0];
+    items.push({
+      key: page.address + "#" + CJ2Slug(s.raw),
+      slug: CJ2Slug(s.raw),
+      title: s.title,
+      level,
+      reference: CJ2Plain(settings.checklistreference?.value || settings.reference?.value || ""),
+      source: source ? { title: source.text, href: CJ2Resolve(source.href, page.address) } : null,
+      blocks: s.blocks.filter(b => b.type !== "table" || CJ2TableKind(b) !== "settings"),
+      page: page.address,
+    });
+  }
+  return items;
+};
+
+export const CJ2LoadGuidance = async (links, from, problems) => {
+  const wanted = links.map(link => {
+    const resolved = CJ2Resolve(link.href, from);
+    const page = resolved && !/^mailto:/i.test(resolved) ? CJ2PageAddress(resolved, from) : "";
+    const hash = resolved ? decodeURIComponent(new URL(resolved, from).hash.slice(1)) : "";
+    return { ...link, page, hash };
+  });
+  const pages = [...new Set(wanted.map(w => w.page).filter(Boolean))];
+  const loaded = {};
+  await Promise.all(pages.map(async address => {
+    try {
+      loaded[address] = CJ2ParseGuidance(await CJ2FetchPage(address));
+    } catch (error) {
+      loaded[address] = null;
+      problems.push({ where: "Guidance", text: error.message });
+    }
+  }));
+  const resolved = {};
+  for (const w of wanted) {
+    const id = w.text + "|" + w.href;
+    if (!w.page) {
+      problems.push({ where: w.where || "Guidance", text: "The guidance link \"" + w.text + "\" does not point to a page." });
+      continue;
+    }
+    const items = loaded[w.page];
+    if (!items) continue;
+    const item = items.find(x => w.hash && x.slug === CJ2Slug(w.hash)) || items.find(x => CJ2Key(x.title) === CJ2Key(w.text));
+    if (item) resolved[id] = item;
+    else problems.push({ where: w.where || "Guidance", text: "The guidance link \"" + w.text + "\" points to \"" + CJ2PageName(w.page) + (w.hash ? "#" + w.hash : "") + "\", but that page has no heading with that name." + CJ2Suggest(w.hash || w.text, items.map(x => x.title)) });
+  }
+  return (link) => resolved[link.text + "|" + link.href] || null;
+};
+
+export const CJ2ParseDate = (text) => {
+  const value = CJ2Plain(text);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (iso) return new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3]));
+  const words = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(value);
+  if (!words) return null;
+  const month = CJ2Months.findIndex(m => m.toLowerCase().startsWith(words[2].toLowerCase().slice(0, 3)));
+  return month === -1 ? null : new Date(Date.UTC(+words[3], month, +words[1]));
+};
+
+export const CJ2Months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+export const CJ2FormatDate = (date) => date.getUTCDate() + " " + CJ2Months[date.getUTCMonth()] + " " + date.getUTCFullYear();
+
+export const CJ2ParseIndex = (page, kind) => {
+  const sections = CJ2SplitSections(page.doc);
+  const all = sections.flatMap(s => s.blocks);
+  const rows = CJ2TablesOf(all, kind).flatMap(CJ2Rows);
+  const settings = CJ2SettingsOf(sections[0].blocks);
+  const column = kind === "journeys" ? "journey" : "dashboard";
+  const problems = [];
+  const entries = rows.map(r => {
+    const link = CJ2Links(r[column])[0];
+    const title = CJ2Plain(r[column]);
+    if (!link) problems.push({ where: "Row " + r._row, text: "\"" + title + "\" is not a link. Link it to its ReadMe page." });
+    return { title, address: link ? CJ2PageAddress(link.href, page.address) : "", group: CJ2Plain(r.family || r.shownby || r.group || "Examples") || "Examples", summary: CJ2Plain(r.summary || r.description || "") };
+  }).filter(e => e.title);
+  if (!rows.length) problems.push({ where: "Page", text: "No " + kind + " table was found. Add a table whose first column is headed \"" + (kind === "journeys" ? "Journey" : "Dashboard") + "\"." });
+  return { page, title: CJ2Title(page.doc, "Examples"), intro: sections[0].blocks.filter(b => b.type !== "table"), settings, entries, groups: [...new Set(entries.map(e => e.group))], problems };
+};
+
+export const CJ2LoadIndex = (kind) => async (address) => CJ2ParseIndex(await CJ2FetchPage(address), kind);
+
+export const CJ2RichTokens = ({ tokens, fill, from }) => tokens.map((t, i) => {
+  if (t.type === "text") {
+    const parts = (fill ? fill(t.text) : t.text).split("\n");
+    return parts.map((part, k) => k ? [<br key={i + "-br-" + k} />, part] : part);
+  }
+  if (t.type === "code") return <code key={i}>{t.text}</code>;
+  if (t.type === "strong") return <strong key={i}><CJ2RichTokens tokens={t.children} fill={fill} from={from} /></strong>;
+  if (t.type === "em") return <em key={i}><CJ2RichTokens tokens={t.children} fill={fill} from={from} /></em>;
+  if (t.type === "link") {
+    const href = CJ2Resolve(t.href, from);
+    const children = <CJ2RichTokens tokens={t.children} fill={fill} from={from} />;
+    if (!href) return <span key={i}>{children}</span>;
+    const external = !/^mailto:/i.test(href) && !CJ2SameSite(href);
+    return external ? <a key={i} href={href} target="_blank" rel="noopener noreferrer">{children}<span className="ceg-sr-only"> (opens in a new tab)</span></a> : <a key={i} href={href}>{children}</a>;
+  }
+  return null;
+});
+
+export const CJ2Rich = ({ text, fill, from }) => <CJ2RichTokens tokens={CJ2Tokens(text)} fill={fill} from={from} />;
+
+export const CJ2Info = ({ children, warning = false }) => <div className={"ceg-info" + (warning ? " ceg-warning-info" : "")}><CJ2Icon name="info" size={15} /><div>{children}</div></div>;
+
+export const CJ2Definition = ({ rows }) => <dl className="ceg-definition">{rows.filter(Boolean).flatMap(([label, value], i) => [<dt key={"term-" + i}>{label}</dt>, <dd key={"value-" + i}>{value}</dd>])}</dl>;
+
+export const CJ2Blocks = ({ blocks, fill, from }) => blocks.map((b, i) => {
+  if (b.type === "paragraph") return b.info ? <CJ2Info key={i} warning={b.warning}><CJ2Rich text={b.text} fill={fill} from={from} /></CJ2Info> : <p key={i}><CJ2Rich text={b.text} fill={fill} from={from} /></p>;
+  if (b.type === "list") return <ul key={i} className="ceg-permissions">{b.items.map((item, k) => <li key={k}><CJ2Rich text={item} fill={fill} from={from} /></li>)}</ul>;
+  if (b.type === "table") {
+    const kind = CJ2TableKind(b);
+    if (kind === "expandable") return <div key={i}>{b.rows.map((r, k) => <details key={k}><summary><CJ2Rich text={r[0] || ""} fill={fill} from={from} /></summary><p><CJ2Rich text={r[1] || ""} fill={fill} from={from} /></p></details>)}</div>;
+    if (b.header.length === 2) return <CJ2Definition key={i} rows={b.rows.map(r => [<CJ2Rich text={r[0] || ""} fill={fill} from={from} />, <CJ2Rich text={r[1] || ""} fill={fill} from={from} />])} />;
+    return <div key={i} className="ceg-table-wrap"><table className="ceg-table"><thead><tr>{b.header.map((h, k) => <th key={k} scope="col"><CJ2Rich text={h} fill={fill} from={from} /></th>)}</tr></thead><tbody>{b.rows.map((r, k) => <tr key={k}>{b.header.map((_, c) => <td key={c}><CJ2Rich text={r[c] || ""} fill={fill} from={from} /></td>)}</tr>)}</tbody></table></div>;
+  }
+  if (b.type === "heading") return <p key={i}><strong><CJ2Rich text={b.text} fill={fill} from={from} /></strong></p>;
+  return null;
+});
+
+export const CJ2Marker = ({ number, item, selected, onSelect }) => <button type="button" className="ceg-marker" aria-label={number + ": Explain: " + item.title} aria-pressed={selected === item.key} onClick={() => onSelect(item.key)}>{number}</button>;
+
+export const CJ2Section = ({ title, markers, highlighted, children, fill, from }) => <div className={"ceg-block" + (highlighted ? " ceg-highlighted" : "")}>{(title || markers) && <div className="ceg-block-title"><strong>{title ? <CJ2Rich text={title} fill={fill} from={from} /> : null}</strong>{markers}</div>}{children}</div>;
+
+export const CJ2Hero = ({ icon, tone = "", title, children }) => <><div className={"ceg-hero-icon " + tone}><CJ2Icon name={icon} size={29} /></div><h4 tabIndex={-1} data-ceg-heading="true">{title}</h4>{children}</>;
+
+export const CJ2GuidancePanel = ({ items, selected, onSelect }) => <><div className="ceg-guidelines">{items.length ? items.map((item, index) => <article className={"ceg-guide" + (selected === item.key ? " ceg-guide-selected" : "")} key={item.key} data-ceg-rule={item.slug}><div className="ceg-guide-heading"><button type="button" className="ceg-marker" aria-label={(index + 1) + ": Highlight guidance: " + item.title} aria-pressed={selected === item.key} onClick={() => onSelect(item.key)}>{index + 1}</button><button type="button" onClick={() => onSelect(item.key)}>{item.title}</button></div><CJ2Blocks blocks={item.blocks} from={item.page} /><div className="ceg-guide-meta"><span className={"ceg-level ceg-level-" + item.level.toLowerCase()}>{item.level}</span>{item.source && item.source.href && <a href={item.source.href} target="_blank" rel="noopener noreferrer" aria-label={"CEG source: " + item.source.title}>CEG source<CJ2Icon name="external" size={11} /></a>}</div>{item.reference && <div className="ceg-guide-ref">CEG checklist reference: {item.reference}</div>}</article>) : <p className="ceg-empty">No guidance is linked to this screen.</p>}</div><div className="ceg-not-certification">Annotations are summaries of source guidance, not a compliance score. "Required", "Recommended" and "Conditional" reflect the cited guidance; confirm applicability for your service.</div></>;
+
+export const CJ2Events = ({ events }) => <><ol className="ceg-events">{events.map((e, i) => <li className="ceg-event" key={i}><span className="ceg-event-number">{i + 1}</span><div><strong>{e.text}</strong><small>{e.owner === "Bank" ? "Bank / ASPSP" : "Provider / TPP"} / simulated</small></div></li>)}</ol>{!events.length && <p className="ceg-empty">No events yet. Use the example screens to record actions.</p>}<div className="ceg-not-certification">A teaching trace of actions taken in this component. No API calls, credentials, tokens, biometric data or real payment identifiers are recorded or sent.</div></>;
+
+export const CJ2Sources = ({ items, pages }) => {
+  const sources = [...new Map(items.filter(i => i.source && i.source.href).map(i => [i.source.href, i.source])).values()];
+  return <><div className="ceg-sources">{sources.map(s => <article key={s.href} className="ceg-source"><a href={s.href} target="_blank" rel="noopener noreferrer">{s.title}</a></article>)}{pages.filter(Boolean).map(p => <article key={p} className="ceg-source"><a href={p}>{CJ2PageName(p)}</a><p>Content page read for this example.</p></article>)}</div><div className="ceg-not-certification">Content is read from these pages each time the example is opened. All screen copy is fictional example content.</div></>;
+};
+
+export const CJ2Problems = ({ title = "This example needs fixing", problems, page }) => <div className="ceg-problems" role="alert"><div className="ceg-hero-icon ceg-warning"><CJ2Icon name="close" size={29} /></div><h4 tabIndex={-1}>{title}</h4><p className="ceg-lead">The example could not be shown because {problems.length === 1 ? "of a problem" : "of " + problems.length + " problems"} on {page ? <a href={page}>the content page</a> : "the content page"}. Fix the page in ReadMe, then reload this page.</p><ol>{problems.map((p, i) => <li key={i}>{p.where && <strong>{p.where}: </strong>}{p.text}</li>)}</ol></div>;
+
+export const CJ2Loading = ({ text }) => <div className="ceg-loading" role="status" aria-live="polite"><span className="ceg-spinner" aria-hidden="true" />{text}</div>;
+
+export const CJ2LoadError = ({ text, retry }) => <div className="ceg-problems" role="alert"><p><strong>Something went wrong.</strong> {text}</p>{retry && <button type="button" className="ceg-secondary" onClick={retry}>Try again</button>}</div>;
+
+export const CJ2Fonts = { "System sans": '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif', "Serif": 'Georgia,"Times New Roman",serif', "Monospace": 'ui-monospace,SFMono-Regular,Menlo,monospace' };
+
+export const CJ2DefaultTheme = { accent: "#2456d6", surface: "#f3f6fb", font: "System sans", size: 14, radius: 14 };
+
+export const CJ2ContrastText = (hex) => {
+  const rgb = hex.slice(1).match(/.{2}/g).map(x => parseInt(x, 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+  const luminance = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+  return (luminance + .05) / .05 > 1.05 / (luminance + .05) ? "#000000" : "#ffffff";
+};
+
+export const CJ2ThemeStyle = (theme) => ({ "--ceg-accent": theme.accent, "--ceg-button-text": CJ2ContrastText(theme.accent), "--ceg-surface": theme.surface, "--ceg-stage-text": CJ2ContrastText(theme.surface), "--ceg-radius": theme.radius + "px", "--ceg-phone-font": theme.size + "px", "--ceg-custom-font": CJ2Fonts[theme.font] });
+
+export const CJ2Appearance = ({ id, theme, setTheme, annotations, setAnnotations }) => <div className="ceg-appearance">
+  <div><label>Colour presets</label><div className="ceg-presets" style={{ marginTop: 10 }}>{[{ name: "Ocean", accent: "#2456d6", surface: "#f3f6fb" }, { name: "Forest", accent: "#21624f", surface: "#f1f7f3" }, { name: "Plum", accent: "#754091", surface: "#f7f3f9" }].map(p => <button type="button" key={p.name} title={p.name} aria-label={p.name + " colour preset"} className="ceg-preset" style={{ background: p.accent }} onClick={() => setTheme(prev => ({ ...prev, accent: p.accent, surface: p.surface }))} />)}</div></div>
+  {[["Primary colour", "accent"], ["Canvas background", "surface"]].map(([label, name]) => <div key={name}><label htmlFor={id + "-" + name}>{label}</label><div className="ceg-colour-control"><input id={id + "-" + name} type="color" value={theme[name]} onChange={e => setTheme(prev => ({ ...prev, [name]: e.target.value }))} /><span>{theme[name]}</span></div></div>)}
+  <div><label htmlFor={id + "-font"}>Phone typeface</label><select id={id + "-font"} value={theme.font} onChange={e => setTheme(prev => ({ ...prev, font: e.target.value }))}>{Object.keys(CJ2Fonts).map(f => <option key={f}>{f}</option>)}</select></div>
+  <div><label htmlFor={id + "-size"}>Phone font size / {theme.size}px</label><input id={id + "-size"} type="range" min={13} max={18} value={theme.size} onChange={e => setTheme(prev => ({ ...prev, size: Number(e.target.value) }))} /></div>
+  <div><label htmlFor={id + "-radius"}>Field and card radius / {theme.radius}px</label><input id={id + "-radius"} type="range" min={6} max={24} value={theme.radius} onChange={e => setTheme(prev => ({ ...prev, radius: Number(e.target.value) }))} /></div>
+  <label className="ceg-check-line"><input type="checkbox" checked={annotations} onChange={e => setAnnotations(e.target.checked)} /><span>Show numbered annotations</span></label><button type="button" className="ceg-secondary" onClick={() => setTheme(CJ2DefaultTheme)}>Reset appearance</button><p style={{ fontSize: 10, color: "#53647e" }}>Styles are scoped to this component. Button text automatically uses the stronger black/white contrast.</p>
+</div>;
+
+export const CJ2FamilyIcon = (name) => {
+  const key = CJ2Key(name);
+  if (/vrp|variable|recurring/.test(key)) return "repeat";
+  if (/fund|cof|card/.test(key)) return "card";
+  if (/pay/.test(key)) return "wallet";
+  if (/auth|sca|security/.test(key)) return "lock";
+  if (/bank|aspsp/.test(key)) return "bank";
+  if (/dashboard|connection|manage/.test(key)) return "sliders";
+  if (/account|ais|data/.test(key)) return "document";
+  return "document";
+};
+
+export const CJ2Phone = ({ owner, brand, brandNote, domain, progress, stepId, screenRef, children, actions }) => <div className="ceg-phone" data-ceg-phone="true">
+  <div className="ceg-statusbar"><span>9:41</span><span className="ceg-island" /><span aria-hidden="true">5G &#9642;&#9642;&#9642;</span></div>
+  <div className="ceg-phone-brand"><span className={"ceg-logo" + (owner === "Bank" ? " ceg-logo-bank" : "")}>{(brand || "?").charAt(0).toLowerCase()}</span><div><strong>{brand}</strong><small>{brandNote}</small></div><span className="ceg-domain">{domain}</span></div>
+  {progress}
+  <div className="ceg-screen" ref={screenRef} data-step={stepId}>{children}</div>
+  <div className="ceg-screen-actions">{actions}</div><div className="ceg-homebar" />
+</div>;
+
+export const CJ2UseFocusHeading = (screenRef, key) => {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const heading = screenRef.current && screenRef.current.querySelector("[data-ceg-heading]");
+    if (heading) heading.focus({ preventScroll: true });
+    if (screenRef.current) screenRef.current.scrollTop = 0;
+  }, [key]);
+};
+
+export const CJ2Inspector = ({ view, setView, items, selected, onSelect, events, pages, ownerLabel }) => <aside className="ceg-inspector" aria-label="Guidance, event trail and sources">
+  <div className="ceg-switch" role="group" aria-label="Inspector view">{[["guidelines", "Guidance"], ["events", "Event trail"], ["sources", "Sources"]].map(([value, title]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>{title}</button>)}</div>
+  <div className="ceg-inspector-head"><h3>{view === "guidelines" ? "Behind this screen" : view === "events" ? "Simulated event trail" : "Source guidance"}</h3><span className="ceg-pill">{view === "guidelines" ? ownerLabel : view === "events" ? events.length + " events" : "Live pages"}</span></div>
+  {view === "guidelines" ? <CJ2GuidancePanel items={items} selected={selected} onSelect={onSelect} /> : view === "events" ? <CJ2Events events={events} /> : <CJ2Sources items={items} pages={pages} />}
+</aside>;
+
+export const CJ2Footer = ({ date }) => <footer className="ceg-footer"><span>Educational simulation / no bank connection, money movement or external storage.{date ? " Examples dated " + date + "." : ""}</span><a href="https://standards.openbanking.org.uk/customer-experience-guidelines/introduction/latest/" target="_blank" rel="noopener noreferrer">Open Banking CEG <CJ2Icon name="external" size={11} /></a></footer>;
+
+export const CJ2Styles = `
+.rm-Guides .rm-Article:has(.ceg-demo[data-ceg-wide="true"]) { --hub-main-max-width:100%; max-width:none; }
+.ceg-demo { --ceg-ink:#172a46; --ceg-muted:#53647e; --ceg-border:#dde5ef; --ceg-accent:#2456d6; --ceg-surface:#f3f6fb; --ceg-button-text:#fff; --ceg-radius:14px; --ceg-phone-font:14px; color:var(--ceg-ink); background:#fff; border:1px solid var(--ceg-border); border-radius:22px; font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; container-type:inline-size; overflow:hidden; isolation:isolate; text-align:left; }
+.ceg-demo *, .ceg-demo *::before, .ceg-demo *::after { box-sizing:border-box; }
+.ceg-demo button, .ceg-demo input, .ceg-demo select { font:inherit; }
+.ceg-demo button { color:inherit; background:none; padding:0; border:0; border-radius:0; cursor:pointer; text-transform:none; letter-spacing:normal; line-height:1.4; box-shadow:none; }
+.ceg-demo button:disabled { opacity:.46; cursor:not-allowed; }
+.ceg-demo :is(button,a,input,select,summary):focus-visible { outline:3px solid #e47a24; outline-offset:3px; }
+.ceg-demo a { color:#164caa; text-decoration:underline; text-underline-offset:3px; }
+.ceg-demo p, .ceg-demo h2, .ceg-demo h3, .ceg-demo h4 { margin:0; color:inherit; font-family:inherit; line-height:1.4; }
+.ceg-demo p { line-height:1.6; }
+.ceg-demo h2::before, .ceg-demo h3::before, .ceg-demo h4::before { content:none; }
+.ceg-demo label { margin:0; }
+.ceg-demo svg { flex-shrink:0; vertical-align:middle; }
+.ceg-demo .ceg-masthead { padding:30px 32px 26px; color:#fff; background:#122744; position:relative; overflow:hidden; }
+.ceg-demo .ceg-masthead::after { content:""; position:absolute; width:280px; height:280px; border:1px solid #ffffff1f; border-radius:50%; right:-35px; top:-126px; pointer-events:none; box-shadow:0 0 0 40px #ffffff05,0 0 0 80px #ffffff04; }
+.ceg-demo .ceg-eyebrow { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.7px; }
+.ceg-demo .ceg-masthead .ceg-eyebrow { color:#b6d0ff; margin-bottom:12px; }
+.ceg-demo .ceg-masthead h2 { color:#fff; font-size:30px; letter-spacing:-1px; font-weight:650; margin:0 0 10px; max-width:750px; border:0; padding:0; }
+.ceg-demo .ceg-masthead p { color:#d7e1ef; max-width:690px; font-size:14px; }
+.ceg-demo .ceg-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; position:relative; z-index:1; }
+.ceg-demo .ceg-meta span { background:#ffffff10; border:1px solid #ffffff25; border-radius:20px; font-size:11px; padding:5px 10px; color:#eaf2ff; }
+.ceg-demo .ceg-categories { display:flex; gap:5px; padding:14px 22px; border-bottom:1px solid var(--ceg-border); background:#fff; overflow:auto; scrollbar-width:thin; }
+.ceg-demo .ceg-category { display:flex; align-items:center; justify-content:center; gap:7px; padding:11px 12px; border-radius:9px; white-space:nowrap; font-size:12px; font-weight:600; flex:1; }
+.ceg-demo .ceg-category[aria-pressed=true] { background:#edf2ff; color:#214ab0; }
+.ceg-demo .ceg-category:hover { background:#f3f6fb; }
+.ceg-demo .ceg-workbench { display:grid; grid-template-columns:240px minmax(340px,1fr) 300px; gap:0; min-height:800px; }
+.ceg-demo .ceg-sidebar { border-right:1px solid var(--ceg-border); padding:20px 16px; background:#fcfdff; min-width:0; }
+.ceg-demo .ceg-switch { display:flex; padding:4px; border:1px solid var(--ceg-border); border-radius:10px; gap:4px; background:#f1f4f9; }
+.ceg-demo .ceg-switch button { padding:7px 8px; border-radius:7px; font-size:11px; font-weight:600; flex:1; }
+.ceg-demo .ceg-switch button[aria-pressed=true] { background:white; color:#172a46; box-shadow:0 1px 4px #182a4612; }
+.ceg-demo .ceg-sidebar .ceg-switch { flex-wrap:wrap; }
+.ceg-demo .ceg-sidebar .ceg-switch button { flex:1 1 auto; min-width:max-content; white-space:nowrap; }
+.ceg-demo .ceg-search { position:relative; margin:17px 0; }
+.ceg-demo .ceg-search svg { position:absolute; top:12px; left:10px; color:#65768b; }
+.ceg-demo .ceg-search input { width:100%; background:#fff; border:1px solid var(--ceg-border); border-radius:8px; padding:10px 8px 10px 34px; font-size:12px; color:#172a46; }
+.ceg-demo .ceg-family-intro { display:flex; justify-content:space-between; align-items:center; margin:20px 2px 10px; color:var(--ceg-muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; }
+.ceg-demo .ceg-journeys { max-height:528px; overflow:auto; scrollbar-width:thin; padding:3px; margin:0 -3px; }
+.ceg-demo .ceg-journey { display:block; width:100%; text-align:left; padding:11px; margin-bottom:4px; border:1px solid transparent; border-radius:9px; }
+.ceg-demo .ceg-journey:hover { background:#eef3fb; }
+.ceg-demo .ceg-journey[aria-pressed=true] { background:#eaf0ff; border-color:#cedbfa; color:#1b439f; }
+.ceg-demo .ceg-journey strong { display:block; font-size:12px; font-weight:650; line-height:1.5; }
+.ceg-demo .ceg-journey small { display:block; font-size:10px; line-height:1.5; margin-top:4px; color:var(--ceg-muted); }
+.ceg-demo .ceg-side-note { display:flex; gap:9px; margin-top:22px; padding:12px 10px; border:1px solid var(--ceg-border); border-radius:10px; font-size:11px; color:#53647e; background:#fff; }
+.ceg-demo .ceg-appearance { display:grid; gap:17px; padding-top:18px; }
+.ceg-demo .ceg-appearance label { font-size:11px; font-weight:600; color:#53647e; display:block; }
+.ceg-demo .ceg-appearance input[type=color] { width:32px; height:30px; border:0; padding:0; background:none; cursor:pointer; }
+.ceg-demo .ceg-colour-control { display:flex; align-items:center; gap:10px; margin-top:6px; border:1px solid var(--ceg-border); border-radius:8px; padding:6px 8px; background:#fff; font-size:12px; }
+.ceg-demo .ceg-appearance select { width:100%; padding:9px 8px; border:1px solid var(--ceg-border); border-radius:8px; background:#fff; margin-top:6px; color:#172a46; }
+.ceg-demo input[type=range] { width:100%; accent-color:#2456d6; margin:10px 0 0; }
+.ceg-demo .ceg-presets { display:flex; gap:8px; }
+.ceg-demo .ceg-preset { width:34px; height:34px; border-radius:50%; border:3px solid white; box-shadow:0 0 0 1px #aebbd0; }
+.ceg-demo .ceg-stage { min-width:0; padding:22px 25px; color:var(--ceg-stage-text,#172a46); background:var(--ceg-surface); background-image:radial-gradient(#bdcbe044 .9px,transparent .9px); background-size:18px 18px; display:flex; flex-direction:column; align-items:center; }
+.ceg-demo .ceg-stage-head { align-self:stretch; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:17px; }
+.ceg-demo .ceg-stage-head h3 { font-size:16px; font-weight:650; letter-spacing:-.3px; }
+.ceg-demo .ceg-stage-head p { color:var(--ceg-stage-text,#53647e); font-size:11px; margin-top:3px; }
+.ceg-demo .ceg-icon-button { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #d6dfed; border-radius:8px; background:#fff; color:#172a46; flex-shrink:0; }
+.ceg-demo .ceg-context-controls { display:flex; flex-wrap:wrap; align-self:stretch; gap:8px; margin-bottom:16px; }
+.ceg-demo .ceg-control { flex:1; min-width:140px; }
+.ceg-demo .ceg-control label { display:block; font-size:10px; color:var(--ceg-stage-text,#53647e); font-weight:600; margin-bottom:4px; }
+.ceg-demo .ceg-control select { width:100%; color:#253d5e; background:#fff; border:1px solid #d2ddeb; border-radius:8px; padding:7px 8px; font-size:11px; }
+.ceg-demo .ceg-device-label { display:flex; gap:7px; align-items:center; margin:2px 0 10px; color:var(--ceg-stage-text,#53647e); font-size:10px; font-weight:600; letter-spacing:.3px; }
+.ceg-demo .ceg-device-label span { display:inline-block; width:6px; height:6px; border-radius:50%; background:#2d7656; }
+.ceg-demo .ceg-phone { width:min(100%,340px); height:648px; border:7px solid #fff; border-radius:38px; background:#fff; color:#172a46; box-shadow:0 16px 40px #17305519,0 2px 4px #1730550c; overflow:hidden; display:flex; flex-direction:column; font-size:var(--ceg-phone-font); font-family:var(--ceg-custom-font,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif); position:relative; }
+.ceg-demo .ceg-statusbar { height:31px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:8px 19px 0; color:#172a46; font-size:10px; font-weight:650; }
+.ceg-demo .ceg-island { width:73px; height:19px; background:#18283e; border-radius:15px; position:absolute; left:50%; transform:translateX(-50%); top:4px; }
+.ceg-demo .ceg-phone-brand { display:flex; align-items:center; gap:8px; padding:17px 19px 13px; border-bottom:1px solid var(--ceg-border); background:white; color:#172a46; min-height:66px; flex-shrink:0; }
+.ceg-demo .ceg-logo { width:29px; height:29px; border-radius:8px; background:#172a46; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:750; flex-shrink:0; }
+.ceg-demo .ceg-logo-bank { background:#21624f; }
+.ceg-demo .ceg-phone-brand strong { font-size:13px; display:block; line-height:1.4; }
+.ceg-demo .ceg-phone-brand small { display:block; color:var(--ceg-muted); font-size:9px; line-height:1.5; }
+.ceg-demo .ceg-domain { margin-left:auto; border:1px solid #dbe3ee; border-radius:5px; padding:3px 5px; font-size:8px; font-weight:650; color:#53647e; white-space:nowrap; }
+.ceg-demo .ceg-phone-progress { display:flex; gap:4px; padding:12px 19px 0; background:#fff; }
+.ceg-demo .ceg-phone-progress span { height:3px; flex:1; border-radius:3px; background:#e7edf5; }
+.ceg-demo .ceg-phone-progress .ceg-progress-done { background:var(--ceg-accent); }
+.ceg-demo .ceg-screen { flex:1; min-height:0; overflow:auto; padding:21px 19px 14px; background:#fff; scrollbar-width:thin; }
+.ceg-demo .ceg-screen h4 { font-size:calc(var(--ceg-phone-font) * 1.55); font-weight:700; line-height:1.2; letter-spacing:-.6px; margin:7px 0 10px; }
+.ceg-demo .ceg-screen p { font-size:.87em; color:var(--ceg-muted); line-height:1.65; }
+.ceg-demo .ceg-screen .ceg-lead { margin-bottom:17px; }
+.ceg-demo .ceg-hero-icon { width:61px; height:61px; background:#edf2ff; border:1px solid #dde6fc; color:#2456d6; border-radius:18px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+.ceg-demo .ceg-hero-icon.ceg-success { background:#ecf7f1; color:#1b6a45; border-color:#d2e8dd; }
+.ceg-demo .ceg-hero-icon.ceg-warning { background:#fff2e8; color:#975012; border-color:#eed9c6; }
+.ceg-demo .ceg-block { border:1px solid var(--ceg-border); border-radius:var(--ceg-radius); padding:12px; background:#f9fbfe; margin:12px 0; position:relative; }
+.ceg-demo .ceg-block.ceg-highlighted { border-color:#2456d6; box-shadow:0 0 0 2px #2456d626; }
+.ceg-demo .ceg-block.ceg-plain { border:0; padding:0; background:transparent; }
+.ceg-demo .ceg-block-title { display:flex; align-items:center; justify-content:space-between; gap:7px; margin-bottom:7px; }
+.ceg-demo .ceg-block-title strong { font-size:.9em; font-weight:650; }
+.ceg-demo .ceg-marker { width:23px; height:23px; border-radius:50%; background:#e6edff; color:#204aa6; border:1px solid #cbdafa; font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ceg-demo .ceg-marker[aria-pressed=true] { background:#2456d6; color:#fff; border-color:#2456d6; }
+.ceg-demo .ceg-stats { display:flex; flex-wrap:wrap; gap:7px; margin:13px 0; }
+.ceg-demo .ceg-stat { flex:1; padding:10px; border:1px solid var(--ceg-border); border-radius:10px; background:#fff; min-width:83px; }
+.ceg-demo .ceg-stat strong { display:block; font-size:14px; }
+.ceg-demo .ceg-stat small { font-size:9px; color:var(--ceg-muted); display:block; margin-top:3px; }
+.ceg-demo .ceg-check-line { display:flex; align-items:flex-start; gap:8px; margin-top:9px; font-size:.85em; color:#344c6c; line-height:1.5; cursor:pointer; }
+.ceg-demo .ceg-check-line input { margin:2px 0 0; accent-color:#2456d6; flex-shrink:0; width:15px; height:15px; }
+.ceg-demo .ceg-check-line small { display:block; font-size:10px; color:var(--ceg-muted); margin-top:3px; }
+.ceg-demo .ceg-banks { display:grid; gap:9px; }
+.ceg-demo .ceg-bank-choice { border:1px solid var(--ceg-border); border-radius:var(--ceg-radius); padding:12px; display:flex; gap:10px; align-items:center; background:#fff; cursor:pointer; }
+.ceg-demo .ceg-bank-choice:has(input:checked) { background:#f0f5ff; border-color:#93b0f2; }
+.ceg-demo .ceg-bank-choice input { width:15px; height:15px; accent-color:#2456d6; margin:0 0 0 auto; flex-shrink:0; }
+.ceg-demo .ceg-bank-choice strong { display:block; font-size:.86em; }
+.ceg-demo .ceg-bank-choice small { display:block; font-size:10px; color:var(--ceg-muted); margin-top:2px; }
+.ceg-demo .ceg-bank-logo { width:33px; height:33px; border-radius:9px; background:#edf5f1; color:#21624f; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; flex-shrink:0; }
+.ceg-demo .ceg-bank-disabled { opacity:.6; cursor:not-allowed; background:#f3f5f7; }
+.ceg-demo .ceg-field { margin:12px 0; }
+.ceg-demo .ceg-field > label { display:block; font-size:.8em; font-weight:600; margin-bottom:5px; color:#344c6c; }
+.ceg-demo .ceg-field :is(input,select) { width:100%; padding:10px; border:1px solid #c6d2e3; border-radius:calc(var(--ceg-radius) * .65); font-size:.88em; background:#fff; color:#172a46; min-width:0; }
+.ceg-demo .ceg-field input[aria-invalid=true] { border-color:#ad3d35; }
+.ceg-demo .ceg-field small { display:block; font-size:10px; color:var(--ceg-muted); margin-top:5px; line-height:1.5; }
+.ceg-demo .ceg-row { display:flex; gap:8px; }
+.ceg-demo .ceg-row > * { flex:1; min-width:0; }
+.ceg-demo .ceg-definition { margin:0; display:grid; grid-template-columns:minmax(80px,.8fr) minmax(0,1.2fr); gap:9px 10px; font-size:.81em; }
+.ceg-demo .ceg-definition dt { color:var(--ceg-muted); }
+.ceg-demo .ceg-definition dd { margin:0; color:#172a46; text-align:right; overflow-wrap:anywhere; font-weight:550; }
+.ceg-demo .ceg-definition .ceg-amount { font-size:1.35em; font-weight:700; }
+.ceg-demo details { margin:9px 0 0; font-size:.85em; border:0; padding:0; color:#344c6c; }
+.ceg-demo summary { cursor:pointer; font-size:inherit; font-weight:600; list-style:revert; background:none; padding:4px 0; }
+.ceg-demo details p { margin:6px 0; }
+.ceg-demo .ceg-permissions { padding-left:16px; margin:8px 0; font-size:11px; color:#53647e; }
+.ceg-demo .ceg-permissions li { margin:5px 0; padding:0; }
+.ceg-demo .ceg-info { display:flex; align-items:flex-start; gap:8px; border-radius:10px; border:1px solid #dbe7f4; background:#f1f6fd; padding:11px; margin:12px 0; font-size:.78em; line-height:1.65; color:#344c6c; }
+.ceg-demo .ceg-info svg { margin-top:3px; }
+.ceg-demo .ceg-warning-info { background:#fff5ec; border-color:#efd8c2; color:#7a481a; }
+.ceg-demo .ceg-screen-actions { padding:12px 19px 16px; border-top:1px solid #e4eaf3; background:#fff; flex-shrink:0; box-shadow:0 -5px 10px #ffffffc0; }
+.ceg-demo .ceg-primary, .ceg-demo .ceg-secondary { display:flex; align-items:center; justify-content:center; gap:9px; border-radius:calc(var(--ceg-radius) * .8); padding:12px 14px; width:100%; text-align:center; font-size:.87em; font-weight:650; min-height:44px; }
+.ceg-demo .ceg-primary { background:var(--ceg-accent); color:var(--ceg-button-text); border:1px solid var(--ceg-accent); }
+.ceg-demo .ceg-primary:hover:not(:disabled) { filter:brightness(.94); }
+.ceg-demo .ceg-secondary { border:1px solid #cbd7e8; color:#294667; background:#fff; }
+.ceg-demo .ceg-text-button { color:#37577c; font-size:11px; text-decoration:underline; text-underline-offset:3px; padding:9px 0; min-height:32px; }
+.ceg-demo .ceg-equal-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ceg-demo .ceg-equal-actions .ceg-primary { background:#fff; color:#294667; border:1px solid #cbd7e8; }
+.ceg-demo .ceg-cancel-action { display:block; text-align:center; width:100%; margin:3px 0 -7px; font-size:10px; }
+.ceg-demo .ceg-validation { font-size:10px; color:#99402c; margin-bottom:9px; line-height:1.6; }
+.ceg-demo .ceg-homebar { width:85px; height:4px; background:#172a46; border-radius:4px; margin:0 auto 5px; flex-shrink:0; }
+.ceg-demo .ceg-step-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; width:min(100%,340px); margin-top:17px; }
+.ceg-demo .ceg-step-nav > span { font-size:11px; color:var(--ceg-stage-text,#53647e); }
+.ceg-demo .ceg-step-nav > button { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ceg-stage-text,#37577c); padding:5px 0; }
+.ceg-demo .ceg-timeline { display:flex; gap:5px; margin-top:12px; max-width:100%; flex-wrap:wrap; justify-content:center; }
+.ceg-demo .ceg-timeline button { width:22px; height:22px; border-radius:50%; background:#fff; color:#53647e; border:1px solid #d1dceb; font-size:9px; }
+.ceg-demo .ceg-timeline button[aria-current=step] { background:#172a46; color:#fff; border-color:#172a46; }
+.ceg-demo .ceg-inspector { border-left:1px solid var(--ceg-border); padding:20px 17px; background:#fff; min-width:0; }
+.ceg-demo .ceg-inspector-head { display:flex; align-items:center; justify-content:space-between; margin:17px 0 13px; gap:10px; }
+.ceg-demo .ceg-inspector-head h3 { font-size:14px; font-weight:650; }
+.ceg-demo .ceg-pill { display:inline-flex; align-items:center; gap:5px; border:1px solid #d6e1ef; color:#526783; background:#f8faff; padding:4px 7px; border-radius:6px; font-size:9px; font-weight:600; white-space:nowrap; }
+.ceg-demo .ceg-guidelines { max-height:648px; overflow:auto; scrollbar-width:thin; padding:3px; margin:0 -3px; }
+.ceg-demo .ceg-guide { padding:12px 11px; border:1px solid var(--ceg-border); border-radius:11px; margin-bottom:9px; background:#fff; scroll-margin:8px; }
+.ceg-demo .ceg-guide.ceg-guide-selected { background:#f6f8ff; border-color:#93acf1; box-shadow:0 0 0 2px #2456d618; }
+.ceg-demo .ceg-guide-heading { display:flex; align-items:flex-start; gap:8px; margin-bottom:9px; }
+.ceg-demo .ceg-guide-heading button { text-align:left; font-size:11px; font-weight:650; color:#253d5e; flex:1; }
+.ceg-demo .ceg-guide-heading .ceg-marker { flex:0 0 23px; text-align:center; }
+.ceg-demo .ceg-guide p { color:#53647e; font-size:11px; line-height:1.7; }
+.ceg-demo .ceg-guide-meta { display:flex; align-items:center; justify-content:space-between; gap:7px; margin-top:12px; }
+.ceg-demo .ceg-level { padding:3px 6px; background:#eaf0ff; border-radius:5px; color:#2149aa; font-size:9px; font-weight:650; }
+.ceg-demo .ceg-level-recommended { color:#21604a; background:#edf7f1; }
+.ceg-demo .ceg-level-conditional { color:#875018; background:#fff2e1; }
+.ceg-demo .ceg-guide-meta a { display:inline-flex; align-items:center; gap:3px; font-size:9px; color:#53647e; text-decoration:none; }
+.ceg-demo .ceg-guide-meta a:hover { color:#164caa; text-decoration:underline; }
+.ceg-demo .ceg-guide-ref { color:#53647e; font-size:9px; margin-top:9px; }
+.ceg-demo .ceg-not-certification { color:#53647e; font-size:10px; line-height:1.7; margin-top:15px; border-top:1px solid var(--ceg-border); padding-top:13px; }
+.ceg-demo .ceg-events { list-style:none; margin:0; padding:0; }
+.ceg-demo .ceg-event { display:flex; align-items:flex-start; gap:10px; padding:0 0 20px; position:relative; font-size:11px; }
+.ceg-demo .ceg-event:not(:last-child)::after { content:""; position:absolute; width:1px; background:#dce5f0; left:10px; top:23px; bottom:3px; }
+.ceg-demo .ceg-event-number { display:flex; align-items:center; justify-content:center; border-radius:50%; width:21px; height:21px; border:1px solid #c9dbd0; background:#edf7f1; color:#21604a; font-size:9px; flex-shrink:0; }
+.ceg-demo .ceg-event strong { display:block; font-size:11px; font-weight:600; margin:0 0 5px; }
+.ceg-demo .ceg-event small { display:block; color:#53647e; font-size:9px; }
+.ceg-demo .ceg-sources { display:grid; gap:10px; max-height:648px; overflow:auto; padding:3px; margin:0 -3px; }
+.ceg-demo .ceg-source { padding:12px; border:1px solid var(--ceg-border); border-radius:10px; }
+.ceg-demo .ceg-source a { font-size:11px; font-weight:600; line-height:1.6; }
+.ceg-demo .ceg-source p { margin-top:6px; font-size:10px; color:#53647e; line-height:1.65; }
+.ceg-demo .ceg-tag { display:inline-block; font-size:9px; font-weight:650; border-radius:5px; padding:4px 6px; color:#21604a; background:#eaf6ef; margin:0 0 7px; }
+.ceg-demo .ceg-tag-pending { color:#7b4c17; background:#fff2df; }
+.ceg-demo .ceg-history-tabs { display:flex; gap:8px; border-bottom:1px solid var(--ceg-border); margin:15px 0; }
+.ceg-demo .ceg-history-tabs button { font-size:11px; padding:8px 4px; color:#53647e; border-bottom:2px solid transparent; }
+.ceg-demo .ceg-history-tabs button[aria-pressed=true] { color:#2456d6; border-bottom-color:#2456d6; }
+.ceg-demo .ceg-connection-card { padding:13px; border:1px solid var(--ceg-border); border-radius:var(--ceg-radius); margin:11px 0; background:#f9fbfe; }
+.ceg-demo .ceg-connection-card strong { font-size:.9em; }
+.ceg-demo .ceg-connection-card small { display:block; font-size:10px; color:#53647e; margin:4px 0; }
+.ceg-demo .ceg-connection-card button { width:100%; margin-top:10px; padding:8px; font-size:11px; border:1px solid #cbd7e8; border-radius:8px; background:#fff; }
+.ceg-demo .ceg-code { padding:20px 10px; background:#fff; border:1px dashed #bacbe3; border-radius:14px; text-align:center; margin:15px 0; }
+.ceg-demo .ceg-code strong { font:700 25px/1.5 ui-monospace,monospace; letter-spacing:3px; color:#172a46; display:block; }
+.ceg-demo .ceg-code small { font-size:10px; color:#53647e; display:block; margin-top:8px; }
+.ceg-demo .ceg-code-grid { display:grid; grid-template-columns:repeat(9,8px); gap:3px; justify-content:center; margin-bottom:10px; }
+.ceg-demo .ceg-code-grid span { width:8px; height:8px; background:#172a46; }
+.ceg-demo .ceg-code-grid span:nth-child(3n), .ceg-demo .ceg-code-grid span:nth-child(7n) { background:transparent; }
+.ceg-demo .ceg-footer { border-top:1px solid var(--ceg-border); padding:15px 24px; display:flex; gap:18px; justify-content:space-between; align-items:center; font-size:10px; color:#53647e; background:#fafcff; }
+.ceg-demo .ceg-footer a { color:#53647e; white-space:nowrap; }
+.ceg-demo .ceg-empty { padding:22px 10px; font-size:12px; color:#53647e; }
+.ceg-demo .ceg-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@container (max-width:1100px) {
+  .ceg-demo .ceg-workbench { grid-template-columns:240px minmax(0,1fr); }
+  .ceg-demo .ceg-stage { grid-column:2; grid-row:1; padding:20px; }
+  .ceg-demo .ceg-inspector { grid-column:1/-1; border-left:0; border-top:1px solid var(--ceg-border); padding:20px; }
+  .ceg-demo .ceg-guidelines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-height:none; }
+  .ceg-demo .ceg-guide { margin:0; }
+  .ceg-demo .ceg-sources { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:none; }
+  .ceg-demo .ceg-events { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 20px; }
+  .ceg-demo .ceg-event::after { display:none; }
+  .ceg-demo .ceg-category { padding:9px 11px; flex:none; }
+}
+@container (max-width:620px) {
+  .ceg-demo .ceg-masthead { padding:23px 20px; }
+  .ceg-demo .ceg-masthead h2 { font-size:25px; }
+  .ceg-demo .ceg-categories { padding:10px 14px; }
+  .ceg-demo .ceg-category { font-size:11px; }
+  .ceg-demo .ceg-workbench { display:flex; flex-direction:column; }
+  .ceg-demo .ceg-sidebar { padding:15px; border-right:0; border-bottom:1px solid var(--ceg-border); }
+  .ceg-demo .ceg-search { margin:12px 0; }
+  .ceg-demo .ceg-family-intro { margin-top:12px; }
+  .ceg-demo .ceg-journeys { max-height:173px; }
+  .ceg-demo .ceg-side-note { margin-top:12px; }
+  .ceg-demo .ceg-stage { padding:20px 14px; }
+  .ceg-demo .ceg-appearance { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ceg-demo .ceg-guidelines, .ceg-demo .ceg-sources, .ceg-demo .ceg-events { grid-template-columns:1fr; }
+  .ceg-demo .ceg-footer { flex-direction:column; align-items:flex-start; gap:8px; padding:15px 20px; }
+}
+.ceg-demo .ceg-intro { max-width:720px; }
+.ceg-demo .ceg-intro p { margin-top:8px; }
+.ceg-demo .ceg-meta a.ceg-tool-link { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:999px; background:#fff; color:#123063; font-weight:650; text-decoration:none; }
+.ceg-demo .ceg-meta a.ceg-tool-link:hover { text-decoration:underline; }
+.ceg-demo .ceg-lead > * + * { margin-top:10px; }
+.ceg-demo .ceg-lead .ceg-info { margin-top:10px; }
+.ceg-demo .ceg-lead-markers { display:flex; gap:6px; margin-bottom:8px; }
+.ceg-demo .ceg-scenario-note { flex-basis:100%; font-size:11px; color:var(--ceg-stage-text); opacity:.8; margin:0; }
+.ceg-demo fieldset.ceg-choice-group { border:0; padding:0; margin:0 0 14px; min-width:0; }
+.ceg-demo fieldset.ceg-choice-group legend { font-weight:650; padding:0; margin-bottom:8px; }
+.ceg-demo fieldset.ceg-choice-group > small { display:block; color:var(--ceg-muted); margin:-4px 0 8px; }
+.ceg-demo .ceg-table-wrap { overflow-x:auto; margin:8px 0; }
+.ceg-demo table.ceg-table { border-collapse:collapse; width:100%; font-size:.9em; }
+.ceg-demo table.ceg-table th, .ceg-demo table.ceg-table td { border-bottom:1px solid var(--ceg-border); text-align:left; padding:6px 4px; vertical-align:top; }
+.ceg-demo .ceg-connection-card small { display:block; }
+.ceg-demo .ceg-problems { background:#fff; border:1px solid #efd8c2; border-radius:16px; padding:22px; color:#172a46; max-width:640px; margin:0 auto; }
+.ceg-demo .ceg-problems h4 { font-size:20px; margin-bottom:8px; }
+.ceg-demo .ceg-problems ol { margin:14px 0 0; padding-left:20px; display:grid; gap:8px; }
+.ceg-demo .ceg-problems .ceg-secondary { margin-top:14px; }
+.ceg-demo .ceg-loading { display:flex; align-items:center; justify-content:center; gap:10px; min-height:240px; color:var(--ceg-stage-text); }
+.ceg-demo .ceg-spinner { width:18px; height:18px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:ceg-spin .8s linear infinite; }
+@keyframes ceg-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .ceg-demo * { scroll-behavior:auto !important; transition:none !important; } }
+`;
+
+export const CJ2ScreenTypes = {
+  information: "Information", info: "Information", explanation: "Information", consent: "Information", review: "Information",
+  form: "Form", question: "Form", questions: "Form", choice: "Form",
+  banksignin: "Bank sign-in", signin: "Bank sign-in", authentication: "Bank sign-in", authenticate: "Bank sign-in", login: "Bank sign-in",
+  result: "Result", success: "Result", done: "Result", confirmation: "Result",
+  problem: "Problem", error: "Problem", failure: "Problem",
+  wait: "Waiting", waiting: "Waiting", handoff: "Waiting", redirect: "Waiting", loading: "Waiting",
+};
+
+export const CJ2ScreenIcons = { "Information": "document", "Form": "document", "Bank sign-in": "finger", "Result": "check", "Problem": "close", "Waiting": "clock" };
+
+export const CJ2AnswerTypes = {
+  text: "Text", words: "Text", number: "Number", amount: "Number",
+  choice: "Choice", choiceone: "Choice", oneof: "Choice", radio: "Choice", bankchoice: "Choice",
+  choices: "Choices", choicemany: "Choices", several: "Choices", checkboxes: "Choices",
+  tickbox: "Tick box", checkbox: "Tick box", tick: "Tick box", agreement: "Tick box",
+};
+
+export const CJ2Standard = "Standard journey";
+
+export const CJ2Condition = (text) => {
+  const plain = CJ2Plain(text);
+  if (!plain || /^(otherwise|always|anything else|else)$/i.test(plain)) return { kind: "always", text: plain || "Otherwise" };
+  const m = /^(.+?)\s+(is not ticked|is ticked|is not empty|is empty|is not|is more than|is less than|is at least|is at most|includes|does not include|is)(?:\s+(.*))?$/i.exec(plain);
+  if (!m) return { kind: "invalid", text: plain };
+  const value = (m[3] || "").trim().replace(/^["“'‘](.*)["”'’]$/, "$1");
+  return { kind: "test", text: plain, subject: m[1].trim().replace(/^["“'‘](.*)["”'’]$/, "$1"), op: m[2].toLowerCase(), value };
+};
+
+export const CJ2Check = (condition, answers, scenario, questions) => {
+  if (condition.kind === "always") return true;
+  if (condition.kind !== "test") return false;
+  const subject = CJ2Key(condition.subject);
+  const question = questions.find(q => q.key === subject);
+  const raw = subject === "scenario" ? scenario : question ? answers[question.key] : undefined;
+  const list = Array.isArray(raw) ? raw : raw === undefined || raw === "" || raw === false ? [] : [raw];
+  const text = Array.isArray(raw) ? raw.join(", ") : String(raw ?? "");
+  const want = CJ2Key(condition.value);
+  const number = Number(String(text).replace(/[^0-9.-]/g, ""));
+  const target = Number(condition.value.replace(/[^0-9.-]/g, ""));
+  switch (condition.op) {
+    case "is ticked": return raw === true;
+    case "is not ticked": return raw !== true;
+    case "is empty": return !list.length;
+    case "is not empty": return list.length > 0;
+    case "includes": return list.some(x => CJ2Key(x) === want);
+    case "does not include": return !list.some(x => CJ2Key(x) === want);
+    case "is more than": return text !== "" && number > target;
+    case "is less than": return text !== "" && number < target;
+    case "is at least": return text !== "" && number >= target;
+    case "is at most": return text !== "" && number <= target;
+    case "is not": return CJ2Key(text) !== want;
+    default: return CJ2Key(text) === want;
+  }
+};
+
+export const CJ2ParseQuestion = (row, where, problems) => {
+  const label = CJ2Plain(row.question);
+  const typeText = row.answertype || row.type || "Text";
+  const type = CJ2AnswerTypes[CJ2Key(typeText)];
+  if (!type) problems.push({ where, text: "The question \"" + label + "\" has the answer type \"" + CJ2Plain(typeText) + "\", which is not recognised. Use Text, Number, Choice, Choices or Tick box." + CJ2Suggest(typeText, ["Text", "Number", "Choice", "Choices", "Tick box"]) });
+  const options = CJ2List(row.options || row.choices).map(o => {
+    const m = /^(.*?)\s*\((unavailable|disabled|not available)\)\s*$/i.exec(o);
+    return m ? { label: CJ2Plain(m[1]), note: "Unavailable in this example", disabled: true } : { label: CJ2Plain(o.split(/\s+[–—-]\s+/)[0]), note: o.includes(" - ") || o.includes(" – ") || o.includes(" — ") ? CJ2Plain(o.split(/\s+[–—-]\s+/).slice(1).join(" - ")) : "" };
+  });
+  if ((type === "Choice" || type === "Choices") && !options.length) problems.push({ where, text: "The question \"" + label + "\" is a " + type + " question but has no options. List the options in the Options column, separated by commas or new lines." });
+  const fallback = row.default || row.startingvalue || "";
+  return {
+    key: CJ2Key(label),
+    label,
+    type: type || "Text",
+    options,
+    required: row.required === undefined ? type !== "Choices" && type !== "Tick box" : CJ2Yes(row.required),
+    error: CJ2Plain(row.errormessage || row.error || ""),
+    help: row.help || row.hint || "",
+    initial: type === "Tick box" ? CJ2Yes(fallback) : type === "Choices" ? CJ2List(fallback).map(CJ2Plain) : CJ2Plain(fallback),
+  };
+};
+
+export const CJ2ParseJourney = (page) => {
+  const problems = [];
+  const sections = CJ2SplitSections(page.doc);
+  const top = sections[0];
+  const settings = CJ2SettingsOf(top.blocks);
+  const get = (k, d = "") => CJ2Plain(settings[k]?.value ?? d);
+  const scenarios = [{ name: CJ2Standard, description: "Everything works as expected." }];
+  for (const s of sections.filter(s => s.level <= 2)) for (const row of CJ2TablesOf(s.blocks, "scenarios").flatMap(CJ2Rows)) {
+    const name = CJ2Plain(row.scenario);
+    if (name && !scenarios.some(x => CJ2Key(x.name) === CJ2Key(name))) scenarios.push({ name, description: CJ2Plain(row.description || row.whathappens || "") });
+  }
+  const steps = [];
+  for (const s of sections) {
+    const m = /^(?:step|screen)\s*[:\-–]\s*(.+)$/i.exec(s.title);
+    if (!m) continue;
+    const name = m[1].trim();
+    const where = "Step \"" + name + "\"";
+    const st = CJ2SettingsOf(s.blocks);
+    const val = (k) => (st[k]?.value ?? "").trim();
+    const shown = CJ2Key(val("shownby") || val("owner") || "Provider");
+    const typeText = val("screentype") || val("type") || "Information";
+    const type = CJ2ScreenTypes[CJ2Key(typeText)];
+    if (!type) problems.push({ where, text: "The screen type \"" + CJ2Plain(typeText) + "\" is not recognised. Use Information, Form, Bank sign-in, Waiting, Result or Problem." + CJ2Suggest(typeText, ["Information", "Form", "Bank sign-in", "Waiting", "Result", "Problem"]) });
+    if (!["provider", "bank", "tpp", "aspsp", "aisp", "pisp", "cbpii"].includes(shown)) problems.push({ where, text: "\"Shown by\" should be Provider or Bank, not \"" + CJ2Plain(val("shownby")) + "\"." });
+    const content = CJ2Content(s.blocks);
+    const questions = CJ2TablesOf(s.blocks, "questions").flatMap(CJ2Rows).filter(r => CJ2Plain(r.question)).map(r => CJ2ParseQuestion(r, where, problems));
+    const branches = CJ2TablesOf(s.blocks, "branches").flatMap(CJ2Rows).map(r => ({ condition: CJ2Condition(r.if || r.when || ""), target: CJ2Plain(r.goto || r.thengoto || ""), row: r._row }));
+    const guidance = CJ2Links(val("guidance")).map(l => ({ ...l, where }));
+    steps.push({
+      name,
+      key: CJ2Key(name),
+      owner: ["bank", "aspsp"].includes(shown) ? "Bank" : "Provider",
+      type: type || "Information",
+      title: CJ2Plain(val("title") || val("heading") || name),
+      icon: CJ2Plain(val("icon")).toLowerCase() || CJ2ScreenIcons[type || "Information"],
+      button: CJ2Plain(val("button") || val("continuebutton")),
+      next: CJ2Plain(val("nextstep") || val("next") || val("thengoto")),
+      cancelButton: CJ2Plain(val("cancelbutton") || val("secondbutton")),
+      cancelTo: CJ2Plain(val("cancelgoesto") || val("cancelgoto") || val("secondbuttongoesto")),
+      equal: CJ2Yes(val("equalbuttons") || val("buttonsequal")),
+      event: CJ2Plain(val("event") || val("eventtrail")),
+      guidance,
+      content,
+      questions,
+      branches,
+    });
+  }
+  return { page, title: CJ2Title(page.doc, CJ2PageName(page.address)), intro: top.blocks.filter(b => b.type !== "table"), settings, family: get("family"), summary: get("summary"), provider: get("provider", "Lumen"), providerType: get("providertype", "AISP"), bank: (settings.bank?.value || "").trim(), startsAt: get("startsat") || get("firststep"), scenarios, steps, problems };
+};
+
+export const CJ2ValidateJourney = (j) => {
+  const problems = j.problems;
+  const names = j.steps.map(s => s.name);
+  const find = (name) => j.steps.find(s => s.key === CJ2Key(name));
+  if (!j.steps.length) problems.push({ where: "Page", text: "No steps were found. Each screen needs a heading that starts with \"Step:\", for example \"## Step: Choose your bank\"." });
+  const seen = new Set();
+  for (const s of j.steps) {
+    if (seen.has(s.key)) problems.push({ where: "Step \"" + s.name + "\"", text: "Two steps have the name \"" + s.name + "\". Give each step a different name." });
+    seen.add(s.key);
+  }
+  if (j.startsAt && !find(j.startsAt)) problems.push({ where: "Journey details", text: "\"Starts at\" is \"" + j.startsAt + "\", but there is no step with that name." + CJ2Suggest(j.startsAt, names) });
+  const questions = j.steps.flatMap(s => s.questions);
+  const allowed = ["provider", "bank", ...questions.map(q => q.key)];
+  const scenarioKeys = j.scenarios.map(s => CJ2Key(s.name));
+  const checkText = (text, where) => CJ2Placeholders(text).forEach(p => {
+    if (!allowed.includes(CJ2Key(p))) problems.push({ where, text: "The placeholder {" + p + "} does not match a question, {provider} or {bank}." + CJ2Suggest(p, ["provider", "bank", ...questions.map(q => q.label)]) });
+  });
+  const blockText = (blocks) => blocks.flatMap(b => b.type === "list" ? b.items : b.type === "table" ? [...b.header, ...b.rows.flat()] : [b.text || ""]);
+  checkText(j.bank, "Journey details");
+  for (const s of j.steps) {
+    const where = "Step \"" + s.name + "\"";
+    const target = (name, label) => {
+      if (name && !find(name)) problems.push({ where, text: label + " goes to \"" + name + "\", but there is no step with that name." + CJ2Suggest(name, names) });
+    };
+    target(s.next, "\"Next step\"");
+    target(s.cancelTo, "The cancel button");
+    if (s.cancelButton && !s.cancelTo) problems.push({ where, text: "There is a cancel button but no \"Cancel goes to\" step." });
+    for (const b of s.branches) {
+      if (!b.target) problems.push({ where, text: "Branch row " + b.row + " has no step to go to." });
+      target(b.target, "Branch \"" + b.condition.text + "\"");
+      if (b.condition.kind === "invalid") problems.push({ where, text: "The condition \"" + b.condition.text + "\" could not be understood. Write it like \"Scenario is Bank unavailable\", \"Choose your bank is Cedar Bank\", \"Share regular payments is ticked\" or \"Otherwise\"." });
+      if (b.condition.kind === "test") {
+        const subject = CJ2Key(b.condition.subject);
+        if (subject === "scenario") {
+          if (!scenarioKeys.includes(CJ2Key(b.condition.value))) problems.push({ where, text: "The condition \"" + b.condition.text + "\" uses a scenario that is not in the Scenarios table." + CJ2Suggest(b.condition.value, j.scenarios.map(x => x.name)) });
+        } else if (!questions.some(q => q.key === subject)) problems.push({ where, text: "The condition \"" + b.condition.text + "\" refers to \"" + b.condition.subject + "\", which is not a question in this journey." + CJ2Suggest(b.condition.subject, ["Scenario", ...questions.map(q => q.label)]) });
+      }
+    }
+    [s.title, s.button, s.cancelButton, s.event, ...blockText(s.content.lead), ...s.content.sections.flatMap(x => [x.title, ...blockText(x.blocks)]), ...s.questions.flatMap(q => [q.label, q.help, q.error])].forEach(t => checkText(t, where));
+    if (!CJ2Icons.includes(s.icon)) problems.push({ where, text: "The icon \"" + s.icon + "\" is not available. Use one of: " + CJ2Icons.join(", ") + "." });
+  }
+  const start = find(j.startsAt) || j.steps[0];
+  if (start) {
+    const reached = new Set();
+    const visit = (s) => {
+      if (!s || reached.has(s.key)) return;
+      reached.add(s.key);
+      [s.next, s.cancelTo, ...s.branches.map(b => b.target)].forEach(n => n && visit(find(n)));
+    };
+    visit(start);
+    for (const s of j.steps) if (!reached.has(s.key)) problems.push({ where: "Step \"" + s.name + "\"", text: "No other step leads to this step, so readers can never see it. Point a \"Next step\", cancel button or branch at it, or remove it." });
+  }
+  return j;
+};
+
+export const CJ2MainPath = (j) => {
+  const find = (name) => j.steps.find(s => s.key === CJ2Key(name));
+  const path = [];
+  let s = find(j.startsAt) || j.steps[0];
+  while (s && !path.includes(s)) {
+    path.push(s);
+    s = s.next ? find(s.next) : null;
+  }
+  return path;
+};
+
+export const CJ2LoadJourney = async (address) => {
+  const page = await CJ2FetchPage(address);
+  const j = CJ2ValidateJourney(CJ2ParseJourney(page));
+  const links = j.steps.flatMap(s => [...s.guidance, ...s.content.leadGuidance.map(l => ({ ...l, where: "Step \"" + s.name + "\"" })), ...s.content.sections.flatMap(x => x.guidance.map(l => ({ ...l, where: "Step \"" + s.name + "\"" })))]);
+  const lookup = await CJ2LoadGuidance(links, page.address, j.problems);
+  for (const s of j.steps) {
+    const items = [];
+    const add = (link) => {
+      const item = lookup(link);
+      if (item && !items.includes(item)) items.push(item);
+      return item;
+    };
+    s.guidance.forEach(add);
+    s.leadItems = s.content.leadGuidance.map(add).filter(Boolean);
+    s.content.sections.forEach(x => { x.items = x.guidance.map(add).filter(Boolean); });
+    s.items = items;
+  }
+  return j;
+};
+
+export const CJ2Question = ({ q, id, value, set, fill, from }) => {
+  const help = q.help ? <small><CJ2Rich text={q.help} fill={fill} from={from} /></small> : null;
+  if (q.type === "Choice") return <fieldset className="ceg-choice-group"><legend>{fill(q.label)}</legend>{help}<div className="ceg-banks">{q.options.map(o => <label className={"ceg-bank-choice" + (o.disabled ? " ceg-bank-disabled" : "")} key={o.label}><span className="ceg-bank-logo" aria-hidden="true">{o.label.charAt(0).toLowerCase()}</span><span><strong>{o.label}</strong>{o.note && <small>{o.note}</small>}</span><input type="radio" name={id} value={o.label} checked={value === o.label} disabled={o.disabled} onChange={() => set(o.label)} /></label>)}</div></fieldset>;
+  if (q.type === "Choices") return <fieldset className="ceg-choice-group"><legend>{fill(q.label)}</legend>{help}{q.options.map(o => <label className="ceg-check-line" key={o.label}><input type="checkbox" disabled={o.disabled} checked={value.includes(o.label)} onChange={e => set(e.target.checked ? [...value, o.label] : value.filter(x => x !== o.label))} /><span>{o.label}{o.note && <small>{o.note}</small>}</span></label>)}</fieldset>;
+  if (q.type === "Tick box") return <label className="ceg-check-line"><input type="checkbox" checked={value === true} onChange={e => set(e.target.checked)} /><span>{fill(q.label)}{help}</span></label>;
+  return <div className="ceg-field"><label htmlFor={id}>{fill(q.label)}</label><input id={id} type="text" inputMode={q.type === "Number" ? "decimal" : undefined} value={value} onChange={e => set(e.target.value)} />{help}</div>;
+};
+
+export const CJ2JourneyRunner = ({ j, annotations }) => {
+  const id = useId();
+  const screenRef = useRef(null);
+  const path = CJ2MainPath(j);
+  const find = (name) => j.steps.find(s => s.key === CJ2Key(name));
+  const start = path[0];
+  const blank = () => Object.fromEntries(j.steps.flatMap(s => s.questions).map(q => [q.key, q.initial]));
+  const [scenario, setScenario] = useState(CJ2Standard);
+  const [answers, setAnswers] = useState(blank);
+  const [trail, setTrail] = useState([start.key]);
+  const [events, setEvents] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [view, setView] = useState("guidelines");
+  const [message, setMessage] = useState("");
+  const [runs, setRuns] = useState(0);
+  const step = find(trail[trail.length - 1]) || start;
+  CJ2UseFocusHeading(screenRef, trail.length + ":" + step.key + ":" + runs);
+  const questions = j.steps.flatMap(s => s.questions);
+  const show = (v) => Array.isArray(v) ? v.join(", ") : v === true ? "Yes" : v === false ? "No" : v;
+  const bankName = (() => {
+    const filled = CJ2Plain(CJ2Fill(j.bank, name => { const q = questions.find(x => x.key === CJ2Key(name)); return q ? show(answers[q.key]) || undefined : undefined; }));
+    return filled && !filled.includes("{") ? filled : "your bank";
+  })();
+  const fill = (text) => CJ2Fill(text, name => {
+    const key = CJ2Key(name);
+    if (key === "provider") return j.provider;
+    if (key === "bank") return bankName;
+    const q = questions.find(x => x.key === key);
+    return q ? show(answers[q.key]) || "…" : undefined;
+  });
+  const restart = (nextScenario = scenario) => {
+    setScenario(nextScenario);
+    setAnswers(blank());
+    setTrail([start.key]);
+    setEvents([]);
+    setSelected(null);
+    setMessage("");
+    setRuns(n => n + 1);
+  };
+  const go = (name) => {
+    const target = find(name);
+    if (!target) return;
+    setMessage("");
+    setSelected(null);
+    if (target.event && !target.next && !target.branches.length) setEvents(e => [...e, { text: CJ2Plain(fill(target.event)), owner: target.owner }]);
+    setTrail(t => [...t, target.key]);
+  };
+  const terminal = !step.next && !step.branches.length;
+  const problem = (q) => {
+    const v = answers[q.key];
+    const empty = Array.isArray(v) ? !v.length : q.type === "Tick box" ? v !== true : !String(v ?? "").trim();
+    if (q.required && empty) return q.error || (q.type === "Tick box" ? "Tick \"" + q.label + "\" to continue." : "Answer \"" + q.label + "\" to continue.");
+    if (q.type === "Number" && !empty && !/^-?\d+(\.\d+)?$/.test(String(v).replace(/[£,\s]/g, ""))) return q.error || "Enter a number for \"" + q.label + "\".";
+    return "";
+  };
+  const primary = () => {
+    if (terminal) return restart();
+    const failed = step.questions.map(problem).find(Boolean);
+    if (failed) {
+      setMessage(fill(failed));
+      return;
+    }
+    const branch = step.branches.find(b => CJ2Check(b.condition, answers, scenario, questions));
+    if (step.event && !branch) setEvents(e => [...e, { text: CJ2Plain(fill(step.event)), owner: step.owner }]);
+    go(branch ? branch.target : step.next);
+  };
+  const cancel = () => {
+    setEvents(e => [...e, { text: CJ2Plain(fill(step.cancelButton)) + " selected", owner: step.owner }]);
+    go(step.cancelTo);
+  };
+  const back = () => {
+    setMessage("");
+    setSelected(null);
+    setTrail(t => t.slice(0, -1));
+  };
+  const jump = (s) => {
+    const at = trail.lastIndexOf(s.key);
+    setMessage("");
+    setSelected(null);
+    setTrail(t => at === -1 ? [...t, s.key] : t.slice(0, at + 1));
+  };
+  const explain = (key) => {
+    setSelected(key);
+    setView("guidelines");
+  };
+  const markers = (items) => annotations && items && items.length ? items.map(item => <CJ2Marker key={item.key} number={step.items.indexOf(item) + 1} item={item} selected={selected} onSelect={explain} />) : null;
+  const pathIndex = path.indexOf(step);
+  const visited = new Set(trail);
+  const tone = step.type === "Result" ? "ceg-success" : step.type === "Problem" || step.type === "Waiting" ? "ceg-warning" : "";
+  const label = fill(step.button) || (terminal ? "Start again" : "Continue");
+  const showCancel = !!(step.cancelButton && step.cancelTo);
+  const equal = showCancel && step.equal;
+  const scenarioInfo = j.scenarios.find(s => s.name === scenario);
+  return <>
+    <section className="ceg-stage" aria-label="Journey simulator">
+      <div className="ceg-stage-head"><div><h3>{j.title}</h3><p>{j.summary}</p></div><button type="button" className="ceg-icon-button" aria-label="Restart selected journey" title="Restart selected journey" onClick={() => restart()}><CJ2Icon name="repeat" size={16} /></button></div>
+      {j.scenarios.length > 1 && <div className="ceg-context-controls"><div className="ceg-control"><label htmlFor={id + "-scenario"}>Example scenario</label><select id={id + "-scenario"} value={scenario} onChange={e => restart(e.target.value)}>{j.scenarios.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}</select></div>{scenarioInfo && scenarioInfo.description && <p className="ceg-scenario-note">{scenarioInfo.description}</p>}</div>}
+      <div className="ceg-device-label"><span />{step.owner === "Bank" ? "BANK DOMAIN" : "PROVIDER DOMAIN"} / ILLUSTRATIVE SCREEN</div>
+      <CJ2Phone owner={step.owner} brand={step.owner === "Bank" ? bankName === "your bank" ? "Your bank" : bankName : j.provider} brandNote={step.owner === "Bank" ? "Bank app / example" : "Open Banking service / example"} domain={step.owner === "Bank" ? "ASPSP" : j.providerType} stepId={CJ2Slug(step.name)} screenRef={screenRef}
+        progress={<div className="ceg-phone-progress" aria-hidden="true">{path.map((s, i) => <span key={s.key} className={pathIndex === -1 ? visited.has(s.key) ? "ceg-progress-done" : "" : i <= pathIndex ? "ceg-progress-done" : ""} />)}</div>}
+        actions={<>{message && <div className="ceg-validation" role="status">{message}</div>}<div className={equal ? "ceg-equal-actions" : ""}><button type="button" className="ceg-primary" data-ceg-primary="true" onClick={primary}>{label}{!equal && <CJ2Icon name={terminal ? "repeat" : "arrow"} size={15} />}</button>{showCancel && <button type="button" className={equal ? "ceg-secondary" : "ceg-text-button ceg-cancel-action"} data-ceg-cancel="true" onClick={cancel}>{fill(step.cancelButton)}</button>}</div></>}>
+        <CJ2Hero icon={step.icon} tone={tone} title={fill(step.title)}>{(step.content.lead.length > 0 || step.leadItems.length > 0) && <div className="ceg-lead">{markers(step.leadItems) && <div className="ceg-lead-markers">{markers(step.leadItems)}</div>}<CJ2Blocks blocks={step.content.lead} fill={fill} from={j.page.address} /></div>}</CJ2Hero>
+        {step.content.sections.map((x, i) => <CJ2Section key={i} title={x.title} fill={fill} from={j.page.address} markers={markers(x.items)} highlighted={x.items.some(item => item.key === selected)}><CJ2Blocks blocks={x.blocks} fill={fill} from={j.page.address} /></CJ2Section>)}
+        {step.questions.map(q => <CJ2Question key={q.key} q={q} id={id + "-" + q.key} value={answers[q.key]} fill={fill} from={j.page.address} set={v => { setMessage(""); setAnswers(a => ({ ...a, [q.key]: v })); }} />)}
+      </CJ2Phone>
+      <div className="ceg-step-nav"><button type="button" disabled={trail.length < 2} onClick={back}><CJ2Icon name="back" size={14} />Previous screen</button><span>{pathIndex === -1 ? "Side screen" : String(pathIndex + 1).padStart(2, "0") + " / " + String(path.length).padStart(2, "0")}</span><button type="button" onClick={() => setView(view === "events" ? "guidelines" : "events")}><CJ2Icon name="document" size={14} />Event trail</button></div>
+      <nav className="ceg-timeline" aria-label="Journey screens">{path.map((s, i) => <button type="button" key={s.key} aria-label={"Screen " + (i + 1) + ": " + fill(s.title)} aria-current={s === step ? "step" : undefined} title={fill(s.title)} disabled={!visited.has(s.key) || s === step} onClick={() => jump(s)}>{i + 1}</button>)}</nav>
+      <p style={{ color: "var(--ceg-stage-text)", fontSize: 9, marginTop: 11, textAlign: "center" }}>Navigation reviews example screens; it never reverses a payment or consent action.</p>
+    </section>
+    <CJ2Inspector view={view} setView={setView} items={step.items} selected={selected} onSelect={setSelected} events={events} pages={[j.page.address, ...new Set(step.items.map(i => i.page))]} ownerLabel={step.owner === "Bank" ? "ASPSP" : "TPP"} />
+    <span className="ceg-sr-only" role="status" aria-live="polite">{j.title + ". " + (pathIndex === -1 ? "" : "Screen " + (pathIndex + 1) + " of " + path.length + ". ") + fill(step.title) + ". " + (step.owner === "Bank" ? "Bank domain." : "Provider domain.")}</span>
+  </>;
+};
+
+export const CJ2StagePlaceholder = ({ children }) => <><section className="ceg-stage" aria-label="Journey simulator">{children}</section><aside className="ceg-inspector" aria-label="Guidance" /></>;
+
+export const CJ2Pick = (entries, wanted) => {
+  if (!wanted) return entries[0];
+  const key = CJ2Key(wanted);
+  return entries.find(e => CJ2Key(e.title) === key || CJ2Key(CJ2PageName(e.address)) === key) || entries[0];
+};
+
+export const CustomerJourney = ({ index = "/docs/interactive-journeys", journey, initialJourney, showAnnotations = true, wide = false }) => {
+  const id = useId();
+  const indexAddress = journey ? "" : CJ2PageAddress(index);
+  const list = CJ2UseLoad(indexAddress, CJ2LoadIndex("journeys"));
+  const [choice, setChoice] = useState(null);
+  const [family, setFamily] = useState(null);
+  const [query, setQuery] = useState("");
+  const [sidebar, setSidebar] = useState("journeys");
+  const [theme, setTheme] = useState(CJ2DefaultTheme);
+  const [annotations, setAnnotations] = useState(showAnnotations);
+  const entries = journey ? [] : list.status === "ready" ? list.value.entries.filter(e => e.address) : [];
+  const first = journey ? null : CJ2Pick(entries, initialJourney);
+  const address = journey ? CJ2PageAddress(journey) : choice || (first ? first.address : "");
+  const current = entries.find(e => e.address === address);
+  const activeFamily = family || (current ? current.group : first ? first.group : "");
+  const loaded = CJ2UseLoad(address, CJ2LoadJourney);
+  const j = loaded.status === "ready" && loaded.key === address ? loaded.value : null;
+  const groups = list.status === "ready" ? list.value.groups : [];
+  const filtered = entries.filter(e => e.group === activeFamily && (!query || (e.title + " " + e.summary).toLowerCase().includes(query.toLowerCase())));
+  const meta = list.status === "ready" ? Object.values(list.value.settings).filter(s => !/dashboard/i.test(s.label)) : [];
+  const dashboardLink = list.status === "ready" ? CJ2Links(Object.values(list.value.settings).find(s => /dashboard/i.test(s.label))?.value || "")[0] : null;
+  const pick = (e) => {
+    setChoice(e.address);
+    setFamily(e.group);
+  };
+  const title = list.status === "ready" ? list.value.title : j ? j.title : "Customer journeys";
+  const intro = list.status === "ready" ? list.value.intro : j ? j.intro : [];
+  const from = list.status === "ready" ? list.value.page.address : j ? j.page.address : undefined;
+  let stage;
+  if (indexAddress && list.status === "loading") stage = <CJ2StagePlaceholder><CJ2Loading text="Loading the list of journeys…" /></CJ2StagePlaceholder>;
+  else if (indexAddress && list.status === "error") stage = <CJ2StagePlaceholder><CJ2LoadError text={list.error} retry={list.retry} /></CJ2StagePlaceholder>;
+  else if (indexAddress && list.value && list.value.problems.length && !entries.length) stage = <CJ2StagePlaceholder><CJ2Problems title="The journeys list needs fixing" problems={list.value.problems} page={list.value.page.address} /></CJ2StagePlaceholder>;
+  else if (!address) stage = <CJ2StagePlaceholder><p className="ceg-empty">No journey selected.</p></CJ2StagePlaceholder>;
+  else if (loaded.status === "error" && loaded.key === address) stage = <CJ2StagePlaceholder><CJ2LoadError text={loaded.error} retry={loaded.retry} /></CJ2StagePlaceholder>;
+  else if (!j) stage = <CJ2StagePlaceholder><CJ2Loading text="Loading the journey…" /></CJ2StagePlaceholder>;
+  else if (j.problems.length) stage = <CJ2StagePlaceholder><CJ2Problems problems={j.problems} page={j.page.address} /></CJ2StagePlaceholder>;
+  else stage = <CJ2JourneyRunner key={address + ":" + loaded.key} j={j} annotations={annotations} />;
+  return <section className="ceg-demo" data-ceg-tool="journeys" data-ceg-wide={wide ? "true" : undefined} aria-label="Interactive Open Banking customer journeys" style={CJ2ThemeStyle(theme)}>
+    <style>{CJ2Styles}</style>
+    <header className="ceg-masthead">
+      <div className="ceg-eyebrow">Customer experience / interactive guidelines</div>
+      <h2>{title}</h2>
+      {intro.length > 0 && <div className="ceg-intro"><CJ2Blocks blocks={intro} from={from} /></div>}
+      <div className="ceg-meta">{meta.map(m => <span key={m.label}>{CJ2Plain(m.value)}</span>)}{entries.length > 0 && <span>{entries.length} {entries.length === 1 ? "journey" : "journeys"}</span>}<span>Simulation only</span>{dashboardLink && <a className="ceg-tool-link" href={CJ2Resolve(dashboardLink.href, from)}>{dashboardLink.text}<CJ2Icon name="arrow" size={12} /></a>}</div>
+    </header>
+    {groups.length > 0 && <nav className="ceg-categories" aria-label="Journey families">{groups.map(g => <button className="ceg-category" type="button" key={g} aria-pressed={activeFamily === g} onClick={() => { setFamily(g); setQuery(""); setSidebar("journeys"); const e = entries.find(x => x.group === g); if (e) setChoice(e.address); }}><CJ2Icon name={CJ2FamilyIcon(g)} size={16} />{g}</button>)}</nav>}
+    <div className="ceg-workbench">
+      <aside className="ceg-sidebar" aria-label="Journey library and appearance">
+        <div className="ceg-switch" role="group" aria-label="Sidebar view"><button type="button" aria-pressed={sidebar === "journeys"} onClick={() => setSidebar("journeys")}>Journey library</button><button type="button" aria-pressed={sidebar === "appearance"} onClick={() => setSidebar("appearance")}>Appearance</button></div>
+        {sidebar === "journeys" ? <>{entries.length > 0 && <><div className="ceg-search"><CJ2Icon name="search" size={16} /><label className="ceg-sr-only" htmlFor={id + "-search"}>Search journeys in this family</label><input id={id + "-search"} placeholder="Find a journey..." value={query} onChange={e => setQuery(e.target.value)} /></div><div className="ceg-family-intro"><span>{activeFamily}</span><span>{filtered.length}</span></div></>}<div className="ceg-journeys">{journey ? j && <button type="button" className="ceg-journey" aria-pressed="true"><strong>{j.title}</strong><small>{j.summary}</small></button> : filtered.length ? filtered.map(e => <button type="button" className="ceg-journey" key={e.address} data-journey={CJ2PageName(e.address)} aria-pressed={address === e.address} onClick={() => pick(e)}><strong>{e.title}</strong><small>{e.summary}</small></button>) : list.status === "ready" && <p className="ceg-empty" role="status">No journeys match. Try another search.</p>}</div><div className="ceg-side-note"><CJ2Icon name="help" size={16} /><span>Interact with the app. Select a numbered marker to understand the guidance behind that moment.</span></div></> : <CJ2Appearance id={id} theme={theme} setTheme={setTheme} annotations={annotations} setAnnotations={setAnnotations} />}
+      </aside>
+      {stage}
+    </div>
+    <CJ2Footer />
+  </section>;
+};
+
+export const CJ2LooseLines = (text) => String(text ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?p\b[^>]*>/gi, "\n").replace(/<\/?[a-z][^<>]*>/g, "").split("\n").map(l => l.trim());
+
+export const CJ2LooseBold = (line) => line.length > 4 && line.startsWith("**") && line.endsWith("**") && line.indexOf("**", 2) === line.length - 2 ? line.slice(2, -2).trim() : "";
+
+export const CJ2LooseShort = (line, max = 45) => line.length <= max && !/[.,;:!]$/.test(line) && !/^([*+-]|\d+[.)])\s/.test(line);
+
+export const CJ2LooseItem = (line) => {
+  if (!line) return { kind: "blank" };
+  const bullet = /^[*+-]\s+(.*)$/.exec(line);
+  if (bullet && !line.startsWith("**")) return { kind: "ul", text: bullet[1] };
+  const number = /^\d+[.)]\s+(.*)$/.exec(line);
+  if (number) return { kind: "ol", text: number[1] };
+  const bold = CJ2LooseBold(line);
+  if (bold && CJ2LooseShort(bold, 60)) return { kind: "heading", text: bold };
+  const boldPair = /^\*\*(.+?)\*\*\s*[-–—:]\s+(.+)$/.exec(line);
+  if (boldPair) return { kind: "def", label: boldPair[1], value: boldPair[2] };
+  const spaced = /^(.{1,40}?)\s{2,}(\S.{0,79})$/.exec(line);
+  if (spaced && !/[.!?:,;]$/.test(spaced[1]) && !/\s{2,}/.test(spaced[2])) return { kind: "def", label: spaced[1], value: spaced[2] };
+  return { kind: "text", text: line };
+};
+
+export const CJ2LooseScreen = (raw) => {
+  const items = CJ2LooseLines(raw).map(CJ2LooseItem);
+  while (items.length && items[0].kind === "blank") items.shift();
+  let title = "";
+  const first = items[0];
+  if (first && (first.kind === "heading" || first.kind === "text" && CJ2LooseShort(first.text, 70))) {
+    title = first.text;
+    items.shift();
+  }
+  items.forEach((item, k) => {
+    const before = items[k - 1];
+    const after = items.slice(k + 1).find(x => x.kind !== "blank");
+    if (item.kind !== "text" || before && before.kind !== "blank" || !after || !CJ2LooseShort(item.text)) return;
+    if (["def", "ul", "ol"].includes(after.kind) || after.kind === "text" && !CJ2LooseShort(after.text)) item.kind = "heading";
+  });
+  const lead = [];
+  const sections = [];
+  let blocks = lead;
+  let last = null;
+  for (const item of items) {
+    if (item.kind === "blank") {
+      if (last && last.type === "paragraph") last = null;
+      continue;
+    }
+    if (item.kind === "heading") {
+      const section = { title: item.text, blocks: [] };
+      sections.push(section);
+      blocks = section.blocks;
+      last = null;
+      continue;
+    }
+    const type = item.kind === "text" ? "paragraph" : item.kind === "def" ? "defs" : item.kind;
+    if (!last || last.type !== type) {
+      last = type === "paragraph" ? { type, lines: [] } : type === "defs" ? { type, rows: [] } : { type, items: [] };
+      blocks.push(last);
+    }
+    if (type === "paragraph") last.lines.push(item.text);
+    else if (type === "defs") last.rows.push([item.label, item.value]);
+    else last.items.push(item.text);
+  }
+  return { title, lead, sections };
+};
+
+export const CJ2LooseScreenText = (screen) => [screen.title, ...screen.sections.map(s => s.title), ...[...screen.lead, ...screen.sections.flatMap(s => s.blocks)].flatMap(b => b.lines || b.items || b.rows.flat())];
+
+export const CJ2LooseCell = (table, k, col) => {
+  const raw = table.raw && table.raw[k] ? table.raw[k][col] : undefined;
+  return raw === undefined ? table.rows[k][col] ?? "" : CJ2LooseLines(raw).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+};
+
+export const CJ2LooseSettings = (table) => {
+  const out = {};
+  table.rows.forEach((cells, k) => {
+    const key = CJ2Key(cells[0] || "");
+    if (key && !out[key]) out[key] = { label: CJ2Plain(cells[0]), value: CJ2LooseCell(table, k, 1) };
+  });
+  return out;
+};
+
+export const CJ2LooseArrow = /\s*(?:→|->|=>|⟶|➔|➜)\s*/;
+
+export const CJ2LoosePlaceholders = (text) => [...String(text ?? "").replace(/\\([[\]])/g, "$1").matchAll(/\[([^[\]\n]+)\](?!\()|\{([^{}\n]+)\}/g)].map(m => (m[1] || m[2]).trim());
+
+export const CJ2LooseFill = (text, lookup) => String(text ?? "").replace(/\\?\[([^[\]\n]+?)\\?\](?!\()|\{([^{}\n]+)\}/g, (match, a, b) => {
+  const value = lookup((a || b).trim());
+  return value === undefined || value === null ? match : String(value);
+});
+
+export const CJ2LooseParse = (page) => {
+  const notes = [];
+  const sections = [{ title: "", level: 0, blocks: [] }];
+  for (const b of page.doc.blocks) {
+    if (b.type === "heading") sections.push({ title: CJ2Plain(b.text), level: b.level, blocks: [] });
+    else sections[sections.length - 1].blocks.push(b);
+  }
+  const stepPattern = /^(?:step|screen)\s*\d*\s*[:\-–—]\s*(.+)$/i;
+  const isStep = (s) => stepPattern.test(s.title);
+  const named = sections.find(s => s.level === 2 && /["“][^"”]+["”]/.test(s.title));
+  const h2 = sections.find(s => s.level === 2 && !isStep(s));
+  const h1 = sections.find(s => s.level === 1);
+  const title = named ? /["“]([^"”]+)["”]/.exec(named.title)[1] : h2 ? h2.title : h1 ? h1.title : CJ2PageName(page.address);
+  const other = sections.filter(s => !isStep(s));
+  const settings = Object.assign({}, ...other.flatMap(s => CJ2TablesOf(s.blocks, "settings")).map(CJ2LooseSettings));
+  const get = (k) => CJ2Plain(settings[k]?.value ?? "");
+  const steps = [];
+  for (const s of sections.filter(isStep)) {
+    const name = CJ2Plain(stepPattern.exec(s.title)[1]);
+    const where = "Step \"" + name + "\"";
+    const table = CJ2TablesOf(s.blocks, "settings")[0] || s.blocks.find(b => b.type === "table" && b.header.length === 2 && CJ2TableKind(b) === "display");
+    const st = table ? CJ2LooseSettings(table) : {};
+    const val = (...keys) => (keys.map(k => st[k]?.value).find(v => v && v.trim()) || "").trim();
+    if (!table) notes.push({ where, text: "There is no settings table under this step, so the text under the heading is shown as the screen." });
+    const shownText = val("shownby", "owner", "shown");
+    const typeText = val("screentype", "type") || "Information";
+    const type = CJ2ScreenTypes[CJ2Key(typeText)];
+    if (!type) notes.push({ where, text: "The screen type \"" + CJ2Plain(typeText) + "\" is not recognised, so it is shown as Information. Use Information, Form, Bank sign-in, Waiting, Result or Problem." + CJ2Suggest(typeText, ["Information", "Form", "Bank sign-in", "Waiting", "Result", "Problem"]) });
+    const loose = s.blocks.filter(b => b.type === "paragraph" || b.type === "list");
+    const looseText = loose.map(b => b.type === "list" ? b.items.map(i => "- " + i).join("\n") : b.text).join("\n\n");
+    const screenText = val("guidance", "screen", "screencontent", "content", "text");
+    const screen = CJ2LooseScreen(screenText || looseText);
+    const buttonLines = CJ2LooseLines(val("button", "buttons", "continuebutton")).filter(Boolean);
+    const cancelLine = buttonLines.slice(1).find(l => /^or\s+/i.test(l));
+    const [before, ...rest] = (buttonLines[0] || "").split(CJ2LooseArrow);
+    steps.push({
+      name,
+      key: CJ2Key(name),
+      where,
+      owner: /bank|aspsp/i.test(CJ2Plain(shownText)) ? "Bank" : "Provider",
+      shownBy: CJ2Plain(shownText),
+      type: type || "Information",
+      icon: CJ2Plain(val("icon")).toLowerCase() || CJ2ScreenIcons[type || "Information"],
+      screen,
+      title: screen.title || name,
+      about: screenText ? loose : [],
+      buttonBefore: before.trim(),
+      buttonAfter: rest.join(" ").trim(),
+      next: CJ2Plain(val("nextstep", "next", "thengoto", "goesto")),
+      cancelButton: CJ2Plain(val("cancelbutton", "secondbutton") || (cancelLine ? cancelLine.replace(/^or\s+/i, "") : "")),
+      cancelTo: CJ2Plain(val("cancelgoesto", "cancelgoto", "secondbuttongoesto")),
+      event: CJ2Plain(val("event", "eventtrail")),
+      links: CJ2Links(val("guidancelinks", "ceglinks", "ceg", "cegguidance", "references", "annotations", "rules")).map(l => ({ ...l, where })),
+      questions: [],
+      branches: [],
+      section: s,
+    });
+  }
+  return { page, title, settings, family: get("family"), summary: get("summary"), startsAt: get("startsat") || get("firststep"), providerSetting: get("provider"), providerType: get("providertype") || "AISP", bankSetting: (settings.bank?.value || "").trim(), steps, other, problems: [], notes };
+};
+
+export const CJ2LooseMatch = (j, name, except) => {
+  const key = CJ2Key(name);
+  if (!key) return null;
+  return j.steps.find(s => s !== except && s.key === key) || j.steps.find(s => s !== except && CJ2Distance(s.key, key) <= 2) || null;
+};
+
+export const CJ2LooseBuild = (j) => {
+  const { steps, notes, problems } = j;
+  const find = (name, except) => CJ2LooseMatch(j, name, except);
+  if (!steps.length) {
+    problems.push({ where: "Page", text: "No steps were found. Each screen needs a heading that starts with \"Step:\", for example \"### Step: Choose your bank\"." });
+    return j;
+  }
+  const counts = {};
+  for (const s of steps) if (s.owner === "Provider" && s.shownBy && !/^(provider|tpp|aisp|pisp|cbpii)$/i.test(s.shownBy)) counts[s.shownBy] = (counts[s.shownBy] || 0) + 1;
+  j.provider = j.providerSetting || Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || "Lumen";
+  const tables = (kind) => [...j.other, ...steps.map(x => x.section)].flatMap(s => CJ2TablesOf(s.blocks, kind).map(t => ({ t, owner: steps.find(x => x.section === s) })));
+  const placed = (r, owner, what) => {
+    if (owner) return owner;
+    const named = CJ2Plain(r.step || r.atstep || r.onstep || r.screen || r.from || r.fromstep || "");
+    const target = named ? find(named) : null;
+    if (named && !target) notes.push({ where: what, text: "Row " + r._row + " names the step \"" + named + "\", but there is no step with that name." + CJ2Suggest(named, steps.map(s => s.name)) });
+    return target;
+  };
+  const forms = steps.filter(s => s.type === "Form");
+  const questions = [];
+  for (const { t, owner } of tables("questions")) for (const r of CJ2Rows(t).filter(r => CJ2Plain(r.question))) {
+    const q = CJ2ParseQuestion(r, "Questions", notes);
+    const target = placed(r, owner, "Questions");
+    const home = target || steps.find(x => x.key.includes(q.key) || q.key.includes(x.key)) || forms.find(x => !x.questions.length) || forms[0] || steps[0];
+    if (!target) notes.push({ where: "Questions", text: "The question \"" + q.label + "\" is not under a step, so it is shown on \"" + home.name + "\". Add a Step column to choose a different screen." });
+    home.questions.push(q);
+    questions.push(q);
+  }
+  j.questions = questions;
+  const scenarios = [{ name: CJ2Standard, description: "Everything works as expected." }];
+  const addScenario = (name, description = "") => {
+    if (name && !scenarios.some(x => CJ2Key(x.name) === CJ2Key(name))) scenarios.push({ name, description });
+  };
+  for (const { t } of tables("scenarios")) for (const r of CJ2Rows(t)) addScenario(CJ2Plain(r.scenario), CJ2Plain(r.description || r.whathappens || ""));
+  const asked = steps.find(s => s.questions.length) || steps[0];
+  for (const { t, owner } of tables("branches")) for (const r of CJ2Rows(t)) {
+    const condition = CJ2Condition(r.if || r.when || "");
+    const goName = CJ2Plain(r.thengoto || r.goto || r.then || "");
+    const where = "Branch \"" + condition.text + "\"";
+    const to = find(goName);
+    if (!goName) { notes.push({ where, text: "This branch has no step to go to, so it is ignored." }); continue; }
+    if (!to) { notes.push({ where, text: "This branch goes to \"" + goName + "\", but there is no step with that name yet, so it is ignored. Add a \"### Step: " + goName + "\" section to make it work." + CJ2Suggest(goName, steps.map(x => x.name)) }); continue; }
+    if (condition.kind === "invalid") { notes.push({ where, text: "The condition could not be understood, so it is ignored. Write it like \"Scenario is Bank unavailable\" or \"Your bank is Birch Bank\"." }); continue; }
+    if (condition.kind === "test" && CJ2Key(condition.subject) !== "scenario" && !questions.some(q => q.key === CJ2Key(condition.subject))) { notes.push({ where, text: "\"" + condition.subject + "\" is not a question on this page, so the branch is ignored." + CJ2Suggest(condition.subject, ["Scenario", ...questions.map(q => q.label)]) }); continue; }
+    if (condition.kind === "test" && CJ2Key(condition.subject) === "scenario") addScenario(condition.value, "Shows what happens when \"" + condition.value + "\" applies.");
+    const target = placed(r, owner, "Branches");
+    const from = target || asked;
+    if (!target) notes.push({ where, text: "This branch is not under a step, so it is checked when leaving \"" + from.name + "\". Add a Step column to choose a different screen." });
+    from.branches.push({ condition, target: to.name, row: r._row });
+  }
+  j.scenarios = scenarios;
+  const labelled = [];
+  steps.forEach((s, k) => {
+    const following = steps[k + 1];
+    const label = s.buttonAfter || s.buttonBefore;
+    const named = s.buttonAfter ? find(s.buttonAfter, s) : null;
+    s.button = named ? s.buttonBefore : label;
+    if (s.buttonAfter && !named && !s.next) labelled.push(s.name);
+    const next = s.next ? find(s.next, s) : named;
+    if (s.next && !next) notes.push({ where: s.where, text: "\"Next step\" is \"" + s.next + "\", but there is no step with that name, so the next step on the page is used." + CJ2Suggest(s.next, steps.map(x => x.name)) });
+    s.restart = !next && (/^(restart|start again|start over)\b/i.test(CJ2Plain(label)) || !following);
+    s.nextStep = s.restart ? null : next || following;
+    s.cancelStep = null;
+    if (s.cancelButton) {
+      s.cancelStep = s.cancelTo ? find(s.cancelTo, s) : steps.find(x => x !== s && /cancel/i.test(x.name)) || null;
+      if (!s.cancelStep) notes.push({ where: s.where, text: "\"" + s.cancelButton + "\" has no step to go to, so it returns to the start. Add a step such as \"### Step: Request cancelled\" to show what happens." });
+    }
+  });
+  if (labelled.length) notes.push({ where: "Buttons", text: "On " + labelled.map(n => "\"" + n + "\"").join(", ") + " the text after \"→\" is not a step name, so it is shown as the button label and the button goes to the next step on the page. To jump somewhere else, put that step's exact name after the arrow." });
+  const start = j.startsAt ? find(j.startsAt) : steps[0];
+  if (j.startsAt && !start) notes.push({ where: "Journey details", text: "\"Starts at\" is \"" + j.startsAt + "\", but there is no step with that name, so the first step is used." + CJ2Suggest(j.startsAt, steps.map(s => s.name)) });
+  j.start = start || steps[0];
+  const known = (name) => {
+    const k = CJ2Key(name);
+    return /bank|aspsp|provider|tpp|account/.test(k) || questions.some(q => q.key === k);
+  };
+  for (const s of steps) {
+    const texts = [...CJ2LooseScreenText(s.screen), s.button, s.cancelButton, s.event, ...s.questions.flatMap(q => [q.label, q.help, q.error])];
+    [...new Set(texts.flatMap(CJ2LoosePlaceholders).filter(p => !known(p)))].forEach(p => notes.push({ where: s.where, text: "\"[" + p + "]\" is not something the simulator can fill in, so it is shown as written. It understands [Bank Name], [Provider], [selected accounts] and question names." }));
+    if (!CJ2Icons.includes(s.icon)) {
+      notes.push({ where: s.where, text: "The icon \"" + s.icon + "\" is not available, so the default is used." });
+      s.icon = CJ2ScreenIcons[s.type];
+    }
+  }
+  const reached = new Set();
+  const visit = (s) => {
+    if (!s || reached.has(s)) return;
+    reached.add(s);
+    [s.nextStep, s.cancelStep, ...s.branches.map(b => find(b.target))].forEach(visit);
+  };
+  visit(j.start);
+  for (const s of steps) if (!reached.has(s)) notes.push({ where: s.where, text: "No button or branch leads to this step, so readers will not see it." });
+  j.path = [];
+  for (let s = j.start; s && !j.path.includes(s); s = s.nextStep) j.path.push(s);
+  return j;
+};
+
+export const CJ2LoadLoose = async (address) => {
+  const page = await CJ2FetchPage(address);
+  const j = CJ2LooseBuild(CJ2LooseParse(page));
+  const lookup = await CJ2LoadGuidance(j.steps.flatMap(s => s.links), page.address, j.notes);
+  for (const s of j.steps) s.items = [...new Set(s.links.map(lookup).filter(Boolean))];
+  return j;
+};
+
+export const CJ2LooseBlocks = ({ blocks, fill, from }) => blocks.map((b, i) => {
+  if (b.type === "paragraph") return <p key={i}><CJ2Rich text={b.lines.join("\n")} fill={fill} from={from} /></p>;
+  if (b.type === "defs") return <CJ2Definition key={i} rows={b.rows.map(([label, value]) => [<CJ2Rich text={label} fill={fill} from={from} />, <CJ2Rich text={value} fill={fill} from={from} />])} />;
+  const items = b.items.map((item, k) => <li key={k}><CJ2Rich text={item} fill={fill} from={from} /></li>);
+  return b.type === "ol" ? <ol key={i} className="ceg-permissions">{items}</ol> : <ul key={i} className="ceg-permissions">{items}</ul>;
+});
+
+export const CJ2LooseNotes = ({ notes, page }) => notes.length ? <details className="ceg-author-notes" data-ceg-notes="true"><summary>{notes.length} {notes.length === 1 ? "thing" : "things"} to tidy on this page (only affects authors)</summary><ul>{notes.map((n, i) => <li key={i}><strong>{n.where}:</strong> {n.text}</li>)}</ul>{page && <a href={page}>Open the page</a>}</details> : null;
+
+export const CJ2LooseRunner = ({ j, annotations }) => {
+  const id = useId();
+  const screenRef = useRef(null);
+  const blank = () => Object.fromEntries(j.questions.map(q => [q.key, q.initial]));
+  const [scenario, setScenario] = useState(CJ2Standard);
+  const [answers, setAnswers] = useState(blank);
+  const [trail, setTrail] = useState([j.start.key]);
+  const [events, setEvents] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [view, setView] = useState("guidelines");
+  const [message, setMessage] = useState("");
+  const [runs, setRuns] = useState(0);
+  const find = (key) => j.steps.find(s => s.key === key);
+  const step = find(trail[trail.length - 1]) || j.start;
+  CJ2UseFocusHeading(screenRef, trail.length + ":" + step.key + ":" + runs);
+  const show = (v) => Array.isArray(v) ? v.join(", ") : v === true ? "Yes" : v === false ? "No" : v;
+  const answerFor = (test) => {
+    const q = j.questions.find(x => test(x.key));
+    return q ? show(answers[q.key]) || "" : "";
+  };
+  const bankName = answerFor(k => /bank/.test(k)) || CJ2Plain(j.bankSetting) || "your bank";
+  const fill = (text) => CJ2LooseFill(text, name => {
+    const key = CJ2Key(name);
+    const q = j.questions.find(x => x.key === key);
+    if (q) return show(answers[q.key]) || "…";
+    if (/bank|aspsp/.test(key)) return bankName;
+    if (/provider|tpp/.test(key)) return j.provider;
+    if (/account/.test(key)) return answerFor(k => /account/.test(k)) || "the accounts you selected";
+    return undefined;
+  });
+  const restart = (nextScenario = scenario) => {
+    setScenario(nextScenario);
+    setAnswers(blank());
+    setTrail([j.start.key]);
+    setEvents([]);
+    setSelected(null);
+    setMessage("");
+    setRuns(n => n + 1);
+  };
+  const go = (target) => {
+    if (!target) return;
+    setMessage("");
+    setSelected(null);
+    setTrail(t => [...t, target.key]);
+  };
+  const problem = (q) => {
+    const v = answers[q.key];
+    const empty = Array.isArray(v) ? !v.length : q.type === "Tick box" ? v !== true : !String(v ?? "").trim();
+    if (q.required && empty) return q.error || (q.type === "Tick box" ? "Tick \"" + q.label + "\" to continue." : "Answer \"" + q.label + "\" to continue.");
+    if (q.type === "Number" && !empty && !/^-?\d+(\.\d+)?$/.test(String(v).replace(/[£,\s]/g, ""))) return q.error || "Enter a number for \"" + q.label + "\".";
+    return "";
+  };
+  const label = CJ2Plain(fill(step.button)) || (step.restart ? "Start again" : "Continue");
+  const record = (text) => setEvents(e => [...e, { text, owner: step.owner }]);
+  const primary = () => {
+    if (step.restart) return restart();
+    const failed = step.questions.map(problem).find(Boolean);
+    if (failed) {
+      setMessage(fill(failed));
+      return;
+    }
+    const branch = step.branches.find(b => CJ2Check(b.condition, answers, scenario, j.questions));
+    record(step.event ? CJ2Plain(fill(step.event)) : "\"" + label + "\" selected on \"" + CJ2Plain(fill(step.title)) + "\"");
+    go(branch ? CJ2LooseMatch(j, branch.target) : step.nextStep);
+  };
+  const cancel = () => {
+    record("\"" + CJ2Plain(fill(step.cancelButton)) + "\" selected");
+    if (step.cancelStep) go(step.cancelStep);
+    else {
+      setMessage("");
+      setSelected(null);
+      setTrail([j.start.key]);
+      setRuns(n => n + 1);
+    }
+  };
+  const back = () => {
+    setMessage("");
+    setSelected(null);
+    setTrail(t => t.slice(0, -1));
+  };
+  const jump = (s) => {
+    const at = trail.lastIndexOf(s.key);
+    setMessage("");
+    setSelected(null);
+    setTrail(t => at === -1 ? [...t, s.key] : t.slice(0, at + 1));
+  };
+  const markers = annotations && step.items.length ? step.items.map((item, k) => <CJ2Marker key={item.key} number={k + 1} item={item} selected={selected} onSelect={key => { setSelected(key); setView("guidelines"); }} />) : null;
+  const pathIndex = j.path.indexOf(step);
+  const visited = new Set(trail);
+  const tone = step.type === "Result" ? "ceg-success" : step.type === "Problem" || step.type === "Waiting" ? "ceg-warning" : "";
+  const scenarioInfo = j.scenarios.find(s => s.name === scenario);
+  const from = j.page.address;
+  return <>
+    <section className="ceg-stage" aria-label="Journey simulator">
+      <div className="ceg-stage-head"><div><h3>{j.title}</h3><p>{j.summary || (j.family ? j.family + " example journey" : "")}</p></div><button type="button" className="ceg-icon-button" aria-label="Restart journey" title="Restart journey" onClick={() => restart()}><CJ2Icon name="repeat" size={16} /></button></div>
+      {j.scenarios.length > 1 && <div className="ceg-context-controls"><div className="ceg-control"><label htmlFor={id + "-scenario"}>Example scenario</label><select id={id + "-scenario"} value={scenario} onChange={e => restart(e.target.value)}>{j.scenarios.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}</select></div>{scenarioInfo && scenarioInfo.description && <p className="ceg-scenario-note">{scenarioInfo.description}</p>}</div>}
+      <div className="ceg-device-label"><span />{step.owner === "Bank" ? "BANK DOMAIN" : "PROVIDER DOMAIN"} / ILLUSTRATIVE SCREEN</div>
+      <CJ2Phone owner={step.owner} brand={step.owner === "Bank" ? bankName === "your bank" ? "Your bank" : bankName : j.provider} brandNote={step.owner === "Bank" ? "Bank app / example" : "Open Banking service / example"} domain={step.owner === "Bank" ? "ASPSP" : j.providerType} stepId={CJ2Slug(step.name)} screenRef={screenRef}
+        progress={<div className="ceg-phone-progress" aria-hidden="true">{j.path.map((s, i) => <span key={s.key} className={pathIndex === -1 ? visited.has(s.key) ? "ceg-progress-done" : "" : i <= pathIndex ? "ceg-progress-done" : ""} />)}</div>}
+        actions={<>{message && <div className="ceg-validation" role="status">{message}</div>}<div><button type="button" className="ceg-primary" data-ceg-primary="true" onClick={primary}>{label}<CJ2Icon name={step.restart ? "repeat" : "arrow"} size={15} /></button>{step.cancelButton && <button type="button" className="ceg-text-button ceg-cancel-action" data-ceg-cancel="true" onClick={cancel}>{CJ2Plain(fill(step.cancelButton))}</button>}</div></>}>
+        <CJ2Hero icon={step.icon} tone={tone} title={CJ2Plain(fill(step.title))}>{(step.screen.lead.length > 0 || markers) && <div className="ceg-lead">{markers && <div className="ceg-lead-markers">{markers}</div>}<CJ2LooseBlocks blocks={step.screen.lead} fill={fill} from={from} /></div>}</CJ2Hero>
+        {step.screen.sections.map((x, i) => <CJ2Section key={i} title={x.title} fill={fill} from={from}><CJ2LooseBlocks blocks={x.blocks} fill={fill} from={from} /></CJ2Section>)}
+        {step.questions.map(q => <CJ2Question key={q.key} q={q} id={id + "-" + q.key} value={answers[q.key]} fill={t => CJ2Plain(fill(t))} from={from} set={v => { setMessage(""); setAnswers(a => ({ ...a, [q.key]: v })); }} />)}
+      </CJ2Phone>
+      {step.about.length > 0 && <div className="ceg-step-about"><CJ2Blocks blocks={step.about} fill={fill} from={from} /></div>}
+      <div className="ceg-step-nav"><button type="button" disabled={trail.length < 2} onClick={back}><CJ2Icon name="back" size={14} />Previous screen</button><span>{pathIndex === -1 ? "Side screen" : String(pathIndex + 1).padStart(2, "0") + " / " + String(j.path.length).padStart(2, "0")}</span><button type="button" onClick={() => setView(view === "events" ? "guidelines" : "events")}><CJ2Icon name="document" size={14} />Event trail</button></div>
+      <nav className="ceg-timeline" aria-label="Journey screens">{j.path.map((s, i) => <button type="button" key={s.key} aria-label={"Screen " + (i + 1) + ": " + CJ2Plain(fill(s.title))} aria-current={s === step ? "step" : undefined} title={CJ2Plain(fill(s.title))} disabled={!visited.has(s.key) || s === step} onClick={() => jump(s)}>{i + 1}</button>)}</nav>
+      <p style={{ color: "var(--ceg-stage-text)", fontSize: 9, marginTop: 11, textAlign: "center" }}>Navigation reviews example screens; it never reverses a payment or consent action.</p>
+    </section>
+    <CJ2Inspector view={view} setView={setView} items={step.items} selected={selected} onSelect={setSelected} events={events} pages={[j.page.address, ...new Set(step.items.map(i => i.page))]} ownerLabel={step.owner === "Bank" ? "ASPSP" : "TPP"} />
+    <span className="ceg-sr-only" role="status" aria-live="polite">{j.title + ". " + (pathIndex === -1 ? "" : "Screen " + (pathIndex + 1) + " of " + j.path.length + ". ") + CJ2Plain(fill(step.title)) + ". " + (step.owner === "Bank" ? "Bank domain." : "Provider domain.")}</span>
+  </>;
+};
+
+export const CJ2LooseStyles = `
+.ceg-demo .ceg-screen ol.ceg-permissions { padding-left:18px; }
+.ceg-demo .ceg-step-about { margin:12px auto 0; max-width:340px; font-size:11px; color:var(--ceg-stage-text); opacity:.85; text-align:center; }
+.ceg-demo .ceg-step-about p { margin:4px 0; }
+.ceg-demo .ceg-author-notes { margin:14px 18px 0; padding:10px 14px; border:1px dashed #c9a227; border-radius:10px; background:#fffbeb; color:#5c4708; font-size:12px; }
+.ceg-demo .ceg-author-notes summary { cursor:pointer; font-weight:650; }
+.ceg-demo .ceg-author-notes ul { margin:8px 0; padding-left:18px; }
+.ceg-demo .ceg-author-notes li { margin:5px 0; }
+`;
+
+export const CustomerJourneyV2 = ({ page, showAnnotations = true, showAuthorNotes = true, wide = false }) => {
+  const id = useId();
+  const address = CJ2PageAddress(page || CJ2Here());
+  const loaded = CJ2UseLoad(address, CJ2LoadLoose);
+  const [sidebar, setSidebar] = useState("journey");
+  const [theme, setTheme] = useState(CJ2DefaultTheme);
+  const [annotations, setAnnotations] = useState(showAnnotations);
+  const j = loaded.status === "ready" && loaded.key === address ? loaded.value : null;
+  let stage;
+  if (!address) stage = <CJ2StagePlaceholder><p className="ceg-empty">No journey page was given.</p></CJ2StagePlaceholder>;
+  else if (loaded.status === "error" && loaded.key === address) stage = <CJ2StagePlaceholder><CJ2LoadError text={loaded.error} retry={loaded.retry} /></CJ2StagePlaceholder>;
+  else if (!j) stage = <CJ2StagePlaceholder><CJ2Loading text="Loading the journey…" /></CJ2StagePlaceholder>;
+  else if (j.problems.length) stage = <CJ2StagePlaceholder><CJ2Problems problems={j.problems} page={j.page.address} /></CJ2StagePlaceholder>;
+  else stage = <CJ2LooseRunner key={address + ":" + loaded.key} j={j} annotations={annotations} />;
+  return <section className="ceg-demo" data-ceg-tool="journeys-v2" data-ceg-wide={wide ? "true" : undefined} aria-label="Interactive Open Banking customer journey" style={CJ2ThemeStyle(theme)}>
+    <style>{CJ2Styles + CJ2LooseStyles}</style>
+    <header className="ceg-masthead">
+      <div className="ceg-eyebrow">Customer experience / interactive guidelines</div>
+      <h2>{j ? j.title : "Customer journey"}</h2>
+      <div className="ceg-meta">{j && j.family && <span>{j.family}</span>}{j && <span>{j.steps.length} {j.steps.length === 1 ? "screen" : "screens"}</span>}<span>Simulation only</span></div>
+    </header>
+    <div className="ceg-workbench">
+      <aside className="ceg-sidebar" aria-label="Journey and appearance">
+        <div className="ceg-switch" role="group" aria-label="Sidebar view"><button type="button" aria-pressed={sidebar === "journey"} onClick={() => setSidebar("journey")}>Journey</button><button type="button" aria-pressed={sidebar === "appearance"} onClick={() => setSidebar("appearance")}>Appearance</button></div>
+        {sidebar === "journey" ? <><div className="ceg-journeys">{j && <button type="button" className="ceg-journey" aria-pressed="true"><strong>{j.title}</strong><small>{j.steps.length} screens, read from this ReadMe page</small></button>}</div><div className="ceg-side-note"><CJ2Icon name="help" size={16} /><span>Interact with the app. Edit the ReadMe page and reload to see changes.</span></div></> : <CJ2Appearance id={id} theme={theme} setTheme={setTheme} annotations={annotations} setAnnotations={setAnnotations} />}
+      </aside>
+      {stage}
+    </div>
+    {j && showAuthorNotes && <CJ2LooseNotes notes={j.notes} page={j.page.address} />}
+    <CJ2Footer />
+  </section>;
+};
+
+<CustomerJourneyV2 />
