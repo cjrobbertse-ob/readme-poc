@@ -290,7 +290,7 @@ We will tailor the data request to your bank.
       </td>
 
       <td>
-        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request. \[Insert a tick box to the left of each account]
+        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request. \[Agent: Insert a tick box to the left of each account]
 
         Current account<br />\[Bank Name] / \*\*\*\* 1042<br />Available balance: GBP 1,240.00
 
