@@ -78,7 +78,7 @@ See your balances and spending together, without switching between banking apps.
       </td>
 
       <td>
-        **Share your account information** <span style={{ color: "#c62828" }}>❷</span><br />You are giving permission to Lumen, not granting permission to make payments.<br /><br />**Why share?**<br />To provide a personal finance service, we analyse your income and spending. You get a consolidated view and, if you choose, a regular bills forecast.<br />
+        **Share your account information**<br />You are giving permission to Lumen, not granting permission to make payments.<span style={{ color: "#c62828" }}>❷</span><br /><br />**Why share?**<br />To provide a personal finance service, we analyse your income and spending. You get a consolidated view and, if you choose, a regular bills forecast.<br />
 
         **What will be shared?** <span style={{ color: "#c62828" }}>❸</span><br />Your Account Details - Identify your accounts and show your available balances.
 
