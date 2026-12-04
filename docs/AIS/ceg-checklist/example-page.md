@@ -33,8 +33,7 @@ See your balances and spending together, without switching between banking apps.
 | Screen type | Form                                                                                                                                            |
 | Guidance    | **Choose your bank**<br />We will build the data request around the information your bank supports. <span style={{ color: "#c62828" }}>❶</span> |
 | Button      | Continue → Share your account information                                                                                                       |
-
-<span style={{ color: "#c62828" }}>❶</span> AISPs **must** ask the PSU to identify their ASPSP before requesting consent, so that the consent request can be constructed in line with the ASPSP's data capabilities (which the ASPSP **must** make available to all TPPs). ASPSP implementation guides, which are located on the Open Banking Developer Zone, will have information about the ASPSP's data capabilities.
+| Guidance links | [Identify the bank before requesting consent](doc:example-page#identify-the-bank-before-requesting-consent) |
 
 ### Step: Share your account information
 
@@ -491,3 +490,11 @@ Authors have to keep the headings and table columns exactly as the template show
 A new kind of screen or interaction still needs a code change. New journeys built from existing screen types do not.
 
 If this looks right, I'll write a short author guide and template. I'd then convert one existing journey, such as AIS "Connect a bank", to test the approach end to end.
+
+## Identify the bank before requesting consent
+
+| Setting | Value |
+| --- | --- |
+| Level | Required |
+
+AISPs **must** ask the PSU to identify their ASPSP before requesting consent, so that the consent request can be constructed in line with the ASPSP's data capabilities (which the ASPSP **must** make available to all TPPs). ASPSP implementation guides, which are located on the Open Banking Developer Zone, will have information about the ASPSP's data capabilities.
