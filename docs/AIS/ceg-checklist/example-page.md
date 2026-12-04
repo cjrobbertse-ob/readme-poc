@@ -128,7 +128,7 @@ AISPs **must** also, populate the Agent company name in the ‘On behalf of’ f
 
 The customer-facing entity **must** provide PSUs with sufficient information to enable them to make an informed decision. For example, detail the purpose for which the data will be used (including whether any other parties will have access to the information), the period over which it has been requested and when the consent for the account information will expire (consent could be ongoing or one-off).
 
-For examples of what names **should** be displayed, please refer to Consent Dashboard & Revocation Examples.
+For examples of what names **should** be displayed, please refer to [Consent Dashboard & Revocation Examples](https://standards.openbanking.org.uk/customer-experience-guidelines/dashboards/ais-consent-dashboard-revocation-refresh/latest/).
 
 <span style={{ color: "#c62828" }}>❸</span> The AISP **must** provide the PSU with a description of the data being requested using the structure and language recommended by OBL following customer research (see Data Cluster Structure & Language below) and ensure that this request is specific to only the information required for the provision of their account information service to the PSU.
 
