@@ -99,7 +99,7 @@ See your balances and spending together, without switching between banking apps.
         - Bank    \[Bank Name]
         - Transaction history    Previous 90 days
         - Access    Ongoing until disconnected
-        - Reconfirm with Lumen    At least every 90 days 4  <br /><br />**Who else sees the data?**<br /><br />No onward sharing is included in this account-sharing request. Optional partner insights are a separate example in Connections & lifecycle. Read the fictional privacy notice below.
+        - Reconfirm with Lumen    At least every 90 days <span style={{ color: "#c62828" }}>❹</span><br /><br />**Who else sees the data?**<br /><br />No onward sharing is included in this account-sharing request. Optional partner insights are a separate example in Connections & lifecycle. Read the fictional privacy notice below.
 
         **Example privacy notice**<br />
         Lumen uses the account information to deliver the requested service under the example service contract. No advertising sale or onward sharing is part of this journey. Live providers must establish their actual processing basis, recipients, retention and customer rights.
@@ -136,7 +136,7 @@ The AISP **must** present the data at a Data Cluster level and allow the PSU to 
 
 Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to section [Effective use of redirection screens](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-section-b/latest/#Effective-use-redirection-screens) for relevant messaging.
 
-4 CX Consideration.  The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP to use the service. The AISP should also inform the PSU that they no longer are required to re-authenticate with their bank unless there are exceptional circumstances.
+<span style={{ color: "#c62828" }}>❹</span> CX Consideration.  The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP to use the service. The AISP should also inform the PSU that they no longer are required to re-authenticate with their bank unless there are exceptional circumstances.
 
 ### Step: Continue to bank
 
