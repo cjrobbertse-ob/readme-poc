@@ -114,26 +114,18 @@ See your balances and spending together, without switching between banking apps.
         Allow data sharing → Continue to bank
       </td>
     </tr>
+
+    <tr>
+      <td>
+        Guidance links
+      </td>
+
+      <td>
+        [Explain consent and identify the provider](doc:example-page#explain-consent-and-identify-the-provider)<br />[Describe the data being requested](doc:example-page#describe-the-data-being-requested)
+      </td>
+    </tr>
   </tbody>
 </Table>
-
-<span style={{ color: "#c62828" }}>❷</span> AISPs **must** provide PSUs with sufficient information to enable PSUs to make an informed decision, for example, detail the purpose for which the data will be used (including whether any other parties will have access to the information) the period over which it has been requested and when the consent for the account information will expire (consent could be on-going or one-off).
-
-AISPs **must** display the company’s trading name/brand name (i.e. the Client Name) to the PSU during the setup and revocation of consent. If the AISP is only trading with its registered company name then it **must** display that name to the PSU.
-
-If the AISP is not the customer-facing entity and there is an Agent who is acting on behalf of the AISP, then the Agent **must** make the PSU aware that they are acting as an agent on behalf of the AISP and **must** also, display the AISP’s full trading name/brand name or registered company name whichever is the customer-facing brand of the AISP.
-
-AISPs **must** also, populate the Agent company name in the ‘On behalf of’ field of the software statement, in order to inform the ASPSP about the agency relationship and allow the ASPSP to be able to display this information to the PSU (please refer to item #5). Only in instances where there is an Agent acting on behalf of the AISP, the ‘On Behalf of’ name **must** be displayed to the PSU. AISPs **must not** populate the ‘ On behalf of’ field with the details of their TSP.
-
-The customer-facing entity **must** provide PSUs with sufficient information to enable them to make an informed decision. For example, detail the purpose for which the data will be used (including whether any other parties will have access to the information), the period over which it has been requested and when the consent for the account information will expire (consent could be ongoing or one-off).
-
-For examples of what names **should** be displayed, please refer to [Consent Dashboard & Revocation Examples](https://standards.openbanking.org.uk/customer-experience-guidelines/dashboards/ais-consent-dashboard-revocation-refresh/latest/).
-
-<span style={{ color: "#c62828" }}>❸</span> The AISP **must** provide the PSU with a description of the data being requested using the structure and language recommended by OBL following customer research (see Data Cluster Structure & Language below) and ensure that this request is specific to only the information required for the provision of their account information service to the PSU.
-
-The AISP **must** present the data at a Data Cluster level and allow the PSU to expand the level of detail to show each Data Permission. The AISP **should** only present those data clusters relevant for the product type in question. Where the request is for multiple product types then the detail shown in the data cluster **should** explain to the customer the product types to which it applies or state that it is shared across multiple product types.
-
-Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to section [Effective use of redirection screens](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-section-b/latest/#Effective-use-redirection-screens) for relevant messaging.
 
 <span style={{ color: "#40E0D0" }}>❹</span> CX Consideration.  The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP to use the service. The AISP should also inform the PSU that they no longer are required to re-authenticate with their bank unless there are exceptional circumstances.
 
@@ -498,3 +490,33 @@ If this looks right, I'll write a short author guide and template. I'd then conv
 | Level | Required |
 
 AISPs **must** ask the PSU to identify their ASPSP before requesting consent, so that the consent request can be constructed in line with the ASPSP's data capabilities (which the ASPSP **must** make available to all TPPs). ASPSP implementation guides, which are located on the Open Banking Developer Zone, will have information about the ASPSP's data capabilities.
+
+## ❷ Explain consent and identify the provider
+
+| Setting | Value |
+| --- | --- |
+| Level | Required |
+
+AISPs **must** provide PSUs with sufficient information to enable PSUs to make an informed decision, for example, detail the purpose for which the data will be used (including whether any other parties will have access to the information) the period over which it has been requested and when the consent for the account information will expire (consent could be on-going or one-off).
+
+AISPs **must** display the company’s trading name/brand name (i.e. the Client Name) to the PSU during the setup and revocation of consent. If the AISP is only trading with its registered company name then it **must** display that name to the PSU.
+
+If the AISP is not the customer-facing entity and there is an Agent who is acting on behalf of the AISP, then the Agent **must** make the PSU aware that they are acting as an agent on behalf of the AISP and **must** also, display the AISP’s full trading name/brand name or registered company name whichever is the customer-facing brand of the AISP.
+
+AISPs **must** also, populate the Agent company name in the ‘On behalf of’ field of the software statement, in order to inform the ASPSP about the agency relationship and allow the ASPSP to be able to display this information to the PSU (please refer to item #5). Only in instances where there is an Agent acting on behalf of the AISP, the ‘On Behalf of’ name **must** be displayed to the PSU. AISPs **must not** populate the ‘ On behalf of’ field with the details of their TSP.
+
+The customer-facing entity **must** provide PSUs with sufficient information to enable them to make an informed decision. For example, detail the purpose for which the data will be used (including whether any other parties will have access to the information), the period over which it has been requested and when the consent for the account information will expire (consent could be ongoing or one-off).
+
+For examples of what names **should** be displayed, please refer to [Consent Dashboard & Revocation Examples](https://standards.openbanking.org.uk/customer-experience-guidelines/dashboards/ais-consent-dashboard-revocation-refresh/latest/).
+
+## ❸ Describe the data being requested
+
+| Setting | Value |
+| --- | --- |
+| Level | Required |
+
+The AISP **must** provide the PSU with a description of the data being requested using the structure and language recommended by OBL following customer research (see Data Cluster Structure & Language below) and ensure that this request is specific to only the information required for the provision of their account information service to the PSU.
+
+The AISP **must** present the data at a Data Cluster level and allow the PSU to expand the level of detail to show each Data Permission. The AISP **should** only present those data clusters relevant for the product type in question. Where the request is for multiple product types then the detail shown in the data cluster **should** explain to the customer the product types to which it applies or state that it is shared across multiple product types.
+
+Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to section [Effective use of redirection screens](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-section-b/latest/#Effective-use-redirection-screens) for relevant messaging.
