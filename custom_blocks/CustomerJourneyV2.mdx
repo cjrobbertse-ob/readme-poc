@@ -579,7 +579,12 @@ export const CJ2LoadIndex = (kind) => async (address) => CJ2ParseIndex(await CJ2
 export const CJ2RichTokens = ({ tokens, fill, from }) => tokens.map((t, i) => {
   if (t.type === "text") {
     const parts = (fill ? fill(t.text) : t.text).split("\n");
-    return parts.map((part, k) => k ? [<br key={i + "-br-" + k} />, part] : part);
+    return parts.map((part, k) => (
+  <span key={`${i}-${k}`}>
+    {k > 0 && <br />}
+    {CJ2LinkNoteMarkers(part, noteIds)}
+  </span>
+));
   }
   if (t.type === "code") return <code key={i}>{t.text}</code>;
   if (t.type === "strong") return <strong key={i}><CJ2RichTokens tokens={t.children} fill={fill} from={from} /></strong>;
