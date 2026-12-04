@@ -136,8 +136,6 @@ The AISP **must** present the data at a Data Cluster level and allow the PSU to 
 
 Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to section Effective use of redirection screens for relevant messaging.
 
-<br />You
-
 ### Step: Continue to bank
 
 <Table>
