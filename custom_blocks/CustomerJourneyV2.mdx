@@ -1611,27 +1611,6 @@ export const CJ2LooseBlocks = ({ blocks, fill, from }) => blocks.map((b, i) => {
   return b.type === "ol" ? <ol key={i} className="ceg-permissions">{items}</ol> : <ul key={i} className="ceg-permissions">{items}</ul>;
 });
 
-const CJ2NoteMarker = /^[❶-❿]/;
-const CJ2NoteNumbers = "❶❷❸❹❺❻❼❽❾❿";
-
-const CJ2LinkNoteMarkers = (text, noteIds) => {
-  if (!noteIds?.size) return text;
-
-  return String(text).split(/([❶-❿])/).map((part, index) => {
-    const target = noteIds.get(part);
-    if (!target) return part;
-
-    return (
-      <a
-        key={index}
-        href={"#" + encodeURIComponent(target)}
-        aria-label={"Read note " + (CJ2NoteNumbers.indexOf(part) + 1)}
-      >
-        {part}
-      </a>
-    );
-  });
-};
 
 export const CJ2LooseNotes = ({ notes, page }) => notes.length ? <details className="ceg-author-notes" data-ceg-notes="true"><summary>{notes.length} {notes.length === 1 ? "thing" : "things"} to tidy on this page (only affects authors)</summary><ul>{notes.map((n, i) => <li key={i}><strong>{n.where}:</strong> {n.text}</li>)}</ul>{page && <a href={page}>Open the page</a>}</details> : null;
 
