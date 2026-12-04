@@ -582,7 +582,7 @@ export const CJ2RichTokens = ({ tokens, fill, from }) => tokens.map((t, i) => {
     return parts.map((part, k) => (
   <span key={`${i}-${k}`}>
     {k > 0 && <br />}
-    {CJ2LinkNoteMarkers(part, noteIds)}
+     {part}
   </span>
 ));
   }
