@@ -79,24 +79,25 @@ See your balances and spending together, without switching between banking apps.
 
       <td>
         **Share your account information**
-        You are giving permission to Lumen, not granting permission to make payments.<br /><br />**Why share?**<br />To provide a personal finance service, we analyse your income and spending. You get a consolidated view and, if you choose, a regular bills forecast.<br /><br />
+        You are giving permission to Lumen, not granting permission to make payments.<br /><br />**Why share?**<br />To provide a personal finance service, we analyse your income and spending. You get a consolidated view and, if you choose, a regular bills forecast.<br />
 
-        **What will be shared?**<br /><br />Your Account Details<br />Identify your accounts and show your available balances.
+        **What will be shared?**<br />Your Account Details - Identify your accounts and show your available balances.
 
         - Your account name, number and sort-code
         - Your account balance
 
-        **Your Account Transactions**<br /><br />Understand income and spending over the last 90 days.
+        Your Account Transactions- Understand income and spending over the last 90 days.
 
         - Details of your transactions
 
-        <br />**Your Regular Payments (optional)**<br />
-        Add upcoming regular payments to your budget forecast.
+        <br />Your Regular Payments (optional) - Add upcoming regular payments to your budget forecast.
 
         - Your Standing Orders
         - Your Direct Debits
 
-        **Include regular payments**<br />Turn off to use spending analysis without a bills forecast.<br /><br />**For how long?**<br />Bank    \[Bank Name]<br />Transaction history    Previous 90 days<br />Access    Ongoing until disconnected<br />Reconfirm with Lumen    At least every 90 days<br /><br />**Who else sees the data?**<br /><br />No onward sharing is included in this account-sharing request. Optional partner insights are a separate example in Connections & lifecycle. Read the fictional privacy notice below.
+
+
+        Include regular payments - Turn off to use spending analysis without a bills forecast.<br /><br />For how long?<br />Bank    \[Bank Name]<br />Transaction history    Previous 90 days<br />Access    Ongoing until disconnected<br />Reconfirm with Lumen    At least every 90 days<br /><br />**Who else sees the data?**<br /><br />No onward sharing is included in this account-sharing request. Optional partner insights are a separate example in Connections & lifecycle. Read the fictional privacy notice below.
 
         **Example privacy notice**<br />
         Lumen uses the account information to deliver the requested service under the example service contract. No advertising sale or onward sharing is part of this journey. Live providers must establish their actual processing basis, recipients, retention and customer rights.
