@@ -5,7 +5,7 @@ hidden: true
 metadata:
   robots: index
 ---
-## Example page: "AIS — Connect a bank"
+## Example page: "PIS — Connect a bank"
 
 ### Journey details
 
