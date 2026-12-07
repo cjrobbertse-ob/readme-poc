@@ -1,6 +1,6 @@
 ---
 title: Copy of Customer Journey v2 test page
-excerpt: Pulls in data from 'Example Page'
+excerpt: Pulls in data from 'Copy Of Example Page'
 deprecated: false
 hidden: true
 metadata:
