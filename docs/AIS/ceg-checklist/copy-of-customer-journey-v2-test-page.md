@@ -7,4 +7,4 @@ metadata:
   robots: index
 table_of_contents: false
 ---
-<CustomerJourneyV2 page="example-page" />
+<CustomerJourneyV2 page="Copy-of-example-page" />
