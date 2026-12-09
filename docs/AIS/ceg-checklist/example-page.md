@@ -521,4 +521,8 @@ The AISP **must** present the data at a Data Cluster level and allow the PSU to 
 
 Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to section [Effective use of redirection screens](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-section-b/latest/#Effective-use-redirection-screens) for relevant messaging.
 
-<br />
+## Snip from Wireframe
+
+[https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/](https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/ "https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/")
+
+![](https://files.readme.io/c7e2418751cbc6c5550401d2575bde3cc5875777ba2d11a67d99d3201743e0e5-image.png)
