@@ -527,3 +527,5 @@ Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to
 [https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-acc-selection-pisp/latest/](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-acc-selection-pisp/latest/ "https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-acc-selection-pisp/latest/")
 
 ![](https://files.readme.io/d93e6efe6e34c295d530025ccc22e09eeb03e78ea6f8bd1bb4d0b4d9d5cd3ded-image.png)
+
+![](https://files.readme.io/162b66b373067916f4cadae10c5c5ab4fffebcd5483c92f6f49819caca5de76b-image.png)
