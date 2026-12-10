@@ -526,3 +526,5 @@ Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to
 [https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/](https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/ "https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/")
 
 ![](https://files.readme.io/c7e2418751cbc6c5550401d2575bde3cc5875777ba2d11a67d99d3201743e0e5-image.png)
+
+![](https://files.readme.io/7a0ca8fd9a1ef59443578f69faa35caea86da5ca9343645c16bb656c379c4787-image.png)
