@@ -15,3 +15,12 @@ metadata:
 | more text!       |
 
 </TestTool>
+
+<testtool>
+
+| Test 2 |
+| ------ |
+| row 1  |
+| row 2  |
+
+</testtool>
