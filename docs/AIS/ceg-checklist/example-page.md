@@ -171,7 +171,7 @@ See your balances and spending together, without switching between banking apps.
       </td>
 
       <td>
-        **Continue to \[Bank Name]**<br />You are leaving Lumen to authenticate in your bank's app. <span style={{ color: "#40E0D0" }}>⑤</span>
+        **Continue to \[Bank Name]**<br />You are leaving Lumen to authenticate in your bank's app. <span style={{ color: "#40E0D0" }}>❺</span>
 
         **What happens next?**
 
@@ -197,7 +197,7 @@ See your balances and spending together, without switching between banking apps.
   </tbody>
 </Table>
 
-<span style={{ color: "#40E0D0" }}>⑤</span>AISP should make the PSU aware on the inbound redirection screen that they will be taken to their ASPSP for authentication for account access.
+<span style={{ color: "#40E0D0" }}>❺</span> AISP should make the PSU aware on the inbound redirection screen that they will be taken to their ASPSP for authentication for account access.
 
 ### Step: Sign in to your bank
 
