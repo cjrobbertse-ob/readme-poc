@@ -318,7 +318,7 @@ See your balances and spending together, without switching between banking apps.
       <td>
         **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request. <span style={{ color: "#40E0D0" }}>❻</span>
 
-        Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.<br /><br />**View requested data (optional)**<br />- Your Account Details<br />- Your Account Transactions<br />- Your Regular Payments (optional)
+        Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing. <span style={{ color: "#c62828" }}>❼</span><br /><br />**View requested data (optional)**<br />- Your Account Details<br />- Your Account Transactions<br />- Your Regular Payments (optional)
       </td>
     </tr>
 
