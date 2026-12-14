@@ -171,7 +171,7 @@ See your balances and spending together, without switching between banking apps.
       </td>
 
       <td>
-        **Continue to \[Bank Name]**<br />You are leaving Lumen to authenticate in your bank's app. s <span style={{ color: "#40E0D0" }}>5</span>
+        **Continue to \[Bank Name]**<br />You are leaving Lumen to authenticate in your bank's app. <span style={{ color: "#40E0D0" }}>5</span>
 
         **What happens next?**
 
