@@ -1,7 +1,7 @@
 ---
 title: Copy of Example Page
 deprecated: false
-hidden: true
+hidden: false
 metadata:
   robots: index
 ---
