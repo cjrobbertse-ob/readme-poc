@@ -1,0 +1,324 @@
+---
+name: Domesticpayment
+---
+// ReadMe Settings > Custom Components. Paste this file as a reusable JSX component.
+// No network calls, credentials, external packages or project-wide custom JavaScript.
+const OB_STAGES = ['Payment details','Account selection','Review and consent','Bank redirect','Bank authentication','Return to PISP','Payment outcome'];
+const OB_SCENARIOS = {
+ success:['Successful payment','Payment initiation accepted','The bank accepted the payment instruction. This does not confirm settlement.','Accepted (simulated)'],
+ pre:['Cancelled before consent','Payment cancelled','You cancelled before consenting. No instruction was submitted.','Not submitted'],
+ bankcancel:['Cancelled at bank','Authorisation cancelled','You cancelled at your bank. The payment was not authorised.','Cancelled'],
+ authfail:['Authentication failed','Authentication unsuccessful','Your bank could not authenticate you. No payment was authorised.','Authentication failed'],
+ reject:['Payment rejected','Payment rejected','The bank rejected the payment instruction. Check the details before trying again.','Rejected'],
+ pending:['Payment pending','Payment status pending','The final execution status is not yet available. Check status before trying again.','Pending'],
+ technical:['Technical error / unknown status','Payment status unavailable','The outcome is unknown. Do not immediately retry, as the payment may have been initiated.','Unknown']
+};
+const OB_DEFAULT_GUIDANCE = [
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "1",
+    "anchor": "amount",
+    "title": "Payment amount",
+    "text": "Show the amount and currency clearly so the customer knows exactly what they are paying.",
+    "enabled": true
+  },
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "2",
+    "anchor": "payee",
+    "title": "Payee name",
+    "text": "Identify the intended recipient using a recognisable name. The customer should be able to check who will receive the payment.",
+    "enabled": true
+  },
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "3",
+    "anchor": "sortCode",
+    "title": "Payee sort code",
+    "text": "Display the receiving account sort code so the customer can verify the destination.",
+    "enabled": true
+  },
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "4",
+    "anchor": "accountNumber",
+    "title": "Payee account number",
+    "text": "Display the receiving account number so the customer can verify the destination.",
+    "enabled": true
+  },
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "5",
+    "anchor": "reference",
+    "title": "Payment reference",
+    "text": "Explain that the reference helps the recipient identify the payment. Indicate whether it is optional.",
+    "enabled": true
+  },
+  {
+    "stage": 0,
+    "scenario": "all",
+    "number": "6",
+    "anchor": "primary",
+    "title": "Continue",
+    "text": "Move to bank and account selection only after the required payment details are supplied.",
+    "enabled": true
+  },
+  {
+    "stage": 1,
+    "scenario": "all",
+    "number": "7",
+    "anchor": "bank",
+    "title": "Bank selection",
+    "text": "Ask the customer to choose the bank holding the account they want to pay from. Make the bank name recognisable.",
+    "enabled": true
+  },
+  {
+    "stage": 1,
+    "scenario": "all",
+    "number": "8",
+    "anchor": "mode",
+    "title": "Account selection method",
+    "text": "Explain whether the customer will select an account at their bank or supply account details to the PISP.",
+    "enabled": true
+  },
+  {
+    "stage": 1,
+    "scenario": "all",
+    "number": "9",
+    "anchor": "payerSort",
+    "title": "Payer sort code",
+    "text": "If manual account entry is selected, collect the paying account sort code. Only show this field for that route.",
+    "enabled": true
+  },
+  {
+    "stage": 1,
+    "scenario": "all",
+    "number": "10",
+    "anchor": "payerAccount",
+    "title": "Payer account number",
+    "text": "If manual account entry is selected, collect the paying account number. Only show this field for that route.",
+    "enabled": true
+  },
+  {
+    "stage": 1,
+    "scenario": "all",
+    "number": "11",
+    "anchor": "primary",
+    "title": "Continue to review",
+    "text": "Preserve the customer’s selection and present the payment details for review.",
+    "enabled": true
+  },
+  {
+    "stage": 2,
+    "scenario": "all",
+    "number": "12",
+    "anchor": "amount",
+    "title": "Amount to authorise",
+    "text": "Repeat the amount and currency so the customer can confirm what they are agreeing to.",
+    "enabled": true
+  },
+  {
+    "stage": 2,
+    "scenario": "all",
+    "number": "13",
+    "anchor": "payee",
+    "title": "Payee details",
+    "text": "Make the recipient and destination account details available for checking before consent.",
+    "enabled": true
+  },
+  {
+    "stage": 2,
+    "scenario": "all",
+    "number": "14",
+    "anchor": "consent",
+    "title": "Consent and continue",
+    "text": "Make clear that the customer is consenting to the PISP initiating the payment and will next authenticate with their bank.",
+    "enabled": true
+  },
+  {
+    "stage": 2,
+    "scenario": "all",
+    "number": "15",
+    "anchor": "cancel",
+    "title": "Cancel before consent",
+    "text": "Allow the customer to stop without continuing to the bank. Do not describe this as a bank rejection.",
+    "enabled": true
+  },
+  {
+    "stage": 3,
+    "scenario": "all",
+    "number": "16",
+    "anchor": "primary",
+    "title": "Transfer to bank",
+    "text": "Explain the hand-off from the PISP to the selected bank. The customer should recognise that authentication takes place with the bank.",
+    "enabled": true
+  },
+  {
+    "stage": 4,
+    "scenario": "all",
+    "number": "17",
+    "anchor": "chosenAccount",
+    "title": "Paying account",
+    "text": "When account selection takes place at the bank, let the customer choose an eligible account and identify it clearly.",
+    "enabled": true
+  },
+  {
+    "stage": 4,
+    "scenario": "all",
+    "number": "18",
+    "anchor": "authCode",
+    "title": "Authentication",
+    "text": "The bank authenticates the customer. The code shown here is demonstration-only; never request real credentials in this prototype.",
+    "enabled": true
+  },
+  {
+    "stage": 4,
+    "scenario": "all",
+    "number": "19",
+    "anchor": "authorise",
+    "title": "Authorise payment",
+    "text": "Make the action and payment amount clear before authorisation. Authentication does not itself guarantee settlement.",
+    "enabled": true
+  },
+  {
+    "stage": 4,
+    "scenario": "all",
+    "number": "20",
+    "anchor": "cancel",
+    "title": "Cancel at bank",
+    "text": "Provide a clear way to abandon authorisation and return to the PISP with an appropriate cancellation outcome.",
+    "enabled": true
+  },
+  {
+    "stage": 5,
+    "scenario": "all",
+    "number": "21",
+    "anchor": "primary",
+    "title": "Return to the PISP",
+    "text": "After the bank journey, return the customer to the PISP to see the latest available payment initiation status.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "all",
+    "number": "22",
+    "anchor": "status",
+    "title": "Payment status",
+    "text": "Use the status returned by the bank or the payment service. Do not imply settlement merely because initiation was accepted.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "all",
+    "number": "23",
+    "anchor": "primary",
+    "title": "Next action",
+    "text": "Offer a next step appropriate to the outcome. Avoid encouraging a duplicate payment while the outcome is pending or unknown.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "pre",
+    "number": "24",
+    "anchor": "status",
+    "title": "Cancellation before consent",
+    "text": "The customer stopped before consenting. No payment instruction was submitted in this simulated journey.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "bankcancel",
+    "number": "25",
+    "anchor": "status",
+    "title": "Bank cancellation",
+    "text": "The customer abandoned bank authorisation. Explain that the payment was not authorised in this demonstration.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "authfail",
+    "number": "26",
+    "anchor": "status",
+    "title": "Authentication failure",
+    "text": "Explain that authentication was unsuccessful. A retry may be available, subject to the bank’s rules.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "reject",
+    "number": "27",
+    "anchor": "status",
+    "title": "Payment rejection",
+    "text": "Explain that the bank rejected the instruction. Do not label this as a user cancellation.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "pending",
+    "number": "28",
+    "anchor": "status",
+    "title": "Pending payment",
+    "text": "The final execution status is not yet known. Advise checking status before attempting a new payment.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "technical",
+    "number": "29",
+    "anchor": "status",
+    "title": "Unknown outcome",
+    "text": "A technical error prevented confirmation. Do not state that the payment failed or advise an immediate retry.",
+    "enabled": true
+  },
+  {
+    "stage": 6,
+    "scenario": "success",
+    "number": "30",
+    "anchor": "status",
+    "title": "Accepted initiation",
+    "text": "Explain that acceptance of a payment instruction does not necessarily mean funds have settled.",
+    "enabled": true
+  }
+];
+const OB_STYLE = {box:{border:'1px solid #cbd9e8',borderRadius:14,padding:18,background:'#f5f8fc',color:'#18334e'},card:{border:'1px solid #d2dfec',borderRadius:12,padding:18,background:'#fff',margin:'14px 0'},button:{background:'#1556a3',color:'#fff',padding:'10px 14px',border:0,borderRadius:7,cursor:'pointer',margin:'7px 7px 7px 0'},label:{display:'block',fontWeight:600,margin:'12px 0 5px'},input:{display:'block',width:'100%',maxWidth:440,padding:10,border:'1px solid #a8b9c9',borderRadius:6,background:'#fff',color:'#18334e'},roundel:{display:'inline-flex',alignItems:'center',justifyContent:'center',minWidth:30,height:30,borderRadius:20,background:'#1556a3',color:'#fff',fontWeight:700,border:0,cursor:'pointer',marginLeft:8,padding:'0 6px'},row:{display:'flex',justifyContent:'space-between',gap:12,padding:'9px 0',borderBottom:'1px solid #e4eaf1'}};
+export const OBPaymentJourney = ({guidance=OB_DEFAULT_GUIDANCE,title='Open Banking payment journey'}) => {
+ const [scenario,setScenario]=React.useState('success');
+ const [step,setStep]=React.useState(0);
+ const [attempts,setAttempts]=React.useState(0);
+ const [error,setError]=React.useState('');
+ const [data,setData]=React.useState({amount:'25.00',payee:'Example Shop Ltd',sortCode:'123456',accountNumber:'12345678',reference:'ORDER-123',bank:'Example Bank',mode:'bank',payerSort:'',payerAccount:'',bankAccount:'Current account •••• 1234',code:''});
+ const [highlight,setHighlight]=React.useState(-1);
+ const change=(key,value)=>setData(old=>({...old,[key]:value}));
+ const reset=()=>{setStep(0);setAttempts(0);setError('');};
+ const advance=()=>{setError('');if(step===0&&(!(Number(data.amount)>0)||!data.payee||!/^\d{6}$/.test(data.sortCode)||!/^\d{8}$/.test(data.accountNumber))){setError('Enter a positive amount, payee, six-digit sort code and eight-digit account number.');return;}if(step===1&&data.mode==='manual'&&(!/^\d{6}$/.test(data.payerSort)||!/^\d{8}$/.test(data.payerAccount))){setError('Enter valid payer account details.');return;}setStep(Math.min(6,step+1));};
+ const active=guidance.filter(g=>g.enabled!==false&&Number(g.stage)===step&&(g.scenario==='all'||g.scenario===scenario));
+ const badge=anchor=>active.map((g,i)=>({...g,i})).filter(g=>g.anchor===anchor).map(g=><button key={g.i} type="button" style={OB_STYLE.roundel} aria-label={'Show guidance '+g.number+': '+g.title} onClick={()=>{setHighlight(g.i);document.getElementById('ob-guidance-'+g.i)?.scrollIntoView({behavior:'smooth',block:'nearest'});}}>{g.number}</button>);
+ const field=(key,label,type='text')=><div key={key}><label style={OB_STYLE.label} htmlFor={'ob-'+key}>{label}</label><input id={'ob-'+key} style={OB_STYLE.input} type={type} value={data[key]} onChange={e=>change(key,e.target.value)} />{badge(key)}</div>;
+ const action=(label,fn,anchor='primary')=><span><button type="button" style={OB_STYLE.button} onClick={fn}>{label}</button>{badge(anchor)}</span>;
+ const row=(label,value,anchor)=><div style={OB_STYLE.row}><span>{label}</span><strong>{value}</strong>{anchor?badge(anchor):null}</div>;
+ const payment=()=> <>{row('Amount','£'+data.amount,'amount')}{row('Payee',data.payee,'payee')}{row('Sort code',data.sortCode,'sortCode')}{row('Account number',data.accountNumber,'accountNumber')}{row('Reference',data.reference||'None','reference')}</>;
+ const cancel=where=>{setScenario(where);setStep(6);setError('');};
+ const authenticate=()=>{if(scenario==='authfail'){if(attempts===0){setAttempts(1);setError('Authentication unsuccessful. Try once more.');}else{setStep(6);setError('');}return;}if(data.code!=='123456'){setError('Enter demonstration code 123456.');return;}setStep(5);setError('');};
+ const outcomes=OB_SCENARIOS[scenario];
+ return <div style={OB_STYLE.box}><h2>{title}</h2><p>Interactive demonstration only. No bank is contacted or payment made.</p><label style={OB_STYLE.label} htmlFor="ob-scenario">Select journey scenario</label><select id="ob-scenario" style={OB_STYLE.input} value={scenario} onChange={e=>{setScenario(e.target.value);reset();}}>{Object.entries(OB_SCENARIOS).map(([key,val])=><option key={key} value={key}>{val[0]}</option>)}</select><p style={{fontSize:13}}>Stage {step+1} of 7: {OB_STAGES[step]}</p>
+ <section style={OB_STYLE.card}>
+ {step===0&&<><h3>Enter payment details</h3>{field('amount','Amount (GBP)','number')}{field('payee','Payee name')}{field('sortCode','Payee sort code')}{field('accountNumber','Payee account number')}{field('reference','Payment reference')}{action('Continue',advance)}{scenario==='pre'&&action('Cancel payment',()=>cancel('pre'),'cancel')}</>}
+ {step===1&&<><h3>Select your payment account</h3><label style={OB_STYLE.label}>Your bank</label><select style={OB_STYLE.input} value={data.bank} onChange={e=>change('bank',e.target.value)}>{['Example Bank','Demo Building Society','Sample Digital Bank'].map(x=><option key={x}>{x}</option>)}</select>{badge('bank')}<label style={OB_STYLE.label}>Account selection method</label><select style={OB_STYLE.input} value={data.mode} onChange={e=>change('mode',e.target.value)}><option value="bank">Select at bank</option><option value="manual">Enter account at PISP</option></select>{badge('mode')}{data.mode==='manual'&&<>{field('payerSort','Your sort code')}{field('payerAccount','Your account number')}</>}{action('Continue',advance)}</>}
+ {step===2&&<><h3>Review and consent</h3>{payment()}{row('Bank',data.bank)}{action('Consent and continue to bank',advance,'consent')}{action('Cancel payment',()=>cancel('pre'),'cancel')}</>}
+ {step===3&&<><h3>Continue to your bank</h3><p>You will be transferred to {data.bank} to authenticate and authorise the payment.</p>{action('Open bank authentication',advance)}</>}
+ {step===4&&<><h3>{data.bank}: Authorise payment</h3>{row('Amount','£'+data.amount)}{row('Payee',data.payee)}{data.mode==='bank'?<><label style={OB_STYLE.label}>Paying from</label><select style={OB_STYLE.input} value={data.bankAccount} onChange={e=>change('bankAccount',e.target.value)}><option>Current account •••• 1234</option><option>Savings account •••• 5678</option></select>{badge('chosenAccount')}</>:row('Paying from',data.payerSort+' / '+data.payerAccount)}{field('code','Demo authentication code')}{badge('authCode')}<p style={{fontSize:13}}>Use 123456. No real credentials.</p>{action('Authenticate and authorise',authenticate,'authorise')}{action('Cancel at bank',()=>cancel('bankcancel'),'cancel')}</>}
+ {step===5&&<><h3>Return to payment service</h3><p>Bank authorisation completed. Return to the PISP for the payment status.</p>{action('View payment status',advance)}</>}
+ {step===6&&<><h3>{outcomes[1]}</h3><p>{outcomes[2]}</p>{row('Payment status',outcomes[3],'status')}{payment()}{(scenario==='pending'||scenario==='technical')?action('Check payment status again',()=>setError('Status unchanged in this demonstration. Check with the bank before retrying.')):action('Start again',reset)}</>}
+ {error&&<p role="alert" style={{color:'#a21d2a'}}>{error}</p>}
+ </section>
+ {active.length>0&&<aside aria-label="Additional guidance" style={OB_STYLE.card}><h3>Guidance</h3>{active.map((g,i)=><div id={'ob-guidance-'+i} key={i} style={{display:'flex',gap:12,padding:10,background:highlight===i?'#fff0ba':'transparent',borderRadius:7}}><span style={{...OB_STYLE.roundel,cursor:'default',marginLeft:0}}>{g.number}</span><div><strong>{g.title}</strong><p style={{margin:'5px 0'}}>{g.text}</p></div></div>)}</aside>}
+ <nav aria-label="Journey navigation">{action('Back',()=>{setStep(Math.max(0,step-1));setError('');})}{action('Restart',reset)}</nav></div>;
+};
+
+<OBPaymentJourney />
+
