@@ -316,7 +316,7 @@ See your balances and spending together, without switching between banking apps.
       </td>
 
       <td>
-        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.
+        **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request. <span style={{ color: "#40E0D0" }}>6</span> 
 
         Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.
 
@@ -339,7 +339,7 @@ See your balances and spending together, without switching between banking apps.
   </tbody>
 </Table>
 
-<span style={{ color: "#40E0D0" }}>❺</span> ASPSPs must display the TPPs’ trading name/brand name (i.e. the Client Name in the software statement) to the PSU during authentication screens and on any Access Dashboards. They do not need to display the registered company name of the TPP even if it is different.
+<span style={{ color: "#40E0D0" }}>6</span> ASPSPs must display the TPPs’ trading name/brand name (i.e. the Client Name in the software statement) to the PSU during authentication screens and on any Access Dashboards. They do not need to display the registered company name of the TPP even if it is different.
 
 If there is an Agent acting on behalf of the TPP, ASPSPs must also display the Agent company name (as captured in the ‘On behalf of’ field of the software statement) to the PSU. (Please note that ASPSPs can only show the Agency/On Behalf field only in cases where this information has been provided by AISPs).
 
