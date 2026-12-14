@@ -9,7 +9,7 @@ metadata:
 
 <TestTool>
 
-|                  |
+|   Row title               |
 | ---------------- |
 | SOme text, row 1 |
 | more text!       |
