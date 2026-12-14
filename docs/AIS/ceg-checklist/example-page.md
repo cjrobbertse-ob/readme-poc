@@ -347,12 +347,18 @@ For examples of what names should be displayed, please refer to AIS Access Dashb
 
 ### Step: Meadow Bank accounts
 
-| Setting | Value |
-| --- | --- |
-| Shown by | Meadow Bank |
-| Screen type | Form |
-| Guidance | **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.<br /><br />Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.<br /><br />**View requested data (optional)**<br />- Your Account Details<br />- Your Account Transactions<br />- Your Regular Payments (optional) |
-| Button | Continue with selected accounts → Redirect from bank |
+| Setting     | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shown by    | Meadow Bank                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Screen type | Form                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Guidance    | **Choose accounts to share**<br />Select the accounts Lumen will be able to access. This is account selection, not a second consent request.<span style={{ color: "#40E0D0" }}>❻</span><br /><br />Joint-account data can include information about other account holders. This example assumes your bank profile permits sharing.<br /><br />**View requested data (optional)**<br />\- Your Account Details<br />\- Your Account Transactions<br />\- Your Regular Payments (optional) |
+| Button      | Continue with selected accounts → Redirect from bank                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+<span style={{ color: "#40E0D0" }}>❻</span> ASPSPs must display the TPPs’ trading name/brand name (i.e. the Client Name in the software statement) to the PSU during authentication screens and on any Access Dashboards. They do not need to display the registered company name of the TPP even if it is different.
+
+If there is an Agent acting on behalf of the TPP, ASPSPs must also display the Agent company name (as captured in the ‘On behalf of’ field of the software statement) to the PSU. (Please note that ASPSPs can only show the Agency/On Behalf field only in cases where this information has been provided by AISPs).
+
+For examples of what names should be displayed, please refer to AIS Access Dashboard – Revocation (Examples).
 
 ### Step: Redirect from bank
 
