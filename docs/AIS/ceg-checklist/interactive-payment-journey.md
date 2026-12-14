@@ -5,5 +5,6 @@ hidden: false
 metadata:
   robots: index
 ---
-<HTML>
- Interactive Payment Journey Explore the Open Banking single domestic payment journey. Select a scenario and follow the interactive screens.
+Select a scenario and follow the interactive screens to see how an Open Banking single domestic payment works.
+
+<OBPaymentJourney />
