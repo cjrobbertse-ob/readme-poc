@@ -1,0 +1,1847 @@
+---
+name: CEGJourneyExplorer
+---
+import React from "react";
+
+export const CEGXh = React.createElement;
+
+export const CEGXDecode = (s) => String(s == null ? "" : s)
+  .replace(/&nbsp;/g, " ")
+  .replace(/&amp;/g, "&")
+  .replace(/&lt;/g, "‹")
+  .replace(/&gt;/g, "›")
+  .replace(/&quot;/g, "\"")
+  .replace(/&#39;|&#039;|&apos;/g, "'")
+  .replace(/&#8211;/g, "–")
+  .replace(/&#8212;/g, "—")
+  .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)));
+
+export const CEGXHtmlToMd = (html) => CEGXDecode(String(html || "")
+  .replace(/\r/g, "")
+  .replace(/\n\s*/g, " ")
+  .replace(/<br\s*\/?>/gi, "\n")
+  .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+  .replace(/<li[^>]*>/gi, "\n- ")
+  .replace(/<\/?(p|ul|ol|li|div|span|thead|tbody)[^>]*>/gi, "")
+  .replace(/<(strong|b)>([\s\S]*?)<\/(strong|b)>/gi, "**$2**")
+  .replace(/<(em|i)>([\s\S]*?)<\/(em|i)>/gi, "_$2_")
+  .replace(/<code>([\s\S]*?)<\/code>/gi, "`$1`")
+  .replace(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)")
+  .replace(/<[^>]+>/g, "")
+  .replace(/[ \t]+\n/g, "\n")
+  .trim());
+
+export const CEGXSplitRow = (line) => {
+  let s = line.trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const cells = [];
+  let cur = "";
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\" && s[i + 1] === "|") { cur += "|"; i++; continue; }
+    if (s[i] === "|") { cells.push(cur); cur = ""; continue; }
+    cur += s[i];
+  }
+  cells.push(cur);
+  return cells.map((c) => c.trim().replace(/<br\s*\/?>/gi, "\n"));
+};
+
+export const CEGXHtmlTable = (html) => {
+  const rows = [];
+  const trs = String(html).match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  trs.forEach((tr) => {
+    const cells = (tr.match(/<t[hd][^>]*>[\s\S]*?<\/t[hd]>/gi) || []).map((c) => CEGXHtmlToMd(c.replace(/^<t[hd][^>]*>/i, "").replace(/<\/t[hd]>$/i, "")));
+    rows.push(cells);
+  });
+  return { type: "table", head: rows[0] || [], rows: rows.slice(1) };
+};
+
+export const CEGXParseMd = (src) => {
+  const out = { title: "", meta: {}, blocks: [] };
+  let text = String(src || "").replace(/\r\n?/g, "\n");
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (fm) {
+    fm[1].split("\n").forEach((l) => {
+      const m = l.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+      if (m) out.meta[m[1].toLowerCase()] = m[2].replace(/^["']|["']$/g, "").trim();
+    });
+    out.title = out.meta.title || "";
+    text = text.slice(fm[0].length);
+  }
+  const lines = text.split("\n");
+  const blocks = out.blocks;
+  let para = [];
+  let list = null;
+  const flush = () => {
+    if (para.length) blocks.push({ type: "para", text: para.join("\n").trim() });
+    para = [];
+    if (list) blocks.push(list);
+    list = null;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const t = line.trim();
+    if (/^```/.test(t)) {
+      flush();
+      const code = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i].trim())) { code.push(lines[i]); i++; }
+      blocks.push({ type: "code", text: code.join("\n") });
+      continue;
+    }
+    if (!t) { flush(); continue; }
+    const hm = t.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (hm) {
+      flush();
+      blocks.push({ type: "heading", level: hm[1].length, text: hm[2].replace(/\\/g, "").trim() });
+      continue;
+    }
+    if (/^<table/i.test(t)) {
+      flush();
+      const buf = [line];
+      while (!/<\/table>/i.test(lines[i]) && i < lines.length - 1) { i++; buf.push(lines[i]); }
+      blocks.push(CEGXHtmlTable(buf.join("\n")));
+      continue;
+    }
+    if (t.startsWith("|") && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1].trim())) {
+      flush();
+      const head = CEGXSplitRow(t);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) { rows.push(CEGXSplitRow(lines[i])); i++; }
+      i--;
+      blocks.push({ type: "table", head, rows });
+      continue;
+    }
+    const lm = line.match(/^\s*([-*+]|\d+[.)])\s+(.*)$/);
+    if (lm) {
+      if (para.length) { blocks.push({ type: "para", text: para.join("\n").trim() }); para = []; }
+      const ordered = /\d/.test(lm[1]);
+      if (!list || list.ordered !== ordered) { if (list) blocks.push(list); list = { type: "list", ordered, items: [] }; }
+      list.items.push(lm[2]);
+      continue;
+    }
+    if (list && /^\s{2,}\S/.test(line)) { list.items[list.items.length - 1] += " " + t; continue; }
+    if (/^<\/?[A-Za-z][^>]*>\s*$/.test(t) && !/^<br/i.test(t)) { flush(); continue; }
+    if (list) { blocks.push(list); list = null; }
+    para.push(t.replace(/^>\s?/, "").replace(/^[📘📗🚧❗👍]\s*/u, ""));
+  }
+  flush();
+  if (!out.title) {
+    const h1 = blocks.find((b) => b.type === "heading" && b.level === 1);
+    if (h1) out.title = h1.text;
+  }
+  return out;
+};
+
+export const CEGXSections = (blocks) => {
+  const sections = [];
+  blocks.forEach((b, idx) => {
+    if (b.type === "heading") {
+      const children = [];
+      for (let j = idx + 1; j < blocks.length; j++) {
+        const n = blocks[j];
+        if (n.type === "heading" && n.level <= b.level) break;
+        children.push(n);
+      }
+      sections.push({ heading: b.text, level: b.level, blocks: children, index: idx });
+    }
+  });
+  return sections;
+};
+
+export const CEGXOwnBlocks = (section) => {
+  const out = [];
+  for (const b of section.blocks) {
+    if (b.type === "heading") break;
+    out.push(b);
+  }
+  return out;
+};
+
+export const CEGXKey = (s) => String(s || "").toLowerCase().replace(/[\u2010-\u2015]/g, "-").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+
+export const CEGXAnchor = (s) => String(s || "").toLowerCase().replace(/[*_`]/g, "").replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+export const CEGXKv = (table) => {
+  const map = {};
+  if (!table) return map;
+  const all = [table.head].concat(table.rows);
+  const headerIsLabel = /^(setting|field|property|name|key)$/i.test(String(table.head[0] || "").trim());
+  (headerIsLabel ? table.rows : all).forEach((r) => {
+    if (r.length >= 2 && r[0]) map[CEGXKey(r[0])] = (r[1] || "").trim();
+  });
+  return map;
+};
+
+export const CEGXRowsAsObjects = (table) => {
+  const keys = table.head.map(CEGXKey);
+  return table.rows.map((r, i) => {
+    const o = { _row: i + 1 };
+    keys.forEach((k, j) => { o[k] = (r[j] || "").trim(); });
+    return o;
+  });
+};
+
+export const CEGXPick = (obj, names) => {
+  for (const n of names) {
+    const k = CEGXKey(n);
+    if (obj[k] != null && obj[k] !== "") return obj[k];
+  }
+  for (const n of names) {
+    const k = CEGXKey(n);
+    const hit = Object.keys(obj).find((x) => x !== "_row" && x.startsWith(k));
+    if (hit && obj[hit]) return obj[hit];
+  }
+  return "";
+};
+
+export const CEGXHasCols = (table, names) => {
+  const keys = table.head.map(CEGXKey);
+  return names.every((n) => keys.some((k) => k === CEGXKey(n) || k.startsWith(CEGXKey(n))));
+};
+
+export const CEGXSlugFrom = (cell) => {
+  let s = String(cell || "").trim();
+  if (!s || s === "-" || s === "—") return "";
+  const link = s.match(/\]\(([^)]+)\)/);
+  if (link) s = link[1];
+  s = s.replace(/[?#].*$/, "").replace(/\.mdx?$/, "").replace(/\/+$/, "");
+  const parts = s.split("/");
+  return CEGXAnchor(parts[parts.length - 1]);
+};
+
+export const CEGXUrlFrom = (cell) => {
+  const s = String(cell || "").trim();
+  const link = s.match(/\]\(([^)]+)\)/);
+  if (link) return link[1];
+  const m = s.match(/https?:\/\/\S+/);
+  return m ? m[0].replace(/[).,]+$/, "") : "";
+};
+
+export const CEGXPlain = (s) => String(s || "")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/\*\*([^*]+)\*\*/g, "$1")
+  .replace(/__([^_]+)__/g, "$1")
+  .replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2")
+  .replace(/`([^`]+)`/g, "$1")
+  .replace(/\\([[\]_*|])/g, "$1");
+
+export const CEGXInline = (text, keyBase) => {
+  const s = String(text == null ? "" : text);
+  const out = [];
+  const re = /(\*\*([^*]+)\*\*|__([^_]+)__|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`|(^|[\s(])_([^_\n]+)_(?=[\s).,;:!?]|$)|(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)|\n)/g;
+  let last = 0;
+  let m;
+  let k = 0;
+  const push = (v) => { if (v) out.push(v); };
+  while ((m = re.exec(s))) {
+    push(s.slice(last, m.index).replace(/\\([[\]_*|])/g, "$1"));
+    const key = (keyBase || "i") + "-" + k++;
+    if (m[2]) out.push(CEGXh("strong", { key }, m[2]));
+    else if (m[3]) out.push(CEGXh("strong", { key }, m[3]));
+    else if (m[4]) {
+      const href = m[5];
+      const ext = /^https?:/i.test(href);
+      out.push(CEGXh("a", { key, href, target: ext ? "_blank" : undefined, rel: ext ? "noopener noreferrer" : undefined }, m[4], ext ? CEGXh("span", { className: "cegx-sr" }, " (opens in a new tab)") : null));
+    } else if (m[6]) out.push(CEGXh("code", { key }, m[6]));
+    else if (m[8]) { push(m[7]); out.push(CEGXh("em", { key }, m[8])); }
+    else if (m[10]) { push(m[9]); out.push(CEGXh("em", { key }, m[10])); }
+    else if (m[0] === "\n") out.push(CEGXh("br", { key }));
+    last = m.index + m[0].length;
+  }
+  push(s.slice(last).replace(/\\([[\]_*|])/g, "$1"));
+  return out;
+};
+
+export const CEGXBlocks = ({ blocks, headingBase }) => CEGXh("div", { className: "cegx-prose" }, (blocks || []).map((b, i) => {
+  const key = "b" + i;
+  if (b.type === "para") {
+    return b.text.split(/\n{2,}/).map((p, j) => CEGXh("p", { key: key + "-" + j }, CEGXInline(p, key + j)));
+  }
+  if (b.type === "list") return CEGXh(b.ordered ? "ol" : "ul", { key }, b.items.map((it, j) => CEGXh("li", { key: j }, CEGXInline(it, key + "-" + j))));
+  if (b.type === "heading") return CEGXh("h" + Math.min(6, (headingBase || 3) + 1), { key }, CEGXInline(b.text, key));
+  if (b.type === "table") {
+    return CEGXh("div", { key, className: "cegx-tablewrap" }, CEGXh("table", null,
+      CEGXh("thead", null, CEGXh("tr", null, b.head.map((c, j) => CEGXh("th", { key: j, scope: "col" }, CEGXInline(c, key + "h" + j))))),
+      CEGXh("tbody", null, b.rows.map((r, j) => CEGXh("tr", { key: j }, r.map((c, x) => CEGXh("td", { key: x }, CEGXInline(c, key + j + "-" + x))))))));
+  }
+  return null;
+}));
+
+export const CEGXElementTypes = {
+  "title": "title", "screen title": "title",
+  "text": "text", "paragraph": "text", "body": "text",
+  "small print": "small", "hint": "small", "caption": "small",
+  "heading": "heading", "section heading": "heading", "subheading": "heading",
+  "progress": "progress", "progress bar": "progress", "steps": "progress",
+  "search": "search", "search box": "search",
+  "bank list": "banks", "provider list": "banks", "aspsp list": "banks",
+  "choice list": "choices", "options": "choices", "radio buttons": "choices",
+  "checkboxes": "checks", "account list": "checks", "accounts": "checks",
+  "disclosure": "disclosure", "expandable": "disclosure", "accordion": "disclosure",
+  "disclosure list": "disclosures", "data clusters": "disclosures", "data cluster list": "disclosures",
+  "info": "info", "info row": "info",
+  "field": "field", "text field": "field", "input": "field",
+  "password field": "password", "password": "password",
+  "passcode field": "passcode", "one-time passcode": "passcode", "otp field": "passcode",
+  "biometric": "biometric", "biometric prompt": "biometric",
+  "qr code": "qr",
+  "lock": "lock", "lock icon": "lock", "authentication": "lock",
+  "success icon": "success", "tick": "success",
+  "error icon": "error", "warning icon": "error",
+  "pending icon": "pending", "clock": "pending",
+  "spinner": "spinner", "loading": "spinner",
+  "logo": "logo", "brand": "logo",
+  "data row": "datarow", "summary row": "datarow", "detail": "datarow",
+  "list": "list", "bullets": "list", "bullet list": "list",
+  "notice": "notice", "info notice": "notice", "callout": "notice",
+  "warning notice": "warning", "error notice": "warning",
+  "divider": "divider", "separator": "divider",
+  "button": "button", "primary button": "button",
+  "secondary button": "secondary", "outline button": "secondary",
+  "link": "link", "text link": "link",
+};
+
+export const CEGXControlTypes = ["button", "secondary", "link"];
+
+export const CEGXParties = { "tpp": "tpp", "aisp": "tpp", "pisp": "tpp", "cbpii": "tpp", "third party": "tpp", "aspsp": "aspsp", "bank": "aspsp", "account provider": "aspsp", "redirect": "redirect", "redirection": "redirect", "handover": "redirect" };
+
+export const CEGXOutcomes = {
+  "success": { label: "Successful completion", tone: "success" },
+  "partial": { label: "Partial completion", tone: "pending" },
+  "pending": { label: "Partial completion", tone: "pending" },
+  "cancelled": { label: "Cancelled", tone: "neutral" },
+  "failed": { label: "Failed authentication", tone: "error" },
+  "consent issue": { label: "Consent issue", tone: "error" },
+  "rejected": { label: "Rejected", tone: "error" },
+  "error": { label: "Technical error", tone: "error" },
+  "technical error": { label: "Technical error", tone: "error" },
+};
+
+export const CEGXDevices = ["Mobile app", "Desktop browser"];
+
+export const CEGXList = (s) => String(s || "").split(/\s*;\s*|\n+/).map((x) => x.trim()).filter(Boolean);
+
+export const CEGXRoundelIds = (s) => String(s || "").split(/[,;\s]+/).map((x) => x.trim().replace(/^#/, "")).filter((x) => x && x !== "-" && x !== "—");
+
+export const CEGXParseCatalogue = (md, slug) => {
+  const doc = CEGXParseMd(md);
+  const res = { slug, title: doc.title || "CEG journeys", services: [], journeys: [], issues: [] };
+  const tables = doc.blocks.filter((b) => b.type === "table");
+  const jt = tables.find((t) => CEGXHasCols(t, ["Service", "Journey"]));
+  const st = tables.find((t) => t !== jt && CEGXHasCols(t, ["Service"]) && !CEGXHasCols(t, ["Journey"]));
+  if (st) {
+    CEGXRowsAsObjects(st).forEach((r) => {
+      const id = CEGXPick(r, ["Service"]);
+      if (id) res.services.push({ id, name: CEGXPick(r, ["Full name", "Name"]) || id, description: CEGXPick(r, ["Description", "About"]) });
+    });
+  }
+  if (!jt) {
+    res.issues.push({ level: "error", page: slug, where: "Catalogue", message: "No journeys table found. Add a table with Service and Journey columns." });
+    return res;
+  }
+  CEGXRowsAsObjects(jt).forEach((r) => {
+    const service = CEGXPick(r, ["Service"]);
+    const title = CEGXPlain(CEGXPick(r, ["Journey"]));
+    if (!service || !title) return;
+    const status = CEGXKey(CEGXPick(r, ["Status"]) || "live");
+    const j = {
+      service, title,
+      status: /live|publish/.test(status) ? "live" : /draft|review/.test(status) ? "draft" : "planned",
+      wireframe: CEGXSlugFrom(CEGXPick(r, ["Wireframe page", "Wireframes", "Wireframe"])),
+      guidance: CEGXSlugFrom(CEGXPick(r, ["Guidance page", "Guidance"])),
+      source: CEGXUrlFrom(CEGXPick(r, ["Published source", "Source", "CEG page"])),
+      row: r._row,
+    };
+    j.key = j.wireframe || CEGXAnchor(service + "-" + title);
+    if (j.status !== "planned" && !j.wireframe) res.issues.push({ level: "error", page: slug, where: "Catalogue row " + r._row, message: "\"" + title + "\" is " + j.status + " but has no wireframe page." });
+    if (!res.services.some((s) => CEGXKey(s.id) === CEGXKey(service))) res.services.push({ id: service, name: service, description: "" });
+    res.journeys.push(j);
+  });
+  return res;
+};
+
+export const CEGXGuidanceType = (s) => (/check|requirement/i.test(s || "") ? "checklist" : /cx|consideration|recommendation/i.test(s || "") ? "cx" : "");
+
+export const CEGXParseGuidance = (md, slug) => {
+  const doc = CEGXParseMd(md);
+  const sections = CEGXSections(doc.blocks);
+  const res = { slug, title: doc.title || slug, settings: {}, items: {}, order: [], issues: [] };
+  const firstTable = doc.blocks.find((b) => b.type === "table" && b.head.length === 2);
+  const firstGuidanceIdx = sections.findIndex((s) => /checklist|consideration|guidance/i.test(s.heading));
+  if (firstTable && (firstGuidanceIdx < 0 || doc.blocks.indexOf(firstTable) < sections[firstGuidanceIdx].index)) res.settings = CEGXKv(firstTable);
+  res.version = CEGXPick(res.settings, ["CEG version", "Version"]);
+  res.source = CEGXUrlFrom(CEGXPick(res.settings, ["Published source", "Source"]));
+  res.checklistUrl = CEGXUrlFrom(CEGXPick(res.settings, ["Checklist", "CEG Checklist"]));
+  if (!res.version) res.issues.push({ level: "error", page: slug, where: "Page details", message: "No CEG version. Add a \"CEG version\" row to the details table at the top of the page." });
+  if (!res.source) res.issues.push({ level: "warning", page: slug, where: "Page details", message: "No published source link. Add a \"Published source\" row so guidance can be traced." });
+  const host = firstGuidanceIdx >= 0 ? sections[firstGuidanceIdx] : null;
+  if (!host) {
+    res.issues.push({ level: "error", page: slug, where: "Guidance", message: "No \"CEG Checklist Requirements & CX Considerations\" section found." });
+    return res;
+  }
+  CEGXSections(host.blocks).forEach((sec) => {
+    if (sec.level !== host.level + 1) return;
+    const m = sec.heading.match(/^(?:roundel|item|guidance)?\s*#?\s*([0-9]{1,3}[a-z]?)(?:[.):\-–—·\s]+(.*))?$/i);
+    if (!m) return;
+    const id = m[1].toLowerCase();
+    const own = CEGXOwnBlocks(sec);
+    const metaTable = own.find((b) => b.type === "table" && (CEGXHasCols(b, ["Type"]) || CEGXHasCols(b, ["Classification"]) || /^setting$/i.test(b.head[0] || "")));
+    let meta = {};
+    if (metaTable) {
+      if (/^setting$/i.test(metaTable.head[0] || "")) meta = CEGXKv(metaTable);
+      else meta = CEGXRowsAsObjects(metaTable)[0] || {};
+    }
+    const typeText = CEGXPick(meta, ["Type", "Kind"]) || m[2] || "";
+    const item = {
+      id, slug,
+      heading: sec.heading,
+      anchor: CEGXAnchor(sec.heading),
+      type: CEGXGuidanceType(typeText),
+      typeText: CEGXPlain(typeText),
+      title: CEGXPlain(m[2] || typeText || ""),
+      classification: CEGXPlain(CEGXPick(meta, ["Classification", "Level"])),
+      refs: CEGXPlain(CEGXPick(meta, ["Checklist ref", "Checklist reference", "Checklist"])).replace(/^[-—–]$/, ""),
+      blocks: own.filter((b) => b !== metaTable),
+    };
+    const where = "Guidance " + id;
+    if (res.items[id]) res.issues.push({ level: "error", page: slug, where, message: "Guidance number " + id + " is used twice on this page." });
+    if (!item.type) res.issues.push({ level: "error", page: slug, where, message: "Type must say \"CEG Checklist Requirement\" or \"CX Consideration\" (currently \"" + (typeText || "blank") + "\")." });
+    if (!item.classification) res.issues.push({ level: item.type === "checklist" ? "error" : "warning", page: slug, where, message: "No classification. Use Required, Recommended or Conditional." });
+    else if (!/^(required|recommended|conditional|optional)$/i.test(item.classification)) res.issues.push({ level: "warning", page: slug, where, message: "Classification \"" + item.classification + "\" is not one of Required, Recommended or Conditional." });
+    if (item.type === "checklist" && !item.refs) res.issues.push({ level: "warning", page: slug, where, message: "Checklist requirement has no checklist reference." });
+    if (!item.blocks.length) res.issues.push({ level: "error", page: slug, where, message: "Guidance text is empty." });
+    res.items[id] = item;
+    res.order.push(id);
+  });
+  if (!res.order.length) res.issues.push({ level: "error", page: slug, where: "Guidance", message: "The guidance section has no numbered items (for example \"### 1. CX Consideration\")." });
+  return res;
+};
+
+export const CEGXParseCondition = (text) => {
+  const s = CEGXPlain(text).trim();
+  if (!s || /^(always|any|-|—)$/i.test(s)) return [];
+  const tokens = s.split(/\s+and\s+/i);
+  const merged = [];
+  tokens.forEach((t) => {
+    if (merged.length && !/\s(is|are)\s/i.test(" " + t + " ")) merged[merged.length - 1] += " and " + t;
+    else merged.push(t);
+  });
+  return merged.map((c) => {
+    const m = c.match(/^(.+?)\s+(?:is|are)\s+(not\s+)?(.+)$/i);
+    if (!m) return { bad: true, text: c };
+    return { option: m[1].trim(), neg: !!m[2], value: m[3].trim().replace(/^["“']|["”']$/g, "") };
+  });
+};
+
+export const CEGXValueMatches = (actual, wanted) => {
+  const a = CEGXKey(actual);
+  const w = CEGXKey(wanted);
+  if (!w) return false;
+  return a === w || a.startsWith(w + " ") || a.startsWith(w + " (");
+};
+
+export const CEGXClauseTest = (clause, state) => {
+  const actual = state[CEGXKey(clause.option)];
+  if (actual == null) return clause.neg;
+  const whole = CEGXValueMatches(actual, clause.value);
+  const any = whole || clause.value.split(/\s+or\s+/i).some((v) => CEGXValueMatches(actual, v.trim().replace(/^["“']|["”']$/g, "")));
+  return clause.neg ? !any : any;
+};
+
+export const CEGXWhen = (text, state) => CEGXParseCondition(text).every((c) => !c.bad && CEGXClauseTest(c, state));
+
+export const CEGXParseWireframes = (md, slug) => {
+  const doc = CEGXParseMd(md);
+  const sections = CEGXSections(doc.blocks);
+  const res = { slug, title: "", settings: {}, stages: [], options: [], screens: {}, order: [], routes: [], issues: [] };
+  const issue = (level, where, message) => res.issues.push({ level, page: slug, where, message });
+  const journeySec = sections.find((s) => /^journey( details| settings)?$/i.test(s.heading));
+  const settingsTable = (journeySec ? CEGXOwnBlocks(journeySec) : doc.blocks).find((b) => b.type === "table" && b.head.length === 2);
+  res.settings = CEGXKv(settingsTable);
+  res.title = CEGXPlain(CEGXPick(res.settings, ["Journey name", "Title", "Journey"])) || doc.title || slug;
+  res.service = CEGXPick(res.settings, ["Service"]);
+  res.tppRole = CEGXPick(res.settings, ["TPP role"]) || "TPP";
+  res.guidance = CEGXList(CEGXPick(res.settings, ["Guidance page", "Guidance pages", "Guidance"]).replace(/,/g, ";")).map(CEGXSlugFrom).filter(Boolean);
+  if (!res.guidance.length) issue("error", "Journey", "No guidance page. Add a \"Guidance page\" row with the slug of the CEG guidance page.");
+  doc.blocks.filter((b) => b.type === "table").forEach((t) => {
+    if (CEGXHasCols(t, ["Stage", "Party"]) && !CEGXHasCols(t, ["Element"])) {
+      CEGXRowsAsObjects(t).forEach((r) => {
+        const name = CEGXPick(r, ["Stage"]);
+        if (name) res.stages.push({ name, party: CEGXParties[CEGXKey(CEGXPick(r, ["Party"]))] || "tpp", row: r._row });
+      });
+    } else if (CEGXHasCols(t, ["Option", "Choice"])) {
+      CEGXRowsAsObjects(t).forEach((r) => {
+        const name = CEGXPick(r, ["Option"]);
+        const label = CEGXPlain(CEGXPick(r, ["Choice"]));
+        if (!name || !label) return;
+        let opt = res.options.find((o) => CEGXKey(o.name) === CEGXKey(name));
+        if (!opt) { opt = { name, key: CEGXKey(name), choices: [] }; res.options.push(opt); }
+        opt.choices.push({ label, isDefault: /^(yes|y|true|default|✓|✔)$/i.test(CEGXPick(r, ["Default"])), when: CEGXPick(r, ["Available when", "Show when", "When"]), description: CEGXPick(r, ["Description", "What happens"]), row: r._row });
+      });
+    } else if (CEGXHasCols(t, ["From", "Go to"])) {
+      CEGXRowsAsObjects(t).forEach((r) => {
+        const from = CEGXPick(r, ["From screen", "From"]);
+        const to = CEGXPick(r, ["Go to", "Goes to"]);
+        if (from && to) res.routes.push({ from, fromKey: CEGXKey(from), control: CEGXPick(r, ["Control", "Button"]), when: CEGXPick(r, ["When", "If"]), to, toKey: CEGXKey(to), row: r._row });
+      });
+    }
+  });
+  if (res.options.some((o) => o.key === "device")) issue("warning", "Options", "\"Device\" is built in (Mobile app, Desktop browser). Remove it from the Options table.");
+  sections.forEach((sec) => {
+    const m = sec.heading.match(/^(?:screen|step)\s*\d*\s*[:\-–—]\s*(.+)$/i);
+    if (!m) return;
+    const name = CEGXPlain(m[1]).trim();
+    const key = CEGXKey(name);
+    const own = CEGXOwnBlocks(sec);
+    const st = own.find((b) => b.type === "table" && b.head.length === 2 && !CEGXHasCols(b, ["Element"]));
+    const et = own.find((b) => b.type === "table" && CEGXHasCols(b, ["Element"]));
+    const kv = CEGXKv(st);
+    const where = "Screen \"" + name + "\"";
+    if (res.screens[key]) issue("error", where, "Two screens have this name. Screen names must be unique.");
+    const partyRaw = CEGXPick(kv, ["Party", "Shown by"]);
+    const party = CEGXParties[CEGXKey(partyRaw)] || (/bank|aspsp/i.test(partyRaw) ? "aspsp" : "");
+    if (!party) issue("error", where, "Party must be TPP, ASPSP or Redirect (currently \"" + (partyRaw || "blank") + "\").");
+    const outcomeRaw = CEGXKey(CEGXPick(kv, ["Outcome"]));
+    const outcome = outcomeRaw ? (CEGXOutcomes[outcomeRaw] || { label: CEGXPick(kv, ["Outcome"]), tone: "neutral", unknown: true }) : null;
+    if (outcome && outcome.unknown) issue("warning", where, "Outcome \"" + outcomeRaw + "\" is not a standard outcome (Success, Partial, Cancelled, Failed, Consent issue, Rejected, Error).");
+    const screen = {
+      name, key, party: party || "tpp",
+      stage: CEGXPick(kv, ["Stage"]),
+      header: CEGXPick(kv, ["Header", "Header text"]),
+      illustrative: /illustrative|variation|not in/i.test(CEGXPick(kv, ["Source", "Basis"])),
+      back: !/^(no|false|n)$/i.test(CEGXPick(kv, ["Back allowed", "Back"]) || "yes"),
+      outcome: outcome ? Object.assign({ type: outcomeRaw, summary: CEGXPick(kv, ["Outcome summary", "Summary"]) }, outcome) : null,
+      notes: own.filter((b) => b.type === "para" || b.type === "list"),
+      elements: [],
+    };
+    if (!et) issue("error", where, "No elements table. Add a table with Element and Text columns.");
+    else {
+      CEGXRowsAsObjects(et).forEach((r) => {
+        const rawType = CEGXPick(r, ["Element"]);
+        if (!rawType) return;
+        const type = CEGXElementTypes[CEGXKey(rawType)];
+        if (!type) issue("error", where + " row " + r._row, "Unknown element \"" + rawType + "\". See the author guide for the list of elements.");
+        screen.elements.push({ type: type || "text", rawType, text: CEGXPick(r, ["Text", "Label", "Content"]), roundels: CEGXRoundelIds(CEGXPick(r, ["Roundel", "Roundels", "Guidance"])), goto: CEGXPick(r, ["Goes to", "Go to", "Action"]), when: CEGXPick(r, ["Show when", "When"]), row: r._row });
+      });
+    }
+    res.screens[key] = screen;
+    res.order.push(key);
+  });
+  res.start = CEGXKey(CEGXPick(res.settings, ["Start screen", "Starts at", "Start"])) || res.order[0];
+  if (!res.order.length) issue("error", "Screens", "No screens found. Add headings such as \"## Screen: Select provider\".");
+  else if (!res.screens[res.start]) issue("error", "Journey", "Start screen \"" + CEGXPick(res.settings, ["Start screen"]) + "\" does not exist.");
+  return res;
+};
+
+export const CEGXDefaultState = (journey, previous) => {
+  const state = { device: previous && previous.device ? previous.device : CEGXDevices[0] };
+  (journey ? journey.options : []).forEach((o) => {
+    const avail = o.choices.filter((c) => !c.when || CEGXWhen(c.when, state));
+    const prev = previous && previous[o.key];
+    const keep = prev && avail.find((c) => c.label === prev);
+    const def = keep || avail.find((c) => c.isDefault) || avail[0] || o.choices[0];
+    state[o.key] = def ? def.label : "";
+  });
+  return state;
+};
+
+export const CEGXAvailable = (option, state) => option.choices.filter((c) => !c.when || CEGXWhen(c.when, state));
+
+export const CEGXVars = (journey, vars) => {
+  const s = journey ? journey.settings : {};
+  const out = {};
+  Object.keys(s).forEach((k) => { out[k] = s[k]; });
+  out["tpp"] = CEGXPick(s, ["TPP name", "TPP"]);
+  out["tpp role"] = CEGXPick(s, ["TPP role"]) || "TPP";
+  out["aspsp"] = (vars && vars.aspsp) || CEGXPick(s, ["ASPSP name", "ASPSP"]);
+  out["aspsp name"] = out["aspsp"];
+  out["your aspsp"] = out["aspsp"];
+  out["agent"] = CEGXPick(s, ["Agent name", "Agent"]);
+  out["agent name"] = out["agent"];
+  return out;
+};
+
+export const CEGXFill = (text, vars) => String(text || "").replace(/\\?\[([^\]\n\\]{1,40})\\?\](?!\()/g, (m, name) => {
+  const v = vars[CEGXKey(name)];
+  return v ? v : m.replace(/\\/g, "");
+});
+
+export const CEGXPlaceholders = (text) => {
+  const out = [];
+  String(text || "").replace(/\\?\[([^\]\n\\]{1,40})\\?\](?!\()/g, (m, name) => { out.push(name); return m; });
+  return out;
+};
+
+export const CEGXVisible = (screen, state) => screen.elements.filter((e) => !e.when || CEGXWhen(e.when, state));
+
+export const CEGXControls = (screen, state) => CEGXVisible(screen, state).filter((e) => CEGXControlTypes.includes(e.type));
+
+export const CEGXResolve = (journey, screen, control, state) => {
+  const label = CEGXKey(CEGXPlain(control.text));
+  const route = journey.routes.find((r) => r.fromKey === screen.key && (!r.control || CEGXKey(r.control) === label || label.startsWith(CEGXKey(r.control))) && (!r.when || CEGXWhen(r.when, state)));
+  const target = route ? route.to : control.goto;
+  const k = CEGXKey(target);
+  if (!k) return { kind: "none" };
+  if (/^(back|previous|previous screen|go back)$/.test(k)) return { kind: "back" };
+  if (/^(restart|start again|start over|restart journey)$/.test(k)) return { kind: "restart" };
+  return { kind: "screen", key: k, missing: !journey.screens[k], via: route ? "route" : "element" };
+};
+
+export const CEGXMainPath = (journey, state) => {
+  const steps = [];
+  if (!journey || !journey.screens[journey.start]) return steps;
+  const seen = new Set();
+  let key = journey.start;
+  while (key && journey.screens[key] && !seen.has(key) && steps.length < 40) {
+    seen.add(key);
+    const screen = journey.screens[key];
+    const controls = CEGXControls(screen, state);
+    const primary = controls.find((c) => c.type === "button") || null;
+    const step = { screen, control: primary, next: null };
+    steps.push(step);
+    if (screen.outcome || !primary) break;
+    const r = CEGXResolve(journey, screen, primary, state);
+    if (r.kind !== "screen" || r.missing) break;
+    step.next = r.key;
+    key = r.key;
+  }
+  return steps;
+};
+
+export const CEGXCombos = (journey) => {
+  let combos = [{}];
+  const opts = [{ key: "device", name: "Device", choices: CEGXDevices.map((label) => ({ label })) }].concat(journey.options);
+  opts.forEach((o) => {
+    const next = [];
+    combos.forEach((c) => o.choices.forEach((ch) => {
+      if (next.length > 400) return;
+      if (ch.when && !CEGXWhen(ch.when, c)) return;
+      const n = Object.assign({}, c);
+      n[o.key] = ch.label;
+      next.push(n);
+    }));
+    combos = next;
+  });
+  return combos;
+};
+
+export const CEGXFindGuidance = (id, journey, guidanceDocs) => {
+  const parts = String(id).split("#");
+  if (parts.length === 2) {
+    const doc = guidanceDocs[CEGXSlugFrom(parts[0])];
+    return doc ? doc.items[parts[1].toLowerCase()] : null;
+  }
+  for (const slug of journey.guidance) {
+    const doc = guidanceDocs[slug];
+    if (doc && doc.items[String(id).toLowerCase()]) return doc.items[String(id).toLowerCase()];
+  }
+  return null;
+};
+
+export const CEGXValidate = (journey, guidanceDocs) => {
+  const issues = [];
+  const add = (level, where, message) => issues.push({ level, page: journey.slug, where, message });
+  const optionKeys = ["device"].concat(journey.options.map((o) => o.key));
+  const choiceLists = { device: CEGXDevices };
+  journey.options.forEach((o) => { choiceLists[o.key] = o.choices.map((c) => c.label); });
+  const checkCond = (text, where) => {
+    CEGXParseCondition(text).forEach((c) => {
+      if (c.bad) return add("error", where, "Cannot read condition \"" + c.text + "\". Write it as \"Option is Choice\".");
+      const ok = CEGXKey(c.option);
+      if (!optionKeys.includes(ok)) return add("error", where, "Condition uses \"" + c.option + "\", which is not an option. Options are: Device, " + journey.options.map((o) => o.name).join(", ") + ".");
+      const vals = choiceLists[ok];
+      const whole = vals.some((v) => CEGXValueMatches(v, c.value));
+      const parts = c.value.split(/\s+or\s+/i).every((p) => vals.some((v) => CEGXValueMatches(v, p.trim())));
+      if (!whole && !parts) add("error", where, "\"" + c.value + "\" is not a choice for " + c.option + ".");
+    });
+  };
+  const known = new Set(Object.keys(CEGXVars(journey, {})));
+  const usedRoundels = new Set();
+  const stageNames = journey.stages.map((s) => CEGXKey(s.name));
+  journey.options.forEach((o) => {
+    o.choices.forEach((c) => c.when && checkCond(c.when, "Option " + o.name + " / " + c.label));
+    if (o.choices.filter((c) => c.isDefault).length > 1) add("warning", "Option " + o.name, "More than one choice is marked as the default; the first is used.");
+  });
+  journey.order.forEach((k) => {
+    const s = journey.screens[k];
+    const where = "Screen \"" + s.name + "\"";
+    if (journey.stages.length && s.stage && !stageNames.includes(CEGXKey(s.stage))) add("error", where, "Stage \"" + s.stage + "\" is not in the Stages table.");
+    if (journey.stages.length && !s.stage) add("warning", where, "No stage, so the stage map cannot highlight this screen.");
+    if (s.illustrative && s.elements.some((e) => e.roundels.length)) add("info", where, "Screen is marked illustrative but carries roundels. Check that this does not imply a new requirement.");
+    s.elements.forEach((e) => {
+      const ew = where + " row " + e.row;
+      if (e.when) checkCond(e.when, ew);
+      CEGXPlaceholders(e.text).forEach((p) => { if (!known.has(CEGXKey(p))) add("warning", ew, "Placeholder [" + p + "] has no value. Add a \"" + p + "\" row to the Journey table or fix the spelling."); });
+      e.roundels.forEach((id) => {
+        usedRoundels.add(String(id).toLowerCase());
+        if (!CEGXFindGuidance(id, journey, guidanceDocs)) add("error", ew, "Roundel " + id + " has no matching guidance item on " + journey.guidance.join(", ") + ".");
+      });
+      if (CEGXControlTypes.includes(e.type)) {
+        const r = CEGXResolve(journey, s, e, {});
+        const routed = journey.routes.some((rt) => rt.fromKey === s.key);
+        if (r.kind === "none" && !routed && !s.outcome) add("warning", ew, "\"" + e.text + "\" does not go anywhere. Fill in Goes to.");
+        if (e.goto && r.kind === "screen" && !journey.screens[CEGXKey(e.goto)]) add("error", ew, "Goes to \"" + e.goto + "\", but no screen has that name." + CEGXSuggest(e.goto, journey));
+      }
+    });
+  });
+  journey.routes.forEach((r) => {
+    const where = "Routes row " + r.row;
+    const from = journey.screens[r.fromKey];
+    if (!from) add("error", where, "From screen \"" + r.from + "\" does not exist." + CEGXSuggest(r.from, journey));
+    if (!journey.screens[r.toKey] && !/^(back|restart)$/i.test(r.to)) add("error", where, "Go to screen \"" + r.to + "\" does not exist." + CEGXSuggest(r.to, journey));
+    if (r.when) checkCond(r.when, where);
+    if (from && r.control && !from.elements.some((e) => CEGXControlTypes.includes(e.type) && CEGXKey(CEGXPlain(e.text)).startsWith(CEGXKey(r.control)))) add("error", where, "Screen \"" + r.from + "\" has no control called \"" + r.control + "\".");
+  });
+  if (journey.screens[journey.start]) {
+    const reach = new Set([journey.start]);
+    const queue = [journey.start];
+    while (queue.length) {
+      const s = journey.screens[queue.shift()];
+      const targets = s.elements.filter((e) => e.goto).map((e) => CEGXKey(e.goto)).concat(journey.routes.filter((r) => r.fromKey === s.key).map((r) => r.toKey));
+      targets.forEach((t) => { if (journey.screens[t] && !reach.has(t)) { reach.add(t); queue.push(t); } });
+    }
+    journey.order.filter((k) => !reach.has(k)).forEach((k) => add("warning", "Screen \"" + journey.screens[k].name + "\"", "No button or route leads to this screen."));
+    const combos = CEGXCombos(journey);
+    const outcomes = new Set();
+    combos.forEach((c) => {
+      const path = CEGXMainPath(journey, c);
+      const last = path[path.length - 1];
+      if (!last || !last.screen.outcome) add("warning", "Main path", "With " + Object.keys(c).map((k) => k + " = " + c[k]).join(", ") + " the main path stops at \"" + (last ? last.screen.name : "?") + "\" without reaching an outcome screen.");
+      else outcomes.add(last.screen.outcome.label);
+    });
+    journey.outcomesReached = Array.from(outcomes);
+  }
+  journey.guidance.forEach((slug) => {
+    const doc = guidanceDocs[slug];
+    if (!doc) return;
+    doc.order.forEach((id) => { if (!usedRoundels.has(id) && !usedRoundels.has(slug + "#" + id)) add("warning", "Guidance " + id, "Guidance item " + id + " on " + slug + " is not attached to any roundel."); });
+  });
+  return issues;
+};
+
+export const CEGXLev = (a, b) => {
+  const m = [];
+  for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i === 0 ? j : Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); }
+  return m[a.length][b.length];
+};
+
+export const CEGXSuggest = (name, journey) => {
+  const k = CEGXKey(name);
+  let best = null;
+  journey.order.forEach((s) => { const d = CEGXLev(k, s); if (d <= 4 && (!best || d < best.d)) best = { d, s }; });
+  return best ? " Did you mean \"" + journey.screens[best.s].name + "\"?" : "";
+};
+
+export const CEGXCache = new Map();
+
+export const CEGXBase = (base) => {
+  if (base) return base.endsWith("/") ? base : base + "/";
+  if (typeof window === "undefined") return "/docs/";
+  const m = window.location.pathname.match(/^(.*?\/docs\/)/);
+  return m ? m[1] : "/docs/";
+};
+
+export const CEGXFetchPage = (base, slug, fresh) => {
+  const url = CEGXBase(base) + slug + ".md";
+  if (!fresh && CEGXCache.has(url)) return CEGXCache.get(url);
+  const p = fetch(url + (fresh ? "?t=" + Date.now() : ""), { credentials: "same-origin", headers: { Accept: "text/markdown, text/plain" }, cache: fresh ? "no-store" : "default" })
+    .then((r) => {
+      if (!r.ok) throw new Error("Could not load " + url + " (HTTP " + r.status + ").");
+      return r.text();
+    })
+    .then((t) => {
+      if (/^\s*<!doctype html|^\s*<html/i.test(t)) throw new Error("Loaded " + url + " but it returned a web page instead of Markdown. Check the page slug and that the page is published.");
+      return t;
+    });
+  CEGXCache.set(url, p);
+  p.catch(() => CEGXCache.delete(url));
+  return p;
+};
+
+export const CEGXLoadJourney = (base, entry, fresh) => {
+  const loadedAt = new Date();
+  return CEGXFetchPage(base, entry.wireframe, fresh).then((md) => {
+    const journey = CEGXParseWireframes(md, entry.wireframe);
+    const slugs = journey.guidance.length ? journey.guidance : (entry.guidance ? [entry.guidance] : []);
+    journey.guidance = slugs;
+    return Promise.all(slugs.map((s) => CEGXFetchPage(base, s, fresh).then((g) => CEGXParseGuidance(g, s), (e) => ({ slug: s, title: s, items: {}, order: [], settings: {}, issues: [{ level: "error", page: s, where: "Guidance page", message: e.message }] }))))
+      .then((docs) => {
+        const guidance = {};
+        docs.forEach((d) => { guidance[d.slug] = d; });
+        const issues = journey.issues.concat(...docs.map((d) => d.issues), CEGXValidate(journey, guidance));
+        if (entry.guidance && slugs.length && !slugs.includes(entry.guidance)) issues.push({ level: "warning", page: entry.wireframe, where: "Journey", message: "Catalogue says the guidance page is \"" + entry.guidance + "\" but the wireframe page uses \"" + slugs.join(", ") + "\"." });
+        return { journey, guidance, issues, loadedAt };
+      });
+  });
+};
+
+export const CEGXColors = {
+  tpp: "#4b4f9e", aspsp: "#8a54a2", redirect: "#5f6672", band: "#f6eafb",
+  checklist: "#c62828", cx: "#00737f", ink: "#1f2430", muted: "#5a6070", line: "#c9ccd6",
+};
+
+export const CEGXEsc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export const CEGXWrap = (text, width, fs) => {
+  const max = Math.max(4, Math.floor(width / (fs * 0.52)));
+  const out = [];
+  String(text || "").split("\n").forEach((para) => {
+    let line = "";
+    para.split(/\s+/).filter(Boolean).forEach((w) => {
+      while (w.length > max) { if (line) { out.push(line); line = ""; } out.push(w.slice(0, max)); w = w.slice(max); }
+      if ((line + " " + w).trim().length > max) { out.push(line); line = w; } else line = (line + " " + w).trim();
+    });
+    out.push(line);
+  });
+  return out.filter((l, i, a) => l || (i > 0 && i < a.length - 1));
+};
+
+export const CEGXSvgText = (lines, x, y, fs, opts) => {
+  const o = opts || {};
+  const lh = o.lh || Math.round(fs * 1.32);
+  return lines.map((l, i) => "<text x=\"" + x + "\" y=\"" + (y + fs + i * lh) + "\" font-size=\"" + fs + "\"" + (o.weight ? " font-weight=\"" + o.weight + "\"" : "") + " fill=\"" + (o.fill || CEGXColors.ink) + "\"" + (o.anchor ? " text-anchor=\"" + o.anchor + "\"" : "") + ">" + CEGXEsc(l) + "</text>").join("");
+};
+
+export const CEGXSplitPair = (s) => {
+  const m = String(s || "").match(/^(.*?)\s+[—–]\s+([\s\S]*)$/) || String(s || "").match(/^(.*?)\s+-\s+([\s\S]*)$/);
+  return m ? [m[1].trim(), m[2].trim()] : [String(s || "").trim(), ""];
+};
+
+export const CEGXProgressSteps = (text) => CEGXList(text).map((s) => ({ label: s.replace(/\((current|done)\)/i, "").trim(), state: /\(current\)/i.test(s) ? "current" : /\(done\)/i.test(s) ? "done" : "todo" }));
+
+export const CEGXIconSvg = (type, cx, cy, r) => {
+  const c = CEGXColors;
+  if (type === "success") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" fill=\"#3a8f3a\"/><path d=\"M" + (cx - r * 0.45) + " " + cy + " l" + r * 0.32 + " " + r * 0.32 + " l" + r * 0.6 + " -" + r * 0.65 + "\" stroke=\"#fff\" stroke-width=\"" + Math.max(2, r / 6) + "\" fill=\"none\"/>";
+  if (type === "error") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" fill=\"" + c.checklist + "\"/><rect x=\"" + (cx - r * 0.09) + "\" y=\"" + (cy - r * 0.5) + "\" width=\"" + r * 0.18 + "\" height=\"" + r * 0.6 + "\" fill=\"#fff\"/><circle cx=\"" + cx + "\" cy=\"" + (cy + r * 0.38) + "\" r=\"" + r * 0.11 + "\" fill=\"#fff\"/>";
+  if (type === "pending") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" fill=\"#b26a00\"/><path d=\"M" + cx + " " + (cy - r * 0.5) + " V" + cy + " H" + (cx + r * 0.4) + "\" stroke=\"#fff\" stroke-width=\"" + Math.max(2, r / 7) + "\" fill=\"none\"/>";
+  if (type === "lock") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" fill=\"#3d3d3d\"/><rect x=\"" + (cx - r * 0.35) + "\" y=\"" + (cy - r * 0.05) + "\" width=\"" + r * 0.7 + "\" height=\"" + r * 0.5 + "\" rx=\"2\" fill=\"#fff\"/><path d=\"M" + (cx - r * 0.22) + " " + cy + " v-" + r * 0.2 + " a" + r * 0.22 + " " + r * 0.22 + " 0 0 1 " + r * 0.44 + " 0 v" + r * 0.2 + "\" stroke=\"#fff\" stroke-width=\"" + Math.max(2, r / 9) + "\" fill=\"none\"/>";
+  if (type === "spinner") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r * 0.8 + "\" stroke=\"" + c.line + "\" stroke-width=\"4\" fill=\"none\"/><path d=\"M" + cx + " " + (cy - r * 0.8) + " a" + r * 0.8 + " " + r * 0.8 + " 0 0 1 " + r * 0.8 + " " + r * 0.8 + "\" stroke=\"" + c.tpp + "\" stroke-width=\"4\" fill=\"none\"/>";
+  if (type === "biometric") return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" fill=\"none\" stroke=\"" + c.aspsp + "\" stroke-width=\"2\"/>" + [0.3, 0.5, 0.7].map((f) => "<path d=\"M" + (cx - r * f) + " " + (cy + r * 0.2) + " a" + r * f + " " + r * f + " 0 0 1 " + 2 * r * f + " 0\" stroke=\"" + c.aspsp + "\" stroke-width=\"2\" fill=\"none\"/>").join("");
+  return "";
+};
+
+export const CEGXLayoutElement = (el, w, ctx) => {
+  const c = CEGXColors;
+  const t = CEGXPlain(CEGXFill(el.text, ctx.vars));
+  const accent = c[ctx.party] || c.tpp;
+  const pad = (h, draw) => ({ h, draw });
+  switch (el.type) {
+    case "title": { const l = CEGXWrap(t, w, 15); return pad(l.length * 20 + 8, (x, y) => CEGXSvgText(l, x, y, 15, { weight: 600, lh: 20 })); }
+    case "heading": { const l = CEGXWrap(t, w, 13); return pad(l.length * 17 + 6, (x, y) => CEGXSvgText(l, x, y, 13, { weight: 700, lh: 17 })); }
+    case "small": { const l = CEGXWrap(t, w, 10); return pad(l.length * 13 + 6, (x, y) => CEGXSvgText(l, x, y, 10, { fill: c.muted, lh: 13 })); }
+    case "progress": {
+      const steps = CEGXProgressSteps(el.text);
+      return pad(40, (x, y) => {
+        const gap = steps.length > 1 ? (w - 40) / (steps.length - 1) : 0;
+        let s = "<line x1=\"" + (x + 20) + "\" y1=\"" + (y + 10) + "\" x2=\"" + (x + w - 20) + "\" y2=\"" + (y + 10) + "\" stroke=\"" + c.line + "\" stroke-width=\"2\"/>";
+        steps.forEach((st, i) => {
+          const cx = x + 20 + i * gap;
+          s += "<circle cx=\"" + cx + "\" cy=\"" + (y + 10) + "\" r=\"7\" fill=\"" + (st.state === "todo" ? "#b8bbc6" : accent) + "\"/>";
+          s += "<text x=\"" + cx + "\" y=\"" + (y + 13.5) + "\" font-size=\"8\" fill=\"#fff\" text-anchor=\"middle\">" + (st.state === "done" ? "✓" : i + 1) + "</text>";
+          s += "<text x=\"" + cx + "\" y=\"" + (y + 32) + "\" font-size=\"9\" fill=\"" + c.muted + "\" text-anchor=\"middle\">" + CEGXEsc(st.label) + "</text>";
+        });
+        return s;
+      });
+    }
+    case "search": case "field": case "password": case "passcode": {
+      const [label, ph] = el.type === "search" ? ["", t] : CEGXSplitPair(t);
+      const lh = label ? 16 : 0;
+      return pad(lh + 36, (x, y) => (label ? CEGXSvgText([label], x, y, 10.5, { weight: 600 }) : "") + "<rect x=\"" + x + "\" y=\"" + (y + lh) + "\" width=\"" + w + "\" height=\"30\" rx=\"3\" fill=\"#fff\" stroke=\"#8d92a3\"/>" + CEGXSvgText([ph || (el.type === "password" ? "••••••••" : "")], x + 8, y + lh + 8, 10.5, { fill: "#6b7080" }) + (el.type === "search" ? "<rect x=\"" + (x + w - 30) + "\" y=\"" + (y + lh) + "\" width=\"30\" height=\"30\" rx=\"3\" fill=\"" + accent + "\"/><circle cx=\"" + (x + w - 16) + "\" cy=\"" + (y + lh + 14) + "\" r=\"5\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\"/>" : ""));
+    }
+    case "banks": case "choices": {
+      const items = CEGXList(el.text).map((i) => CEGXSplitPair(CEGXFill(i, ctx.vars))[0]);
+      return pad(items.length * 34 + 4, (x, y) => items.map((it, i) => {
+        const yy = y + i * 34;
+        const sel = el.type === "banks" && CEGXKey(it) === CEGXKey(ctx.vars.aspsp);
+        return (el.type === "banks" ? "<circle cx=\"" + (x + 13) + "\" cy=\"" + (yy + 16) + "\" r=\"11\" fill=\"" + accent + "\"/>" : "<circle cx=\"" + (x + 8) + "\" cy=\"" + (yy + 16) + "\" r=\"6\" fill=\"none\" stroke=\"" + accent + "\" stroke-width=\"1.5\"/>") +
+          CEGXSvgText([it], x + (el.type === "banks" ? 32 : 22), yy + 9, 11.5, { weight: sel ? 700 : 400 }) +
+          (el.type === "banks" ? CEGXSvgText([sel ? "Selected" : "Select"], x + w, yy + 10, 10, { fill: accent, anchor: "end" }) : "") +
+          "<line x1=\"" + x + "\" y1=\"" + (yy + 33) + "\" x2=\"" + (x + w) + "\" y2=\"" + (yy + 33) + "\" stroke=\"#e1e3ea\"/>";
+      }).join(""));
+    }
+    case "checks": {
+      const items = CEGXList(el.text).map((i) => { const p = CEGXSplitPair(CEGXFill(i, ctx.vars)); return { name: p[0].replace(/\(checked\)/i, "").trim(), detail: p[1].replace(/\(checked\)/i, "").trim(), on: /\(checked\)/i.test(i) }; });
+      return pad(items.length * 46 + 4, (x, y) => items.map((it, i) => {
+        const yy = y + i * 46;
+        return "<rect x=\"" + x + "\" y=\"" + yy + "\" width=\"" + w + "\" height=\"42\" fill=\"#f1f1f4\"/>" + CEGXSvgText([it.name], x + 8, yy + 5, 11, { weight: 700 }) + CEGXSvgText([it.detail], x + 8, yy + 22, 10, { fill: c.muted }) +
+          "<rect x=\"" + (x + w - 26) + "\" y=\"" + (yy + 12) + "\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#fff\" stroke=\"#555\"/>" + (it.on ? "<path d=\"M" + (x + w - 23) + " " + (yy + 20) + " l4 4 l7 -8\" stroke=\"#222\" stroke-width=\"1.8\" fill=\"none\"/>" : "");
+      }).join(""));
+    }
+    case "disclosure": case "disclosures": {
+      const items = el.type === "disclosure" ? [CEGXSplitPair(t)[0]] : CEGXList(el.text).map((i) => CEGXSplitPair(CEGXPlain(CEGXFill(i, ctx.vars)))[0]);
+      const icon = el.type === "disclosures";
+      return pad(items.length * 30 + 2, (x, y) => items.map((it, i) => {
+        const yy = y + i * 30;
+        return (icon ? "<circle cx=\"" + (x + 6) + "\" cy=\"" + (yy + 14) + "\" r=\"4\" fill=\"" + accent + "\"/>" : "") + CEGXSvgText(CEGXWrap(it, w - 40, 11).slice(0, 1), x + (icon ? 20 : 0), yy + 7, 11) + "<path d=\"M" + (x + w - 6) + " " + (yy + 10) + " l-5 4 l5 4\" stroke=\"" + accent + "\" stroke-width=\"1.5\" fill=\"none\"/>" + (el.type === "disclosure" ? "<line x1=\"" + x + "\" y1=\"" + (yy + 29) + "\" x2=\"" + (x + w) + "\" y2=\"" + (yy + 29) + "\" stroke=\"#e1e3ea\"/>" : "");
+      }).join(""));
+    }
+    case "info": {
+      const l = CEGXWrap(CEGXSplitPair(t)[0], w - 26, 11);
+      return pad(l.length * 15 + 10, (x, y) => "<circle cx=\"" + (x + 8) + "\" cy=\"" + (y + 9) + "\" r=\"8\" fill=\"none\" stroke=\"" + accent + "\"/>" + CEGXSvgText(["i"], x + 8, y + 2, 9, { anchor: "middle", fill: accent, weight: 700 }) + CEGXSvgText(l, x + 24, y + 2, 11, { lh: 15 }));
+    }
+    case "biometric": case "lock": case "success": case "error": case "pending": case "spinner": {
+      const r = el.type === "lock" ? 24 : 20;
+      const l = t ? CEGXWrap(t, w, 11) : [];
+      return pad(r * 2 + 10 + l.length * 15, (x, y) => CEGXIconSvg(el.type, x + w / 2, y + r + 2, r) + CEGXSvgText(l, x + w / 2, y + r * 2 + 6, 11, { anchor: "middle", lh: 15 }));
+    }
+    case "qr": {
+      const l = CEGXWrap(t, w, 11);
+      return pad(110 + l.length * 15, (x, y) => {
+        let s = "<rect x=\"" + (x + w / 2 - 48) + "\" y=\"" + y + "\" width=\"96\" height=\"96\" fill=\"#fff\" stroke=\"#222\"/>";
+        for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i * 7 + j * 3 + i * j) % 3 === 0 || (i < 2 && j < 2) || (i > 5 && j < 2) || (i < 2 && j > 5)) s += "<rect x=\"" + (x + w / 2 - 44 + i * 11) + "\" y=\"" + (y + 4 + j * 11) + "\" width=\"10\" height=\"10\" fill=\"#222\"/>";
+        return s + CEGXSvgText(l, x + w / 2, y + 100, 11, { anchor: "middle", lh: 15 });
+      });
+    }
+    case "logo": return pad(36, (x, y) => "<circle cx=\"" + (x + 15) + "\" cy=\"" + (y + 16) + "\" r=\"14\" fill=\"#9a9a9a\"/>" + CEGXSvgText([t.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()], x + 15, y + 9, 9, { anchor: "middle", fill: "#fff", weight: 700 }) + CEGXSvgText([t], x + 38, y + 8, 11.5));
+    case "datarow": { const [a, b] = CEGXSplitPair(t); return pad(24, (x, y) => CEGXSvgText([a], x, y + 4, 11, { fill: c.muted }) + CEGXSvgText([b], x + w, y + 4, 11, { anchor: "end", weight: 600 })); }
+    case "list": { const items = CEGXList(t); const l = items.map((i) => CEGXWrap("• " + i, w, 11)); const n = l.reduce((a, b) => a + b.length, 0); return pad(n * 15 + 6, (x, y) => { let yy = y; return l.map((ls) => { const s = CEGXSvgText(ls, x, yy, 11, { lh: 15 }); yy += ls.length * 15; return s; }).join(""); }); }
+    case "notice": case "warning": { const l = CEGXWrap(t, w - 20, 10.5); const fill = el.type === "warning" ? "#fdecea" : "#eef1fb"; return pad(l.length * 14 + 20, (x, y) => "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + (l.length * 14 + 14) + "\" rx=\"4\" fill=\"" + fill + "\"/>" + CEGXSvgText(l, x + 10, y + 5, 10.5, { lh: 14 })); }
+    case "divider": return pad(12, (x, y) => "<line x1=\"" + x + "\" y1=\"" + (y + 6) + "\" x2=\"" + (x + w) + "\" y2=\"" + (y + 6) + "\" stroke=\"" + c.line + "\"/>");
+    default: { const l = CEGXWrap(t, w, 11); return pad(l.length * 15 + 6, (x, y) => CEGXSvgText(l, x, y, 11, { fill: "#3a3f4d", lh: 15 })); }
+  }
+};
+
+export const CEGXGroupControls = (elements) => {
+  const out = [];
+  elements.forEach((e) => {
+    const last = out[out.length - 1];
+    if ((e.type === "button" || e.type === "secondary") && last && last.group && last.items.length < 2 && last.items.every((i) => i.type === "button" || i.type === "secondary")) last.items.push(e);
+    else if (e.type === "button" || e.type === "secondary") out.push({ group: true, items: [e] });
+    else out.push(e);
+  });
+  return out;
+};
+
+export const CEGXLayoutControls = (group, w, ctx) => {
+  const c = CEGXColors;
+  const accent = c[ctx.party] || c.tpp;
+  const n = group.items.length;
+  const bw = (w - (n - 1) * 10) / n;
+  return { h: 42, draw: (x, y) => group.items.map((e, i) => {
+    const bx = x + i * (bw + 10);
+    const label = CEGXPlain(CEGXFill(e.text, ctx.vars));
+    const primary = e.type === "button";
+    return "<rect x=\"" + bx + "\" y=\"" + (y + 2) + "\" width=\"" + bw + "\" height=\"34\" rx=\"4\" fill=\"" + (primary ? accent : "#fff") + "\" stroke=\"" + (primary ? accent : "#555") + "\"/>" + CEGXSvgText(CEGXWrap(label, bw - 10, 11).slice(0, 1), bx + bw / 2, y + 11, 11, { anchor: "middle", fill: primary ? "#fff" : c.ink, weight: 600 });
+  }).join("") };
+};
+
+export const CEGXRoundelSvg = (item, id, cx, cy) => {
+  const col = item && item.type === "checklist" ? CEGXColors.checklist : CEGXColors.cx;
+  return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"13\" fill=\"" + col + "\" stroke=\"#fff\" stroke-width=\"2\"/>" + (item && item.type !== "checklist" ? "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"9.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\"/>" : "") + "<text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" font-size=\"12\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">" + CEGXEsc(id) + "</text>";
+};
+
+export const CEGXPartyName = (party, journey, vars) => party === "aspsp" ? "ASPSP" : party === "redirect" ? "Redirection" : (journey.tppRole || "TPP");
+
+export const CEGXDiagram = (bundle, state, vars, meta) => {
+  const { journey, guidance } = bundle;
+  const c = CEGXColors;
+  const desktop = state.device === "Desktop browser";
+  const W = desktop ? 440 : 280;
+  const gap = 110;
+  const margin = 50;
+  const path = CEGXMainPath(journey, state);
+  const used = [];
+  const frames = path.map((step) => {
+    const s = step.screen;
+    const ctx = { vars, party: s.party };
+    const inner = W - 36;
+    const visible = CEGXVisible(s, state);
+    const groups = CEGXGroupControls(visible);
+    let y = 0;
+    const parts = groups.map((g) => {
+      const lay = g.group ? CEGXLayoutControls(g, inner, ctx) : CEGXLayoutElement(g, inner, ctx);
+      const part = { y, lay, roundels: g.group ? [].concat(...g.items.map((i) => i.roundels)) : g.roundels };
+      part.roundels.forEach((id) => { if (!used.includes(id)) used.push(id); });
+      y += lay.h + 8;
+      return part;
+    });
+    return { step, parts, contentH: y, header: CEGXFill(s.header, vars) || (s.party === "aspsp" ? vars.aspsp : s.party === "redirect" ? "Redirecting" : vars.tpp) };
+  });
+  const headerH = 40;
+  const chromeH = desktop ? 22 : 0;
+  const frameH = Math.max(380, ...frames.map((f) => f.contentH + headerH + chromeH + 30));
+  const totalW = Math.max(900, margin * 2 + frames.length * W + Math.max(0, frames.length - 1) * gap);
+  const top = 150;
+  let svg = "";
+  frames.forEach((f, i) => {
+    const x = margin + i * (W + gap);
+    const s = f.step.screen;
+    if (s.party === "aspsp") {
+      const prevA = i > 0 && frames[i - 1].step.screen.party === "aspsp";
+      const nextA = i < frames.length - 1 && frames[i + 1].step.screen.party === "aspsp";
+      svg += "<rect x=\"" + (prevA ? x - gap / 2 : x - 34) + "\" y=\"96\" width=\"" + (W + (prevA ? gap / 2 : 34) + (nextA ? gap / 2 : 34)) + "\" height=\"" + (frameH + 84) + "\" fill=\"" + c.band + "\"/>";
+    }
+  });
+  let prevParty = null;
+  frames.forEach((f, i) => {
+    const x = margin + i * (W + gap);
+    const s = f.step.screen;
+    const accent = c[s.party];
+    if (s.party !== prevParty) svg += "<text x=\"" + (x + W / 2) + "\" y=\"130\" font-size=\"24\" font-weight=\"700\" fill=\"#b9bccb\" text-anchor=\"middle\">" + CEGXEsc(CEGXPartyName(s.party, journey)) + "</text>";
+    prevParty = s.party;
+    svg += "<rect x=\"" + x + "\" y=\"" + top + "\" width=\"" + W + "\" height=\"" + frameH + "\" rx=\"" + (desktop ? 6 : 22) + "\" fill=\"#fff\" stroke=\"#9a9ca6\" stroke-width=\"2\"/>";
+    if (desktop) svg += "<rect x=\"" + (x + 1) + "\" y=\"" + (top + 1) + "\" width=\"" + (W - 2) + "\" height=\"" + chromeH + "\" rx=\"5\" fill=\"#e7e8ee\"/>" + [0, 1, 2].map((k) => "<circle cx=\"" + (x + 12 + k * 10) + "\" cy=\"" + (top + 11) + "\" r=\"3\" fill=\"#a0a3ae\"/>").join("");
+    svg += "<path d=\"M" + (x + 1) + " " + (top + chromeH + (desktop ? 1 : 20)) + (desktop ? "" : " q0 -19 19 -19") + " H" + (x + W - (desktop ? 1 : 20)) + (desktop ? "" : " q19 0 19 19") + " V" + (top + chromeH + headerH) + " H" + (x + 1) + " Z\" fill=\"" + accent + "\"/>";
+    svg += CEGXSvgText([f.header], x + W / 2, top + chromeH + 10, 15, { anchor: "middle", fill: "#fff", weight: 700 });
+    if (s.back) svg += "<path d=\"M" + (x + 22) + " " + (top + chromeH + 14) + " l-6 6 l6 6\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\"/>";
+    const cy0 = top + chromeH + headerH + 16;
+    f.parts.forEach((p) => {
+      svg += p.lay.draw(x + 18, cy0 + p.y);
+      p.roundels.forEach((id, k) => { svg += CEGXRoundelSvg(CEGXFindGuidance(id, journey, guidance), id, x - 2 - k * 28, cy0 + p.y + 10); });
+    });
+    svg += CEGXSvgText([s.name + (s.illustrative ? " (illustrative)" : "")], x + W / 2, top + frameH + 10, 11, { anchor: "middle", fill: c.muted });
+    if (i < frames.length - 1) {
+      const ax = x + W + 10;
+      const ay = top + 70;
+      svg += "<line x1=\"" + ax + "\" y1=\"" + ay + "\" x2=\"" + (ax + gap - 26) + "\" y2=\"" + ay + "\" stroke=\"" + accent + "\" stroke-width=\"4\"/><path d=\"M" + (ax + gap - 28) + " " + (ay - 8) + " l10 8 l-10 8 Z\" fill=\"" + accent + "\"/>";
+      if (f.step.control) svg += CEGXSvgText(CEGXWrap(CEGXPlain(CEGXFill(f.step.control.text, vars)), gap - 30, 10).slice(0, 2), ax + (gap - 20) / 2, ay - 34, 10, { anchor: "middle", fill: c.muted });
+    }
+  });
+  let y = top + frameH + 60;
+  const items = used.map((id) => ({ id, item: CEGXFindGuidance(id, journey, guidance) })).sort((a, b) => parseFloat(a.id) - parseFloat(b.id) || String(a.id).localeCompare(String(b.id)));
+  if (items.length) {
+    svg += CEGXSvgText(["CEG Checklist Requirements & CX Considerations"], margin, y, 18, { weight: 700 });
+    y += 40;
+    const colW = 500;
+    const cols = Math.max(1, Math.floor((totalW - margin * 2 + 40) / (colW + 40)));
+    const colY = Array(cols).fill(y);
+    items.forEach(({ id, item }) => {
+      const col = colY.indexOf(Math.min(...colY));
+      const x = margin + col * (colW + 40);
+      let yy = colY[col];
+      const head = item ? (item.typeText || (item.type === "checklist" ? "CEG Checklist Requirement" : "CX Consideration")) + " " + id + (item.classification ? " · " + item.classification : "") + (item.refs ? " · Checklist ref " + item.refs : "") : "Guidance " + id + " (missing)";
+      let s = CEGXRoundelSvg(item, id, x + 13, yy + 9) + CEGXSvgText([head], x + 34, yy, 12, { weight: 700 });
+      yy += 24;
+      (item ? item.blocks : []).forEach((b) => {
+        const texts = b.type === "list" ? b.items.map((t) => "• " + t) : b.type === "para" ? b.text.split(/\n{2,}/) : [];
+        texts.forEach((t) => { const l = CEGXWrap(CEGXPlain(t), colW - 34, 10.5); s += CEGXSvgText(l, x + 34, yy, 10.5, { lh: 14, fill: "#333845" }); yy += l.length * 14 + 6; });
+      });
+      svg += s;
+      colY[col] = yy + 18;
+    });
+    y = Math.max(...colY);
+  }
+  const doc = guidance[journey.guidance[0]] || {};
+  const optLine = ["Device: " + state.device].concat(journey.options.map((o) => o.name + ": " + state[o.key])).join("   ·   ");
+  const head = CEGXSvgText([journey.title], margin, 26, 22, { weight: 700 }) + CEGXSvgText([(journey.service ? journey.service + " · " : "") + "CEG " + (doc.version || "version not set") + " · " + path.length + " screens · " + (path.length && path[path.length - 1].screen.outcome ? "Outcome: " + path[path.length - 1].screen.outcome.label : "No outcome reached")], margin, 56, 12, { fill: c.muted }) + CEGXSvgText([optLine], margin, 74, 11, { fill: c.muted });
+  y += 10;
+  const foot = CEGXSvgText(["Illustrative journey using simulated data — not a real banking service. Source: " + (doc.title || journey.guidance.join(", ")) + (doc.source ? " (" + doc.source + ")" : "") + ". Generated " + (meta && meta.date ? meta.date : "") + "."], margin, y, 10, { fill: c.muted });
+  const H = y + 40;
+  return {
+    width: totalW, height: H, path,
+    svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + totalW + "\" height=\"" + H + "\" viewBox=\"0 0 " + totalW + " " + H + "\" font-family=\"Helvetica, Arial, sans-serif\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/>" + head + svg + foot + "</svg>",
+  };
+};
+
+export const CEGXSvgToCanvas = (svg, w, h, scale) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(scale, 14000 / Math.max(w, h));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(w * s);
+    canvas.height = Math.round(h * s);
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    resolve(canvas);
+  };
+  img.onerror = () => reject(new Error("Could not draw the diagram."));
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+});
+
+export const CEGXPdfFromJpeg = (jpegBytes, pxW, pxH, pageW) => {
+  const enc = new TextEncoder();
+  const pw = Math.round(pageW);
+  const ph = Math.round(pageW * pxH / pxW);
+  const chunks = [];
+  const offsets = [];
+  let len = 0;
+  const push = (d) => { const b = typeof d === "string" ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const obj = (n, body) => { offsets[n] = len; push(n + " 0 obj\n"); body(); push("\nendobj\n"); };
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3, () => push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"));
+  obj(4, () => { push("<< /Type /XObject /Subtype /Image /Width " + pxW + " /Height " + pxH + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegBytes.length + " >>\nstream\n"); push(jpegBytes); push("\nendstream"); });
+  const content = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
+  obj(5, () => push("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream"));
+  const xref = len;
+  let x = "xref\n0 6\n0000000000 65535 f \n";
+  for (let i = 1; i <= 5; i++) x += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  push(x + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+};
+
+export const CEGXDownload = (blob, name) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
+
+export const CEGXExport = (format, diagram, filename) => {
+  if (format === "svg") { CEGXDownload(new Blob([diagram.svg], { type: "image/svg+xml" }), filename + ".svg"); return Promise.resolve(); }
+  return CEGXSvgToCanvas(diagram.svg, diagram.width, diagram.height, 2).then((canvas) => {
+    if (format === "png") return new Promise((res) => canvas.toBlob((b) => { CEGXDownload(b, filename + ".png"); res(); }, "image/png"));
+    const data = canvas.toDataURL("image/jpeg", 0.92);
+    const bin = atob(data.split(",")[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pageW = diagram.width >= diagram.height ? 1191 : 842;
+    CEGXDownload(CEGXPdfFromJpeg(bytes, canvas.width, canvas.height, pageW), filename + ".pdf");
+    return undefined;
+  });
+};
+
+export const CEGXPartyLabel = (party, journey, vars) => {
+  if (party === "aspsp") return { role: "ASPSP", name: vars.aspsp, long: "Account provider (ASPSP)" };
+  if (party === "redirect") return { role: "Redirection", name: "", long: "Redirection between " + (journey.tppRole || "TPP") + " and ASPSP" };
+  return { role: journey.tppRole || "TPP", name: vars.tpp, long: "Third party provider (" + (journey.tppRole || "TPP") + ")" };
+};
+
+export const CEGXRoundel = (id, item, ctx, elKey, k) => {
+  const type = item ? item.type : "";
+  const label = item ? (item.typeText || (type === "checklist" ? "CEG Checklist Requirement" : "CX Consideration")) + " " + id + (item.classification ? ", " + item.classification : "") : "Guidance " + id + " (missing)";
+  const domId = ctx.uid + "-r-" + elKey + "-" + CEGXAnchor(id);
+  const active = ctx.active && ctx.active.domId === domId;
+  return CEGXh("button", {
+    key: "r" + k, id: domId, type: "button",
+    className: "cegx-roundel cegx-roundel--" + (type || "missing") + (active ? " is-active" : ""),
+    "aria-label": "Show guidance: " + label,
+    "aria-expanded": active ? "true" : "false",
+    "aria-controls": ctx.uid + "-panel",
+    "data-roundel": id,
+    onClick: () => ctx.openGuidance(id, domId),
+  }, CEGXh("span", { "aria-hidden": "true" }, id));
+};
+
+export const CEGXWithRoundels = (el, ctx, key, child) => {
+  if (!el.roundels || !el.roundels.length) return CEGXh("div", { key, className: "cegx-el cegx-el--" + el.type }, child);
+  return CEGXh("div", { key, className: "cegx-el cegx-el--" + el.type + " has-roundel", "data-has-roundel": el.roundels.join(",") },
+    CEGXh("div", { className: "cegx-roundels" }, el.roundels.map((id, k) => CEGXRoundel(id, CEGXFindGuidance(id, ctx.journey, ctx.guidance), ctx, key, k))),
+    child);
+};
+
+export const CEGXIcon = (type) => {
+  const svg = CEGXIconSvg(type, 32, 32, type === "lock" ? 28 : 24);
+  return CEGXh("svg", { className: "cegx-icon cegx-icon--" + type, width: 64, height: 64, viewBox: "0 0 64 64", "aria-hidden": "true", focusable: "false", dangerouslySetInnerHTML: { __html: svg } });
+};
+
+export const CEGXRenderElement = (el, ctx, key) => {
+  const fill = (s) => CEGXFill(s, ctx.vars);
+  const t = fill(el.text);
+  const ss = ctx.screenState;
+  const set = ctx.setScreenState;
+  const accentClass = "cegx-accent--" + ctx.screen.party;
+  let child = null;
+  switch (el.type) {
+    case "title": child = CEGXh("h3", { className: "cegx-s-title", id: ctx.uid + "-title-" + el.row }, CEGXInline(t, key)); break;
+    case "heading": child = CEGXh("h4", { className: "cegx-s-heading" }, CEGXInline(t, key)); break;
+    case "small": child = CEGXh("p", { className: "cegx-s-small" }, CEGXInline(t, key)); break;
+    case "text": child = CEGXh("p", { className: "cegx-s-text" }, CEGXInline(t, key)); break;
+    case "progress": {
+      const steps = CEGXProgressSteps(el.text);
+      child = CEGXh("ol", { className: "cegx-s-progress " + accentClass, "aria-label": "Progress" }, steps.map((s, i) => CEGXh("li", { key: i, className: "is-" + s.state, "aria-current": s.state === "current" ? "step" : undefined },
+        CEGXh("span", { className: "cegx-dot", "aria-hidden": "true" }, s.state === "done" ? "✓" : i + 1),
+        CEGXh("span", null, s.label, s.state === "done" ? CEGXh("span", { className: "cegx-sr" }, " (completed)") : null))));
+      break;
+    }
+    case "search": {
+      const id = ctx.uid + "-search-" + el.row;
+      child = CEGXh("div", { className: "cegx-s-search " + accentClass },
+        CEGXh("label", { htmlFor: id, className: "cegx-sr" }, "Search account providers"),
+        CEGXh("input", { id, type: "search", placeholder: t, autoComplete: "off", value: ss.search || "", onChange: (e) => set({ search: e.target.value }) }),
+        CEGXh("span", { className: "cegx-s-searchbtn", "aria-hidden": "true" }, "⌕"));
+      break;
+    }
+    case "banks": {
+      const q = CEGXKey(ss.search || "");
+      const items = CEGXList(el.text).map((i) => CEGXSplitPair(fill(i))[0]).filter((n) => !q || CEGXKey(n).includes(q));
+      child = CEGXh("div", { className: "cegx-s-banks " + accentClass },
+        CEGXh("ul", { "aria-label": "Account providers" }, items.map((n) => {
+          const sel = ctx.vars.aspsp === n && ss.bankChosen;
+          return CEGXh("li", { key: n },
+            CEGXh("span", { className: "cegx-s-bankicon", "aria-hidden": "true" }, n.slice(0, 1)),
+            CEGXh("span", { className: "cegx-s-bankname" }, n),
+            CEGXh("button", { type: "button", "aria-pressed": sel ? "true" : "false", "aria-label": (sel ? "Selected: " : "Select ") + n, onClick: () => { ctx.setVar("aspsp", n); set({ bankChosen: true, error: "" }); } }, sel ? "Selected" : "Select"));
+        })),
+        items.length ? null : CEGXh("p", { className: "cegx-s-small" }, "No providers match your search."));
+      break;
+    }
+    case "choices": {
+      const items = CEGXList(t);
+      child = CEGXh("fieldset", { className: "cegx-s-choices" }, CEGXh("legend", { className: "cegx-sr" }, "Choose one"), items.map((n, i) => CEGXh("label", { key: i }, CEGXh("input", { type: "radio", name: ctx.uid + "-c-" + el.row, checked: ss["c" + el.row] === n, onChange: () => set({ ["c" + el.row]: n, error: "" }) }), " ", n)));
+      break;
+    }
+    case "checks": {
+      const items = CEGXList(el.text).map((i) => { const p = CEGXSplitPair(fill(i)); return { name: p[0].replace(/\(checked\)/i, "").trim(), detail: p[1].replace(/\(checked\)/i, "").trim(), on: /\(checked\)/i.test(i) }; });
+      const checked = ss.checks || {};
+      child = CEGXh("fieldset", { className: "cegx-s-checks" }, CEGXh("legend", { className: "cegx-sr" }, "Accounts"), items.map((it, i) => {
+        const id = ctx.uid + "-chk-" + el.row + "-" + i;
+        const on = checked[i] != null ? checked[i] : it.on;
+        return CEGXh("div", { key: i, className: "cegx-s-check" },
+          CEGXh("label", { htmlFor: id }, CEGXh("strong", null, it.name), it.detail ? CEGXh("span", null, it.detail) : null),
+          CEGXh("input", { id, type: "checkbox", checked: on, onChange: (e) => set({ checks: Object.assign({}, checked, { [i]: e.target.checked }), error: "" }) }));
+      }));
+      break;
+    }
+    case "disclosure": {
+      const [label, body] = CEGXSplitPair(t);
+      child = CEGXh("details", { className: "cegx-s-disclosure " + accentClass }, CEGXh("summary", null, CEGXInline(label, key + "s")), body ? CEGXh("p", null, CEGXInline(body, key + "b")) : null);
+      break;
+    }
+    case "disclosures": {
+      child = CEGXh("ul", { className: "cegx-s-disclosures " + accentClass }, CEGXList(el.text).map((i, n) => {
+        const [label, body] = CEGXSplitPair(fill(i));
+        return CEGXh("li", { key: n }, CEGXh("details", null, CEGXh("summary", null, CEGXInline(label, key + n)), body ? CEGXh("p", null, CEGXInline(body, key + n + "b")) : null));
+      }));
+      break;
+    }
+    case "info": {
+      const [main, more] = CEGXSplitPair(t);
+      const open = !!ss["info" + el.row];
+      const id = ctx.uid + "-tip-" + el.row;
+      child = CEGXh("div", { className: "cegx-s-info " + accentClass },
+        CEGXh("p", null, CEGXh("span", { className: "cegx-s-infoicon", "aria-hidden": "true" }, "i"), CEGXInline(main, key),
+          more ? CEGXh("button", { type: "button", className: "cegx-s-tipbtn", "aria-expanded": open ? "true" : "false", "aria-controls": id, onClick: () => set({ ["info" + el.row]: !open }) }, open ? "Hide details" : "More details") : null),
+        more && open ? CEGXh("div", { id, className: "cegx-s-tip" }, CEGXInline(more, key + "m")) : null);
+      break;
+    }
+    case "field": case "password": case "passcode": {
+      const [label, ph] = CEGXSplitPair(t);
+      const id = ctx.uid + "-f-" + el.row;
+      child = CEGXh("div", { className: "cegx-s-field" },
+        CEGXh("label", { htmlFor: id }, label),
+        CEGXh("input", { id, type: el.type === "password" ? "password" : "text", inputMode: el.type === "passcode" ? "numeric" : undefined, placeholder: ph, autoComplete: "off", value: ss["f" + el.row] || "", onChange: (e) => set({ ["f" + el.row]: e.target.value }) }));
+      break;
+    }
+    case "biometric": case "lock": case "success": case "error": case "pending": case "spinner":
+      child = CEGXh("div", { className: "cegx-s-icon" }, CEGXIcon(el.type), t ? CEGXh("p", null, CEGXInline(t, key)) : (el.type === "spinner" ? CEGXh("span", { className: "cegx-sr" }, "Loading") : null));
+      break;
+    case "qr": {
+      const svg = CEGXLayoutElement({ type: "qr", text: "" }, 120, { vars: ctx.vars, party: "aspsp" }).draw(0, 4);
+      child = CEGXh("div", { className: "cegx-s-icon" }, CEGXh("svg", { width: 120, height: 108, viewBox: "0 0 120 108", role: "img", "aria-label": "Example QR code (simulated)", dangerouslySetInnerHTML: { __html: svg } }), CEGXh("p", null, CEGXInline(t, key)));
+      break;
+    }
+    case "logo": child = CEGXh("div", { className: "cegx-s-logo" }, CEGXh("span", { "aria-hidden": "true" }, t.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()), CEGXh("span", null, t)); break;
+    case "datarow": { const [a, b] = CEGXSplitPair(t); child = CEGXh("div", { className: "cegx-s-datarow" }, CEGXh("span", null, a), CEGXh("strong", null, b)); break; }
+    case "list": child = CEGXh("ul", { className: "cegx-s-list" }, CEGXList(t).map((i, n) => CEGXh("li", { key: n }, CEGXInline(i, key + n)))); break;
+    case "notice": case "warning": child = CEGXh("div", { className: "cegx-s-notice cegx-s-notice--" + el.type, role: "note" }, CEGXInline(t, key)); break;
+    case "divider": child = CEGXh("hr", null); break;
+    case "link": child = CEGXh("button", { type: "button", className: "cegx-s-link " + accentClass, onClick: () => ctx.onControl(el) }, CEGXInline(t, key)); break;
+    default: child = CEGXh("p", null, CEGXInline(t, key));
+  }
+  return CEGXWithRoundels(el, ctx, key, child);
+};
+
+export const CEGXRenderControls = (group, ctx, key) => {
+  const inner = CEGXh("div", { className: "cegx-s-buttons" + (group.items.length > 1 ? " is-pair" : "") }, group.items.map((el, i) => CEGXh("button", {
+    key: i, type: "button",
+    className: "cegx-s-btn cegx-s-btn--" + (el.type === "button" ? "primary" : "secondary") + " cegx-accent--" + ctx.screen.party,
+    "data-control": CEGXPlain(CEGXFill(el.text, ctx.vars)),
+    onClick: () => ctx.onControl(el),
+  }, CEGXInline(CEGXFill(el.text, ctx.vars), key + i))));
+  const roundels = [].concat(...group.items.map((i) => i.roundels));
+  return CEGXWithRoundels({ type: "buttons", roundels }, ctx, key, inner);
+};
+
+export const CEGXRenderScreen = (ctx) => {
+  const s = ctx.screen;
+  const party = CEGXPartyLabel(s.party, ctx.journey, ctx.vars);
+  const desktop = ctx.state.device === "Desktop browser";
+  const visible = CEGXVisible(s, ctx.state);
+  const groups = CEGXGroupControls(visible);
+  const header = CEGXFill(s.header, ctx.vars) || (s.party === "redirect" ? "Redirecting" : party.name);
+  const domain = (s.party === "aspsp" ? ctx.vars.aspsp : s.party === "redirect" ? "" : ctx.vars.tpp) || "";
+  const titleEl = visible.find((e) => e.type === "title");
+  const body = CEGXh("div", { className: "cegx-s-body" },
+    ctx.screenState.error ? CEGXh("p", { className: "cegx-s-error", role: "alert" }, ctx.screenState.error) : null,
+    groups.map((g, i) => (g.group ? CEGXRenderControls(g, ctx, "g" + i) : CEGXRenderElement(g, ctx, "e" + i))));
+  const bar = CEGXh("div", { className: "cegx-s-header cegx-bg--" + s.party },
+    s.back && ctx.canBack ? CEGXh("button", { type: "button", className: "cegx-s-back", "aria-label": "Back to previous screen", onClick: ctx.goBack }, "‹") : CEGXh("span", { className: "cegx-s-back is-placeholder", "aria-hidden": "true" }),
+    CEGXh("span", { className: "cegx-s-headtext" }, header),
+    CEGXh("span", { className: "cegx-s-role" }, party.role));
+  const frame = desktop
+    ? CEGXh("div", { className: "cegx-browser" },
+      CEGXh("div", { className: "cegx-browser-bar", "aria-hidden": "true" }, CEGXh("span", { className: "cegx-dots" }, "● ● ●"), CEGXh("span", { className: "cegx-url" }, domain ? "https://" + CEGXAnchor(domain) + ".example" : "Redirecting…")),
+      bar, body)
+    : CEGXh("div", { className: "cegx-phone" }, CEGXh("div", { className: "cegx-phone-notch", "aria-hidden": "true" }), bar, body);
+  return CEGXh("section", {
+    className: "cegx-device cegx-party--" + s.party + (desktop ? " is-desktop" : " is-mobile"),
+    "aria-label": "Wireframe: " + s.name + " — shown by " + party.long,
+    "aria-describedby": titleEl ? ctx.uid + "-title-" + titleEl.row : undefined,
+    "data-screen": s.key, "data-party": s.party,
+    tabIndex: -1, ref: ctx.screenRef,
+  }, CEGXh("div", { className: "cegx-lane" },
+    CEGXh("span", { className: "cegx-lane-role cegx-bg--" + s.party }, party.role),
+    CEGXh("span", { className: "cegx-lane-name" }, party.long + (party.name ? " · " + party.name : "")),
+    CEGXh("span", { className: "cegx-badge" + (s.illustrative ? " is-illustrative" : "") }, s.illustrative ? "Illustrative variation" : "Published wireframe")), frame);
+};
+
+export const CEGXStageMap = (journey, screen, visitedStages) => {
+  if (!journey.stages.length) return null;
+  const current = screen ? CEGXKey(screen.stage) : "";
+  return CEGXh("nav", { className: "cegx-stages", "aria-label": "Journey stages" }, CEGXh("ol", null, journey.stages.map((st, i) => {
+    const k = CEGXKey(st.name);
+    const isCurrent = k === current;
+    const done = !isCurrent && visitedStages.has(k);
+    const prev = journey.stages[i - 1];
+    return CEGXh("li", { key: i, className: "cegx-stage cegx-stage--" + st.party + (isCurrent ? " is-current" : "") + (done ? " is-done" : "") + (prev && prev.party !== st.party ? " is-handover" : ""), "aria-current": isCurrent ? "step" : undefined },
+      CEGXh("span", { className: "cegx-stage-party" }, st.party === "aspsp" ? "ASPSP" : (journey.tppRole || "TPP")),
+      CEGXh("span", { className: "cegx-stage-dot", "aria-hidden": "true" }, done ? "✓" : ""),
+      CEGXh("span", { className: "cegx-stage-name" }, st.name, isCurrent ? CEGXh("span", { className: "cegx-sr" }, " (current stage)") : done ? CEGXh("span", { className: "cegx-sr" }, " (completed)") : null));
+  })));
+};
+
+export const CEGXGuidancePanel = (ctx) => {
+  const { journey, guidance, active } = ctx;
+  const item = active ? CEGXFindGuidance(active.id, journey, guidance) : null;
+  const doc = item ? guidance[item.slug] : guidance[journey.guidance[0]];
+  const onScreen = [];
+  CEGXVisible(ctx.screen, ctx.state).forEach((e, i) => e.roundels.forEach((id) => { if (!onScreen.includes(id)) onScreen.push(id); }));
+  const base = ctx.base;
+  let content;
+  if (active) {
+    const typeLabel = item ? (item.typeText || (item.type === "checklist" ? "CEG Checklist Requirement" : "CX Consideration")) : "Guidance";
+    content = CEGXh("div", { className: "cegx-panel-item" },
+      CEGXh("div", { className: "cegx-panel-head" },
+        CEGXh("span", { className: "cegx-roundel is-static cegx-roundel--" + (item ? item.type : "missing"), "aria-hidden": "true" }, active.id),
+        CEGXh("h3", { id: ctx.uid + "-panel-title", tabIndex: -1, ref: ctx.panelTitleRef }, typeLabel + " " + active.id),
+        CEGXh("button", { type: "button", className: "cegx-panel-close", onClick: ctx.closeGuidance, "aria-label": "Close guidance" }, "×")),
+      item ? CEGXh("dl", { className: "cegx-chips" },
+        CEGXh("div", null, CEGXh("dt", null, "Classification"), CEGXh("dd", { className: "cegx-class cegx-class--" + CEGXKey(item.classification || "none") }, item.classification || "Not set")),
+        CEGXh("div", null, CEGXh("dt", null, "CEG Checklist ref"), CEGXh("dd", null, item.refs || "None (CX consideration)")),
+        CEGXh("div", null, CEGXh("dt", null, "CEG version"), CEGXh("dd", null, (doc && doc.version) || "Not set"))) : null,
+      item ? CEGXh(CEGXBlocks, { blocks: item.blocks, headingBase: 3 }) : CEGXh("p", { className: "cegx-warn" }, "No guidance item " + active.id + " was found on the guidance page. Ask the Standards Team to check the roundel number."),
+      item ? CEGXh("p", { className: "cegx-panel-source" }, "Source: ",
+        CEGXh("a", { href: CEGXBase(base) + item.slug + "#" + item.anchor }, (doc ? doc.title : item.slug) + ", item " + active.id),
+        doc && doc.source ? [" · ", CEGXh("a", { key: "pub", href: doc.source, target: "_blank", rel: "noopener noreferrer" }, "Published CEG", CEGXh("span", { className: "cegx-sr" }, " (opens in a new tab)"))] : null,
+        doc && doc.checklistUrl ? [" · ", CEGXh("a", { key: "cl", href: doc.checklistUrl, target: "_blank", rel: "noopener noreferrer" }, "CEG Checklist", CEGXh("span", { className: "cegx-sr" }, " (opens in a new tab)"))] : null) : null);
+  } else {
+    content = CEGXh("div", { className: "cegx-panel-idle" },
+      CEGXh("h3", { id: ctx.uid + "-panel-title" }, "CEG guidance"),
+      CEGXh("p", null, "Select a numbered roundel on the wireframe to see the guidance that applies to that element."),
+      onScreen.length ? CEGXh("div", null, CEGXh("p", { className: "cegx-panel-sub" }, "On this screen:"), CEGXh("ul", { className: "cegx-panel-list" }, onScreen.map((id) => {
+        const it = CEGXFindGuidance(id, journey, guidance);
+        return CEGXh("li", { key: id }, CEGXh("button", { type: "button", onClick: () => ctx.openGuidance(id, null) },
+          CEGXh("span", { className: "cegx-roundel is-static cegx-roundel--" + (it ? it.type : "missing"), "aria-hidden": "true" }, id),
+          it ? (it.typeText || (it.type === "checklist" ? "CEG Checklist Requirement" : "CX Consideration")) + " " + id + (it.classification ? " · " + it.classification : "") : "Guidance " + id));
+      }))) : CEGXh("p", { className: "cegx-panel-sub" }, "There are no roundels on this screen."),
+      CEGXh("ul", { className: "cegx-legend", "aria-label": "Roundel key" },
+        CEGXh("li", null, CEGXh("span", { className: "cegx-roundel is-static cegx-roundel--checklist", "aria-hidden": "true" }, "n"), "CEG Checklist Requirement"),
+        CEGXh("li", null, CEGXh("span", { className: "cegx-roundel is-static cegx-roundel--cx", "aria-hidden": "true" }, "n"), "CX Consideration")));
+  }
+  return CEGXh("aside", { id: ctx.uid + "-panel", className: "cegx-panel" + (active ? " is-open" : ""), "aria-labelledby": ctx.uid + "-panel-title", ref: ctx.panelRef, onKeyDown: (e) => { if (e.key === "Escape" && active) { e.stopPropagation(); ctx.closeGuidance(); } } }, content);
+};
+
+export const CEGXDiagramDialog = (props) => {
+  const { diagram, title, filename, onClose } = props;
+  const [zoom, setZoom] = React.useState(0);
+  const [busy, setBusy] = React.useState("");
+  const dialogRef = React.useRef(null);
+  const wrapRef = React.useRef(null);
+  const [fit, setFit] = React.useState(1);
+  React.useEffect(() => {
+    const prev = document.activeElement;
+    const node = dialogRef.current;
+    if (node) node.querySelector("button").focus();
+    const w = wrapRef.current ? wrapRef.current.clientWidth - 24 : 900;
+    setFit(Math.min(1, w / diagram.width));
+    const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } };
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("keydown", esc); if (prev && prev.focus) prev.focus(); };
+  }, []);
+  const scale = zoom === 0 ? fit : zoom;
+  const onKey = (e) => {
+    if (e.key === "Tab") {
+      const f = Array.from(dialogRef.current.querySelectorAll("button, [href], [tabindex='0']")).filter((n) => !n.disabled);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  const run = (fmt) => { if (busy) return; setBusy(fmt); Promise.resolve(CEGXExport(fmt, diagram, filename)).catch(() => {}).then(() => setBusy("")); };
+  const steps = diagram.path.map((p) => p.screen.name).join(", then ");
+  return CEGXh("div", { className: "cegx-modal", onKeyDown: onKey },
+    CEGXh("div", { className: "cegx-modal-back", onClick: onClose }),
+    CEGXh("div", { className: "cegx-modal-box", role: "dialog", "aria-modal": "true", "aria-labelledby": "cegx-dlg-title", ref: dialogRef },
+      CEGXh("div", { className: "cegx-modal-bar" },
+        CEGXh("h2", { id: "cegx-dlg-title" }, "Static diagram: " + title),
+        CEGXh("div", { className: "cegx-modal-tools", role: "group", "aria-label": "Zoom and download" },
+          CEGXh("button", { type: "button", onClick: () => setZoom(Math.max(0.2, Math.round((scale - 0.2) * 10) / 10)), "aria-label": "Zoom out" }, "−"),
+          CEGXh("span", { className: "cegx-zoom", "aria-live": "polite" }, Math.round(scale * 100) + "%"),
+          CEGXh("button", { type: "button", onClick: () => setZoom(Math.min(3, Math.round((scale + 0.2) * 10) / 10)), "aria-label": "Zoom in" }, "+"),
+          CEGXh("button", { type: "button", onClick: () => setZoom(0) }, "Fit"),
+          CEGXh("button", { type: "button", onClick: () => setZoom(1) }, "100%"),
+          CEGXh("button", { type: "button", className: "is-primary", onClick: () => run("png"), "aria-disabled": busy ? "true" : undefined, "data-download": "png" }, busy === "png" ? "Preparing…" : "Download PNG"),
+          CEGXh("button", { type: "button", className: "is-primary", onClick: () => run("pdf"), "aria-disabled": busy ? "true" : undefined, "data-download": "pdf" }, busy === "pdf" ? "Preparing…" : "Download PDF"),
+          CEGXh("button", { type: "button", onClick: () => run("svg"), "aria-disabled": busy ? "true" : undefined, "data-download": "svg" }, "SVG"),
+          CEGXh("button", { type: "button", onClick: onClose, "aria-label": "Close diagram" }, "Close"))),
+      CEGXh("div", { className: "cegx-modal-body", ref: wrapRef, tabIndex: 0, "aria-label": "Diagram, scrollable" },
+        CEGXh("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(diagram.svg), width: Math.round(diagram.width * scale), height: Math.round(diagram.height * scale), alt: "Wireframe storyboard for " + title + ": " + steps + "." }))));
+};
+
+export const CEGXReview = (props) => {
+  const { bundle, cat, onReload, base, loadedAt } = props;
+  const journey = bundle && bundle.journey;
+  const issues = [].concat(cat && cat.data ? cat.data.issues : [], bundle && bundle.issues ? bundle.issues : []);
+  const count = (l) => issues.filter((i) => i.level === l).length;
+  const services = cat && cat.data ? cat.data.services : [];
+  const trace = [];
+  if (journey) {
+    const where = {};
+    journey.order.forEach((k) => journey.screens[k].elements.forEach((e) => e.roundels.forEach((id) => { (where[id] = where[id] || []).includes(journey.screens[k].name) || where[id].push(journey.screens[k].name); })));
+    journey.guidance.forEach((slug) => {
+      const doc = bundle.guidance[slug];
+      if (doc) doc.order.forEach((id) => trace.push({ id, item: doc.items[id], doc, where: where[id] || [] }));
+    });
+    Object.keys(where).forEach((id) => { if (!trace.some((t) => t.id === id)) trace.push({ id, item: null, doc: null, where: where[id] }); });
+  }
+  const combos = journey ? CEGXCombos(journey).slice(0, 60) : [];
+  return CEGXh("section", { className: "cegx-review", "aria-labelledby": "cegx-review-title" },
+    CEGXh("h2", { id: "cegx-review-title" }, "Editor review"),
+    CEGXh("p", null, "This page is for the Standards Team. It shows exactly what readers will see, plus checks on the ReadMe pages that feed the tool. Draft journeys are included here but hidden from readers."),
+    CEGXh("div", { className: "cegx-review-bar" },
+      CEGXh("p", { role: "status" }, loadedAt ? "Loaded " + loadedAt.toLocaleTimeString() + " from " : "Loading from ", CEGXh("code", null, (cat && cat.slug) || "catalogue"), journey ? [", ", CEGXh("code", { key: "w" }, journey.slug), ", ", journey.guidance.map((g, i) => CEGXh("code", { key: g }, g))] : null, "."),
+      CEGXh("button", { type: "button", className: "cegx-btn", onClick: onReload }, "Reload from ReadMe")),
+    CEGXh("ul", { className: "cegx-counts" },
+      CEGXh("li", { className: count("error") ? "is-error" : "is-ok" }, CEGXh("strong", null, count("error")), " errors"),
+      CEGXh("li", { className: count("warning") ? "is-warning" : "is-ok" }, CEGXh("strong", null, count("warning")), " warnings"),
+      CEGXh("li", null, CEGXh("strong", null, count("info")), " notes"),
+      CEGXh("li", { className: count("error") ? "is-error" : "is-ok" }, count("error") ? "Fix errors before publishing" : "Ready to publish")),
+    issues.length ? CEGXh("div", { className: "cegx-tablewrap" }, CEGXh("table", { className: "cegx-issues" },
+      CEGXh("caption", null, "Checks"),
+      CEGXh("thead", null, CEGXh("tr", null, ["Level", "Page", "Where", "What to fix"].map((h) => CEGXh("th", { key: h, scope: "col" }, h)))),
+      CEGXh("tbody", null, issues.map((i, n) => CEGXh("tr", { key: n, className: "is-" + i.level }, CEGXh("td", null, i.level), CEGXh("td", null, CEGXh("code", null, i.page)), CEGXh("td", null, i.where), CEGXh("td", null, i.message)))))) : CEGXh("p", { className: "cegx-ok" }, "No problems found."),
+    journey ? CEGXh("div", { className: "cegx-tablewrap" }, CEGXh("table", null,
+      CEGXh("caption", null, "Traceability: roundels to CEG guidance"),
+      CEGXh("thead", null, CEGXh("tr", null, ["Roundel", "Type", "Classification", "Checklist ref", "Used on", "Single source", "CEG version"].map((h) => CEGXh("th", { key: h, scope: "col" }, h)))),
+      CEGXh("tbody", null, trace.map((t) => CEGXh("tr", { key: t.id, "data-trace": t.id },
+        CEGXh("td", null, CEGXh("span", { className: "cegx-roundel is-static cegx-roundel--" + (t.item ? t.item.type : "missing") }, t.id)),
+        CEGXh("td", null, t.item ? t.item.typeText : "Missing"),
+        CEGXh("td", null, t.item ? t.item.classification || "—" : "—"),
+        CEGXh("td", null, t.item ? t.item.refs || "—" : "—"),
+        CEGXh("td", null, t.where.length ? t.where.join(", ") : CEGXh("em", null, "Not used")),
+        CEGXh("td", null, t.item ? CEGXh("a", { href: CEGXBase(base) + t.item.slug + "#" + t.item.anchor }, t.item.slug + "#" + t.item.anchor) : "—"),
+        CEGXh("td", null, t.doc ? t.doc.version || "—" : "—")))))) : null,
+    journey ? CEGXh("details", { className: "cegx-matrix" }, CEGXh("summary", null, "Main path for every combination of options (" + combos.length + ")"), CEGXh("div", { className: "cegx-tablewrap" }, CEGXh("table", null,
+      CEGXh("caption", null, "Main path for every combination of options"),
+      CEGXh("thead", null, CEGXh("tr", null, ["Selections", "Screens on main path", "Outcome"].map((h) => CEGXh("th", { key: h, scope: "col" }, h)))),
+      CEGXh("tbody", null, combos.map((c, n) => {
+        const path = CEGXMainPath(journey, c);
+        const last = path[path.length - 1];
+        return CEGXh("tr", { key: n }, CEGXh("td", null, Object.keys(c).map((k) => c[k]).join(" · ")), CEGXh("td", null, path.map((p) => p.screen.name).join(" → ")), CEGXh("td", { className: last && last.screen.outcome ? "" : "is-error" }, last && last.screen.outcome ? last.screen.outcome.label : "No outcome"));
+      }))))) : null,
+    services.length ? CEGXh("div", { className: "cegx-tablewrap" }, CEGXh("table", null,
+      CEGXh("caption", null, "Catalogue coverage"),
+      CEGXh("thead", null, CEGXh("tr", null, ["Service", "Live", "Draft", "Planned"].map((h) => CEGXh("th", { key: h, scope: "col" }, h)))),
+      CEGXh("tbody", null, services.map((s) => {
+        const js = cat.data.journeys.filter((j) => CEGXKey(j.service) === CEGXKey(s.id));
+        return CEGXh("tr", { key: s.id }, CEGXh("td", null, s.name), ["live", "draft", "planned"].map((st) => CEGXh("td", { key: st }, js.filter((j) => j.status === st).length)));
+      })))) : null);
+};
+
+export const CEGJourneyExplorer = (props) => {
+  const p = props || {};
+  const mode = p.mode === "review" ? "review" : "explore";
+  const catalogueSlug = p.catalogue || "ceg-journey-catalogue";
+  const uid = "cegx" + String(React.useId()).replace(/[^a-zA-Z0-9]/g, "");
+  const [cat, setCat] = React.useState({ status: "loading", slug: catalogueSlug });
+  const [tick, setTick] = React.useState(0);
+  const [serviceId, setServiceId] = React.useState(p.service || "");
+  const [journeyKey, setJourneyKey] = React.useState(p.journey || "");
+  const [bundle, setBundle] = React.useState({ status: "idle" });
+  const [opts, setOpts] = React.useState({ device: /desktop/i.test(p.device || "") ? "Desktop browser" : "Mobile app" });
+  const [nav, setNav] = React.useState({ history: [], states: {}, vars: {}, count: 0 });
+  const [active, setActive] = React.useState(null);
+  const [diagram, setDiagram] = React.useState(null);
+  const [announce, setAnnounce] = React.useState("");
+  const screenRef = React.useRef(null);
+  const panelRef = React.useRef(null);
+  const panelTitleRef = React.useRef(null);
+  const lastNav = React.useRef(0);
+  const focusPanel = React.useRef(false);
+  const visibleStatus = (j) => j.status === "live" || (mode === "review" && j.status === "draft");
+  const findEntry = (data, key) => {
+    if (!key) return null;
+    const k = CEGXSlugFrom(key);
+    return (data ? data.journeys.find((j) => j.key === k || j.wireframe === k || (j.guidance === k && j.wireframe)) : null) || null;
+  };
+  React.useEffect(() => {
+    let alive = true;
+    setCat((c) => Object.assign({}, c, { status: "loading" }));
+    CEGXFetchPage(p.base, catalogueSlug, tick > 0).then((md) => {
+      if (!alive) return;
+      const data = CEGXParseCatalogue(md, catalogueSlug);
+      setCat({ status: "ready", data, slug: catalogueSlug });
+      const entry = findEntry(data, journeyKey) || data.journeys.find((j) => visibleStatus(j) && (!serviceId || CEGXKey(j.service) === CEGXKey(serviceId))) || data.journeys.find(visibleStatus);
+      if (entry) { setServiceId(entry.service); setJourneyKey(entry.key); }
+      else if (!serviceId && data.services[0]) setServiceId(data.services[0].id);
+    }, (e) => { if (alive) setCat({ status: "error", error: e.message, slug: catalogueSlug }); });
+    return () => { alive = false; };
+  }, [catalogueSlug, p.base, tick]);
+  const entry = findEntry(cat.data, journeyKey) || (journeyKey && cat.status !== "loading" ? { key: CEGXSlugFrom(journeyKey), wireframe: CEGXSlugFrom(journeyKey), title: journeyKey, status: "live", service: "" } : null);
+  React.useEffect(() => {
+    if (!entry || !entry.wireframe || cat.status === "loading") return undefined;
+    let alive = true;
+    setBundle({ status: "loading" });
+    CEGXLoadJourney(p.base, entry, tick > 0).then((b) => {
+      if (!alive) return;
+      setBundle(Object.assign({ status: "ready" }, b));
+      setOpts((o) => CEGXDefaultState(b.journey, { device: o.device }));
+      setNav((n) => ({ history: b.journey.screens[b.journey.start] ? [b.journey.start] : [], states: {}, vars: {}, count: n.count }));
+      setActive(null);
+    }, (e) => { if (alive) setBundle({ status: "error", error: e.message }); });
+    return () => { alive = false; };
+  }, [entry ? entry.wireframe : "", cat.status, tick]);
+  const journey = bundle.status === "ready" ? bundle.journey : null;
+  const currentKey = nav.history[nav.history.length - 1];
+  const screen = journey && currentKey ? journey.screens[currentKey] : null;
+  const vars = CEGXVars(journey, nav.vars);
+  React.useEffect(() => {
+    if (nav.count !== lastNav.current) {
+      lastNav.current = nav.count;
+      if (screenRef.current && nav.count > 0) screenRef.current.focus({ preventScroll: false });
+    }
+  }, [nav.count]);
+  React.useEffect(() => {
+    if (focusPanel.current && panelTitleRef.current) {
+      focusPanel.current = false;
+      panelTitleRef.current.focus();
+      if (panelRef.current && panelRef.current.scrollIntoView && window.matchMedia && window.matchMedia("(max-width: 959px)").matches) panelRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }, [active]);
+  const go = (key) => {
+    const s = journey.screens[key];
+    setNav((n) => ({ history: n.history.concat(key), states: n.states, vars: n.vars, count: n.count + 1 }));
+    setAnnounce("Now showing " + s.name + ", " + CEGXPartyLabel(s.party, journey, vars).long + (s.outcome ? ". Outcome: " + s.outcome.label : ""));
+  };
+  const restart = () => {
+    if (!journey) return;
+    setNav((n) => ({ history: [journey.start], states: {}, vars: {}, count: n.count + 1 }));
+    setActive(null);
+    setAnnounce("Journey restarted at " + journey.screens[journey.start].name);
+  };
+  const canBack = !!screen && screen.back && nav.history.length > 1;
+  const goBack = () => {
+    if (!canBack) return;
+    const prevKey = nav.history[nav.history.length - 2];
+    setNav((n) => ({ history: n.history.slice(0, -1), states: n.states, vars: n.vars, count: n.count + 1 }));
+    setAnnounce("Back to " + journey.screens[prevKey].name);
+  };
+  const screenState = (screen && nav.states[screen.key]) || {};
+  const setScreenState = (patch) => setNav((n) => ({ history: n.history, vars: n.vars, count: n.count, states: Object.assign({}, n.states, { [currentKey]: Object.assign({}, n.states[currentKey] || {}, patch) }) }));
+  const setVar = (k, v) => setNav((n) => ({ history: n.history, states: n.states, count: n.count, vars: Object.assign({}, n.vars, { [k]: v }) }));
+  const onControl = (el) => {
+    if (el.type === "button") {
+      const visible = CEGXVisible(screen, opts);
+      if (visible.some((e) => e.type === "banks") && !screenState.bankChosen) return setScreenState({ error: "Select your account provider to continue." });
+      const checks = visible.find((e) => e.type === "checks");
+      if (checks) {
+        const defaults = CEGXList(checks.text).map((i) => /\(checked\)/i.test(i));
+        const state = screenState.checks || {};
+        if (!defaults.some((d, i) => (state[i] != null ? state[i] : d))) return setScreenState({ error: "Select at least one account to continue." });
+      }
+    }
+    if (screenState.error) setScreenState({ error: "" });
+    const r = CEGXResolve(journey, screen, el, opts);
+    if (r.kind === "back") return goBack();
+    if (r.kind === "restart") return restart();
+    if (r.kind === "screen" && !r.missing) return go(r.key);
+    return setScreenState({ error: r.kind === "screen" ? "This control goes to \"" + r.key + "\", which has not been set up yet." : "This control is not connected in this illustration." });
+  };
+  const openGuidance = (id, domId) => {
+    focusPanel.current = true;
+    setActive({ id, domId });
+  };
+  const closeGuidance = () => {
+    const back = active && active.domId;
+    setActive(null);
+    setTimeout(() => { const n = back && document.getElementById(back); if (n) n.focus(); }, 0);
+  };
+  const changeOption = (key, value) => {
+    const next = Object.assign({}, opts, { [key]: value });
+    setOpts(journey ? CEGXDefaultState(journey, next) : next);
+    if (screen && screen.outcome && key !== "device") setAnnounce("Selection changed. Restart to follow the new path.");
+  };
+  const services = cat.data ? cat.data.services.filter((s) => cat.data.journeys.some((j) => CEGXKey(j.service) === CEGXKey(s.id))) : [];
+  const serviceJourneys = cat.data ? cat.data.journeys.filter((j) => CEGXKey(j.service) === CEGXKey(serviceId)) : [];
+  const ctx = { uid, journey, guidance: bundle.guidance, screen, state: opts, vars, screenState, setScreenState, setVar, onControl, openGuidance, closeGuidance, active, canBack, goBack, screenRef, panelRef, panelTitleRef, base: p.base };
+  const visitedStages = new Set();
+  if (journey) nav.history.forEach((k) => journey.screens[k] && journey.screens[k].stage && visitedStages.add(CEGXKey(journey.screens[k].stage)));
+  const serviceSelect = CEGXh("div", { className: "cegx-field" },
+    CEGXh("label", { htmlFor: uid + "-svc" }, "Service"),
+    CEGXh("select", { id: uid + "-svc", value: serviceId, onChange: (e) => {
+      const sid = e.target.value;
+      setServiceId(sid);
+      const first = cat.data.journeys.find((j) => CEGXKey(j.service) === CEGXKey(sid) && visibleStatus(j));
+      setJourneyKey(first ? first.key : "");
+      if (!first) setBundle({ status: "idle" });
+    } }, services.map((s) => CEGXh("option", { key: s.id, value: s.id }, s.name === s.id ? s.id : s.id + " – " + s.name))));
+  const journeySelect = CEGXh("div", { className: "cegx-field cegx-field--wide" },
+    CEGXh("label", { htmlFor: uid + "-jrn" }, "Journey"),
+    CEGXh("select", { id: uid + "-jrn", value: entry && serviceJourneys.includes(entry) ? entry.key : "", onChange: (e) => setJourneyKey(e.target.value) },
+      entry && serviceJourneys.includes(entry) ? null : CEGXh("option", { value: "" }, "Choose a journey"),
+      serviceJourneys.map((j) => CEGXh("option", { key: j.key, value: j.key, disabled: !visibleStatus(j) }, j.title + (j.status === "draft" ? " (draft)" : !visibleStatus(j) ? " – not yet interactive" : "")))));
+  const deviceSwitch = CEGXh("fieldset", { className: "cegx-seg" },
+    CEGXh("legend", null, "View as"),
+    CEGXDevices.map((d) => CEGXh("label", { key: d, className: opts.device === d ? "is-on" : "" },
+      CEGXh("input", { type: "radio", name: uid + "-dev", value: d, checked: opts.device === d, onChange: () => changeOption("device", d) }), d)));
+  const optionControls = journey ? journey.options.map((o) => {
+    const avail = CEGXAvailable(o, opts);
+    const cur = o.choices.find((c) => c.label === opts[o.key]);
+    return CEGXh("div", { key: o.key, className: "cegx-field cegx-field--opt" },
+      CEGXh("label", { htmlFor: uid + "-opt-" + CEGXAnchor(o.key) }, o.name),
+      CEGXh("select", { id: uid + "-opt-" + CEGXAnchor(o.key), value: opts[o.key] || "", "data-option": o.name, "aria-describedby": cur && cur.description ? uid + "-optd-" + CEGXAnchor(o.key) : undefined, onChange: (e) => changeOption(o.key, e.target.value) },
+        avail.map((c) => CEGXh("option", { key: c.label, value: c.label }, c.label))),
+      cur && cur.description ? CEGXh("p", { id: uid + "-optd-" + CEGXAnchor(o.key), className: "cegx-hint" }, cur.description) : null);
+  }) : null;
+  const planned = serviceJourneys.filter((j) => !visibleStatus(j));
+  let main = null;
+  if (cat.status === "error" && !entry) main = CEGXh("div", { className: "cegx-msg is-error", role: "alert" }, "The journey list could not be loaded. ", cat.error);
+  else if (bundle.status === "loading" || (cat.status === "loading" && !journey)) main = CEGXh("div", { className: "cegx-msg", role: "status" }, "Loading journey…");
+  else if (bundle.status === "error") main = CEGXh("div", { className: "cegx-msg is-error", role: "alert" }, "This journey could not be loaded. ", bundle.error);
+  else if (!journey) main = CEGXh("div", { className: "cegx-msg" }, CEGXh("p", null, "There are no interactive journeys for this service yet. The published guidance is available here:"), CEGXh("ul", null, planned.map((j) => CEGXh("li", { key: j.key }, j.source ? CEGXh("a", { href: j.source, target: "_blank", rel: "noopener noreferrer" }, j.title, CEGXh("span", { className: "cegx-sr" }, " (opens in a new tab)")) : j.title))));
+  else if (!screen) main = CEGXh("div", { className: "cegx-msg is-error", role: "alert" }, "This journey has no valid start screen. Open the review page for details.");
+  else {
+    main = CEGXh("div", { className: "cegx-main" },
+      CEGXStageMap(journey, screen, visitedStages),
+      screen.outcome ? CEGXh("div", { className: "cegx-outcome cegx-outcome--" + screen.outcome.tone, role: "status", "data-outcome": screen.outcome.type },
+        CEGXh("p", null, CEGXh("strong", null, "Outcome: " + screen.outcome.label + ". "), screen.outcome.summary),
+        CEGXh("div", { className: "cegx-outcome-actions" },
+          CEGXh("button", { type: "button", className: "cegx-btn", onClick: restart }, "Restart journey"),
+          journey.options[0] ? CEGXh("button", { type: "button", className: "cegx-btn is-secondary", onClick: () => { const n = document.getElementById(uid + "-opt-" + CEGXAnchor(journey.options[0].key)); if (n) n.focus(); } }, "Try another " + journey.options[0].name.toLowerCase()) : null)) : null,
+      CEGXh("div", { className: "cegx-stagearea" + (active ? " has-panel" : "") },
+        CEGXh("div", { className: "cegx-devicewrap" }, CEGXRenderScreen(ctx)),
+        CEGXGuidancePanel(ctx)));
+  }
+  const title = journey ? journey.title : entry ? entry.title : "";
+  return CEGXh("div", { className: "cegx", "data-ceg-tool": "journey-explorer", "data-mode": mode },
+    CEGXh("style", null, CEGXStyles),
+    mode === "review" ? CEGXReview({ bundle, cat: { data: cat.data, slug: catalogueSlug }, onReload: () => { CEGXCache.clear(); setTick((t) => t + 1); }, base: p.base, loadedAt: bundle.loadedAt }) : null,
+    CEGXh("p", { className: "cegx-sim" }, CEGXh("strong", null, "Illustrative journey with simulated data."), " Names, accounts and screens are examples only. They are not a real bank or provider and do not add to the requirements in the CEG."),
+    CEGXh("div", { className: "cegx-toolbar", role: "group", "aria-label": "Choose a journey and scenario" },
+      CEGXh("div", { className: "cegx-row" }, services.length ? serviceSelect : null, services.length ? journeySelect : null, deviceSwitch),
+      optionControls && optionControls.length ? CEGXh("div", { className: "cegx-row" }, optionControls) : null,
+      journey ? CEGXh("div", { className: "cegx-row cegx-actions" },
+        CEGXh("button", { type: "button", className: "cegx-btn is-secondary", onClick: goBack, disabled: !canBack, "aria-describedby": !canBack && screen && !screen.back ? uid + "-noback" : undefined }, "‹ Back"),
+        CEGXh("button", { type: "button", className: "cegx-btn is-secondary", onClick: restart }, "Restart"),
+        CEGXh("button", { type: "button", className: "cegx-btn", onClick: () => setDiagram(CEGXDiagram(bundle, opts, vars, { date: new Date().toLocaleDateString("en-GB") })) }, "View static diagram"),
+        screen ? CEGXh("span", { className: "cegx-where" }, "Screen " + nav.history.length + ": " + screen.name) : null,
+        screen && !screen.back ? CEGXh("span", { id: uid + "-noback", className: "cegx-sr" }, "Going back is not available at this point in the journey.") : null) : null),
+    main,
+    CEGXh("div", { className: "cegx-sr", "aria-live": "polite", role: "status" }, announce),
+    diagram ? CEGXh(CEGXDiagramDialog, { diagram, title, filename: "ceg-" + (journey ? journey.slug : "journey") + "-" + CEGXAnchor(journey && journey.options[0] ? opts[journey.options[0].key] : "path") + "-" + (opts.device === "Desktop browser" ? "desktop" : "mobile"), onClose: () => setDiagram(null) }) : null);
+};
+
+export const CEGXStyles = `
+.cegx{--tpp:#4b4f9e;--aspsp:#8a54a2;--redirect:#5f6672;--band:#f6eafb;--red:#c62828;--teal:#00737f;--ink:#1f2430;--muted:#545a6a;--line:#d5d8e1;--focus:#0b57d0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:1240px;margin:0 auto;}
+.cegx *,.cegx *::before,.cegx *::after{box-sizing:border-box;}
+.cegx :focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+.cegx .cegx-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.cegx .cegx-sim{background:#fff8e1;border-left:4px solid #b26a00;padding:8px 12px;margin:0 0 12px;font-size:14px;}
+.cegx .cegx-toolbar{background:#f5f6fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:10px;margin-bottom:14px;}
+.cegx .cegx-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;}
+.cegx .cegx-field{display:flex;flex-direction:column;gap:3px;min-width:150px;}
+.cegx .cegx-field--wide{flex:1 1 300px;}
+.cegx .cegx-field--opt{flex:1 1 220px;max-width:420px;}
+.cegx .cegx-field label,.cegx .cegx-seg legend{font-weight:600;font-size:13px;}
+.cegx select{font:inherit;font-size:14px;min-height:38px;padding:6px 8px;border:1px solid #767b8a;border-radius:6px;background:#fff;color:var(--ink);max-width:100%;}
+.cegx .cegx-hint{margin:2px 0 0;font-size:12.5px;color:var(--muted);}
+.cegx .cegx-seg{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0;align-items:stretch;}
+.cegx .cegx-seg legend{padding:0;margin-bottom:3px;float:left;width:100%;}
+.cegx .cegx-seg label{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid #767b8a;background:#fff;cursor:pointer;font-size:14px;}
+.cegx .cegx-seg label:first-of-type{border-radius:6px 0 0 6px;}
+.cegx .cegx-seg label:last-of-type{border-radius:0 6px 6px 0;border-left:0;}
+.cegx .cegx-seg label.is-on{background:var(--tpp);color:#fff;border-color:var(--tpp);}
+.cegx .cegx-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;}
+.cegx .cegx-seg label:focus-within{outline:3px solid var(--focus);outline-offset:2px;z-index:1;}
+.cegx .cegx-actions{align-items:center;}
+.cegx .cegx-btn{font:inherit;font-size:14px;font-weight:600;min-height:38px;padding:7px 14px;border-radius:6px;border:1px solid var(--tpp);background:var(--tpp);color:#fff;cursor:pointer;}
+.cegx .cegx-btn.is-secondary{background:#fff;color:var(--tpp);}
+.cegx .cegx-btn:disabled{opacity:.55;cursor:not-allowed;}
+.cegx .cegx-where{font-size:13px;color:var(--muted);margin-left:auto;}
+.cegx .cegx-msg{padding:16px;border:1px solid var(--line);border-radius:8px;background:#fff;}
+.cegx .cegx-msg.is-error{border-color:var(--red);background:#fdecea;}
+.cegx .cegx-stages{margin:0 0 14px;overflow-x:auto;}
+.cegx .cegx-stages ol{list-style:none;margin:0;padding:0;display:flex;min-width:560px;}
+.cegx .cegx-stage{flex:1 1 0;position:relative;text-align:center;padding:24px 6px 8px;font-size:12.5px;color:var(--muted);}
+.cegx .cegx-stage--aspsp{background:var(--band);}
+.cegx .cegx-stage::before{content:"";position:absolute;top:37px;left:0;right:0;height:4px;background:var(--tpp);}
+.cegx .cegx-stage--aspsp::before{background:var(--aspsp);}
+.cegx .cegx-stage-party{position:absolute;top:3px;left:0;right:0;font-size:11px;font-weight:700;letter-spacing:.06em;color:#474c5e;}
+.cegx .cegx-stage-dot{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 auto 6px;border-radius:50%;border:4px solid #4a4a4a;background:#fff;font-size:11px;font-weight:700;color:#fff;}
+.cegx .cegx-stage.is-done .cegx-stage-dot{background:#4a4a4a;}
+.cegx .cegx-stage.is-current .cegx-stage-dot{border-color:var(--tpp);background:var(--tpp);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--tpp);}
+.cegx .cegx-stage--aspsp.is-current .cegx-stage-dot{border-color:var(--aspsp);background:var(--aspsp);box-shadow:0 0 0 4px var(--band),0 0 0 6px var(--aspsp);}
+.cegx .cegx-stage.is-current{color:var(--ink);font-weight:700;}
+.cegx .cegx-stage-name{display:block;}
+.cegx .cegx-outcome{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;margin-bottom:14px;border-left:6px solid;}
+.cegx .cegx-outcome p{margin:0;}
+.cegx .cegx-outcome--success{background:#e8f5e9;border-color:#2e7d32;}
+.cegx .cegx-outcome--pending{background:#fff4e0;border-color:#b26a00;}
+.cegx .cegx-outcome--error{background:#fdecea;border-color:var(--red);}
+.cegx .cegx-outcome--neutral{background:#eef0f4;border-color:#5f6672;}
+.cegx .cegx-outcome-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.cegx .cegx-stagearea{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:24px;align-items:start;}
+.cegx .cegx-devicewrap{display:flex;justify-content:center;min-width:0;}
+.cegx .cegx-device{width:100%;max-width:400px;padding-left:22px;}
+.cegx .cegx-device.is-desktop{max-width:720px;}
+.cegx .cegx-device:focus{outline:none;}
+.cegx .cegx-device:focus-visible{outline:3px solid var(--focus);outline-offset:4px;}
+.cegx .cegx-lane{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px;font-size:12.5px;}
+.cegx .cegx-lane-role{color:#fff;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.04em;}
+.cegx .cegx-lane-name{color:var(--muted);}
+.cegx .cegx-badge{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #2e7d32;color:#1b5e20;background:#f1f8f1;}
+.cegx .cegx-badge.is-illustrative{border-color:#8a6d00;color:#5c4900;background:#fffbe6;}
+.cegx .cegx-bg--tpp{background:var(--tpp);}
+.cegx .cegx-bg--aspsp{background:var(--aspsp);}
+.cegx .cegx-bg--redirect{background:var(--redirect);}
+.cegx .cegx-phone{position:relative;border:10px solid #2b2d33;border-radius:34px;background:#fff;box-shadow:0 8px 24px rgba(20,24,40,.18);min-height:620px;}
+.cegx .cegx-phone-notch{width:90px;height:16px;background:#2b2d33;border-radius:0 0 12px 12px;margin:-1px auto 0;}
+.cegx .cegx-party--aspsp .cegx-phone{border-color:#3a2d42;}
+.cegx .cegx-party--aspsp .cegx-phone-notch{background:#3a2d42;}
+.cegx .cegx-browser{border:1px solid #9a9ca6;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(20,24,40,.14);min-height:520px;}
+.cegx .cegx-browser-bar{display:flex;align-items:center;gap:12px;padding:6px 10px;background:#e7e8ee;border-radius:8px 8px 0 0;font-size:12px;color:#4a4f5c;}
+.cegx .cegx-dots{color:#a0a3ae;letter-spacing:2px;}
+.cegx .cegx-url{flex:1;background:#fff;border-radius:4px;padding:2px 8px;}
+.cegx .cegx-s-header{display:grid;grid-template-columns:40px 1fr auto;align-items:center;color:#fff;min-height:48px;padding:0 10px 0 4px;}
+.cegx .cegx-s-headtext{text-align:center;font-weight:700;font-size:17px;}
+.cegx .cegx-s-role{font-size:10.5px;font-weight:700;letter-spacing:.05em;border:1px solid rgba(255,255,255,.75);border-radius:3px;padding:1px 5px;}
+.cegx .cegx-s-back{width:36px;height:36px;border:0;background:transparent;color:#fff;font-size:28px;line-height:1;cursor:pointer;border-radius:6px;}
+.cegx .cegx-s-back:focus-visible{outline-color:#fff;}
+.cegx .cegx-s-body{padding:16px 18px 22px;}
+.cegx .is-desktop .cegx-s-body{max-width:560px;margin:0 auto;padding:24px 24px 30px;}
+.cegx .cegx-el{position:relative;margin:0 0 12px;}
+.cegx .cegx-roundels{position:absolute;left:-46px;top:-2px;display:flex;flex-direction:column;gap:4px;z-index:2;}
+.cegx .is-desktop .cegx-roundels{left:-52px;}
+.cegx .cegx-roundel{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3);padding:0;font-family:inherit;line-height:1;}
+.cegx .cegx-roundel--checklist{background:var(--red);}
+.cegx .cegx-roundel--cx{background:var(--teal);box-shadow:inset 0 0 0 2px var(--teal),inset 0 0 0 3px #fff,0 1px 4px rgba(0,0,0,.3);}
+.cegx .cegx-roundel--missing{background:#6b6b6b;}
+.cegx .cegx-roundel.is-active{transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);}
+.cegx .cegx-roundel.is-static{width:26px;height:26px;font-size:12px;cursor:default;flex:none;}
+.cegx .cegx-roundel:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+.cegx .cegx-s-title{font-size:19px;line-height:1.3;font-weight:500;margin:4px 0 6px;}
+.cegx .cegx-s-heading{font-size:16px;margin:10px 0 2px;}
+.cegx .cegx-s-text{margin:0;color:#3d4250;font-size:14px;}
+.cegx .cegx-s-small{margin:0;color:var(--muted);font-size:12.5px;}
+.cegx .cegx-s-error{background:#fdecea;border-left:4px solid var(--red);padding:6px 10px;font-size:13.5px;margin:0 0 10px;font-weight:600;}
+.cegx .cegx-s-progress{list-style:none;display:flex;justify-content:space-between;margin:0 0 6px;padding:0;position:relative;}
+.cegx .cegx-s-progress::before{content:"";position:absolute;top:10px;left:12%;right:12%;height:2px;background:var(--line);}
+.cegx .cegx-s-progress li{position:relative;flex:1;text-align:center;font-size:11.5px;color:var(--muted);}
+.cegx .cegx-dot{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 auto 2px;border-radius:50%;background:#9da1ae;color:#fff;font-size:10px;font-weight:700;}
+.cegx .cegx-accent--tpp .is-current .cegx-dot,.cegx .cegx-accent--tpp .is-done .cegx-dot{background:var(--tpp);}
+.cegx .cegx-accent--aspsp .is-current .cegx-dot,.cegx .cegx-accent--aspsp .is-done .cegx-dot{background:var(--aspsp);}
+.cegx .cegx-s-progress .is-current{color:var(--ink);font-weight:700;}
+.cegx .cegx-s-search{display:flex;}
+.cegx .cegx-s-search input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #767b8a;border-right:0;border-radius:4px 0 0 4px;}
+.cegx .cegx-s-searchbtn{display:flex;align-items:center;justify-content:center;width:42px;color:#fff;background:var(--tpp);border-radius:0 4px 4px 0;font-size:20px;}
+.cegx .cegx-s-banks ul,.cegx .cegx-s-disclosures,.cegx .cegx-panel-list,.cegx .cegx-legend{list-style:none;margin:0;padding:0;}
+.cegx .cegx-s-banks li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e3e5ec;}
+.cegx .cegx-s-bankicon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--tpp);color:#fff;font-weight:700;font-size:13px;}
+.cegx .cegx-s-bankname{flex:1;font-size:14px;}
+.cegx .cegx-s-banks button,.cegx .cegx-s-tipbtn,.cegx .cegx-s-link{font:inherit;font-size:13.5px;background:none;border:0;color:var(--tpp);text-decoration:underline;cursor:pointer;min-height:32px;padding:4px 6px;}
+.cegx .cegx-s-banks button[aria-pressed="true"]{font-weight:700;text-decoration:none;background:#eceefa;border-radius:4px;}
+.cegx .cegx-accent--aspsp .cegx-s-link,.cegx .cegx-s-link.cegx-accent--aspsp{color:var(--aspsp);}
+.cegx .cegx-s-checks{border:0;margin:0;padding:0;display:grid;gap:6px;}
+.cegx .cegx-s-check{display:flex;align-items:center;gap:10px;background:#f1f1f4;padding:8px 12px;}
+.cegx .cegx-s-check label{flex:1;display:flex;flex-direction:column;font-size:13px;cursor:pointer;}
+.cegx .cegx-s-check input{width:24px;height:24px;accent-color:var(--aspsp);}
+.cegx .cegx-s-choices{border:0;padding:0;margin:0;display:grid;gap:4px;}
+.cegx .cegx-s-choices label{display:flex;gap:8px;align-items:center;min-height:32px;}
+.cegx .cegx-s-disclosure,.cegx .cegx-s-disclosures details{border-bottom:1px solid #e3e5ec;}
+.cegx .cegx-s-disclosures li details{border-bottom:0;}
+.cegx .cegx-s-disclosure summary,.cegx .cegx-s-disclosures summary{cursor:pointer;padding:8px 0;font-size:14px;min-height:32px;}
+.cegx .cegx-s-disclosure p,.cegx .cegx-s-disclosures p{margin:0 0 8px;font-size:13px;color:var(--muted);}
+.cegx .cegx-s-info p{margin:0;font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
+.cegx .cegx-s-infoicon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid var(--tpp);border-radius:50%;font-size:11px;font-weight:700;color:var(--tpp);}
+.cegx .cegx-s-tip{margin-top:6px;background:#2e3184;color:#fff;font-size:13px;padding:10px 12px;border-radius:4px;}
+.cegx .cegx-s-field{display:flex;flex-direction:column;gap:3px;}
+.cegx .cegx-s-field label{font-size:13px;font-weight:600;}
+.cegx .cegx-s-field input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid #767b8a;border-radius:4px;}
+.cegx .cegx-s-icon{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;}
+.cegx .cegx-s-icon p{margin:0;font-size:13.5px;}
+.cegx .cegx-icon--spinner{animation:cegx-spin 1.4s linear infinite;}
+@keyframes cegx-spin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.cegx .cegx-icon--spinner{animation:none;}.cegx .cegx-roundel.is-active{transform:none;}}
+.cegx .cegx-s-logo{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#f1f1f4;font-size:14px;}
+.cegx .cegx-s-logo span:first-child{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#8a8a8a;color:#fff;font-size:11px;font-weight:700;}
+.cegx .cegx-s-datarow{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;}
+.cegx .cegx-s-list{margin:0;padding-left:20px;font-size:13.5px;}
+.cegx .cegx-s-notice{background:#eef1fb;padding:10px 12px;border-radius:4px;font-size:13.5px;}
+.cegx .cegx-s-notice--warning{background:#fdecea;}
+.cegx .cegx-s-buttons{display:grid;gap:10px;margin-top:6px;}
+.cegx .cegx-s-buttons.is-pair{grid-template-columns:1fr 1fr;}
+.cegx .cegx-s-btn{font:inherit;font-size:14.5px;font-weight:600;min-height:44px;border-radius:5px;padding:8px 12px;cursor:pointer;border:1.5px solid var(--tpp);}
+.cegx .cegx-s-btn--primary{background:var(--tpp);color:#fff;}
+.cegx .cegx-s-btn--secondary{background:#fff;color:var(--ink);border-color:#4a4f5c;}
+.cegx .cegx-s-btn--primary.cegx-accent--aspsp{background:var(--aspsp);border-color:var(--aspsp);}
+.cegx .cegx-s-btn--primary.cegx-accent--redirect{background:var(--redirect);border-color:var(--redirect);}
+.cegx .cegx-panel{position:sticky;top:16px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px 16px;max-height:calc(100vh - 32px);overflow:auto;}
+.cegx .cegx-panel.is-open{border-color:#8f94a6;box-shadow:0 6px 20px rgba(20,24,40,.12);}
+.cegx .cegx-panel h3{font-size:17px;margin:0;flex:1;}
+.cegx .cegx-panel h3:focus{outline:none;}
+.cegx .cegx-panel h3:focus-visible{outline:3px solid var(--focus);}
+.cegx .cegx-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.cegx .cegx-panel-close{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:22px;line-height:1;cursor:pointer;color:var(--ink);}
+.cegx .cegx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+.cegx .cegx-chips div{background:#f3f4f8;border-radius:6px;padding:4px 10px;}
+.cegx .cegx-chips dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.cegx .cegx-chips dd{margin:0;font-weight:700;font-size:13.5px;}
+.cegx .cegx-class--required{color:var(--red);}
+.cegx .cegx-class--recommended{color:var(--teal);}
+.cegx .cegx-class--conditional{color:#8a5a00;}
+.cegx .cegx-prose{font-size:14px;}
+.cegx .cegx-prose p{margin:0 0 10px;}
+.cegx .cegx-prose ul,.cegx .cegx-prose ol{margin:0 0 10px;padding-left:22px;}
+.cegx .cegx-panel-source{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin:8px 0 0;}
+.cegx a{color:#1a4fb5;}
+.cegx .cegx-panel-sub{font-size:13px;color:var(--muted);margin:6px 0;}
+.cegx .cegx-panel-list li{margin:0 0 4px;}
+.cegx .cegx-panel-list button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13.5px;background:#f6f7fa;border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;color:var(--ink);min-height:40px;}
+.cegx .cegx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12.5px;}
+.cegx .cegx-legend li{display:flex;align-items:center;gap:6px;}
+.cegx .cegx-warn{background:#fdecea;padding:8px;border-radius:4px;}
+.cegx .cegx-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;}
+.cegx .cegx-modal-back{position:absolute;inset:0;background:rgba(15,18,30,.6);}
+.cegx .cegx-modal-box{position:relative;background:#fff;border-radius:10px;width:min(96vw,1400px);height:min(92vh,960px);display:flex;flex-direction:column;overflow:hidden;}
+.cegx .cegx-modal-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);}
+.cegx .cegx-modal-bar h2{font-size:16px;margin:0;}
+.cegx .cegx-modal-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.cegx .cegx-modal-tools button{font:inherit;font-size:13.5px;min-height:36px;min-width:36px;padding:4px 10px;border:1px solid #767b8a;background:#fff;border-radius:6px;cursor:pointer;color:var(--ink);}
+.cegx .cegx-modal-tools button.is-primary{background:var(--tpp);border-color:var(--tpp);color:#fff;}
+.cegx .cegx-zoom{min-width:48px;text-align:center;font-size:13px;}
+.cegx .cegx-modal-body{flex:1;overflow:auto;padding:12px;background:#eceef3;}
+.cegx .cegx-modal-body img{display:block;max-width:none;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+.cegx .cegx-review{border:2px dashed #8a6d00;border-radius:8px;padding:12px 16px;margin-bottom:16px;background:#fffdf3;}
+.cegx .cegx-review h2{margin:0 0 4px;font-size:20px;}
+.cegx .cegx-review-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;}
+.cegx .cegx-counts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0;}
+.cegx .cegx-counts li{padding:4px 10px;border-radius:6px;background:#eef0f4;font-size:13.5px;}
+.cegx .cegx-counts li.is-error{background:#fdecea;color:#8e1b1b;}
+.cegx .cegx-counts li.is-warning{background:#fff4e0;color:#6b4300;}
+.cegx .cegx-counts li.is-ok{background:#e8f5e9;color:#1b5e20;}
+.cegx .cegx-tablewrap{overflow-x:auto;margin:10px 0;}
+.cegx table{border-collapse:collapse;width:100%;font-size:13px;}
+.cegx caption{text-align:left;font-weight:700;font-size:14.5px;padding:4px 0;}
+.cegx th,.cegx td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;}
+.cegx th{background:#f3f4f8;}
+.cegx tr.is-error td:first-child,.cegx td.is-error{color:#8e1b1b;font-weight:700;}
+.cegx tr.is-warning td:first-child{color:#6b4300;font-weight:700;}
+.cegx .cegx-ok{color:#1b5e20;font-weight:600;}
+.cegx .cegx-matrix{margin:10px 0;}
+.cegx .cegx-matrix summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:32px;}
+@media (max-width:959px){.cegx .cegx-stagearea{grid-template-columns:1fr;}.cegx .cegx-panel{position:static;max-height:none;}.cegx .cegx-where{margin-left:0;width:100%;}}
+@media (max-width:520px){.cegx{font-size:14px;}.cegx .cegx-toolbar{padding:10px;}.cegx .cegx-field,.cegx .cegx-field--opt{min-width:100%;max-width:none;}.cegx .cegx-phone{border-width:6px;border-radius:22px;min-height:0;}.cegx .cegx-device{padding-left:30px;}.cegx .cegx-roundels{left:-40px;}.cegx .cegx-roundel{width:30px;height:30px;}.cegx .cegx-s-body{padding:12px 12px 18px;}.cegx .cegx-badge{margin-left:0;}.cegx .cegx-stages ol{min-width:0;}.cegx .cegx-stage{font-size:10.5px;padding:22px 2px 6px;line-height:1.3;}.cegx .cegx-stage-party{font-size:9.5px;}}
+@media print{.cegx .cegx-toolbar,.cegx .cegx-panel{display:none;}}
+`;
+
+<CEGJourneyExplorer />
