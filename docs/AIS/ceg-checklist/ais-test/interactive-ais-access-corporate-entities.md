@@ -5,4 +5,6 @@ hidden: false
 metadata:
   robots: index
 ---
-<CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
+```
+   <CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
+```
