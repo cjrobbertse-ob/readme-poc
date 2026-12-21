@@ -1,7 +1,7 @@
 ---
 title: CEG interactive journeys catalogue
 deprecated: false
-hidden: false
+hidden: true
 link:
   new_tab: false
 metadata:
