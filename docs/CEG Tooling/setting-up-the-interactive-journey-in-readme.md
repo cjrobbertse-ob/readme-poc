@@ -1,7 +1,7 @@
 ---
 title: Setting up the interactive journey in ReadMe
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   robots: index
 ---
