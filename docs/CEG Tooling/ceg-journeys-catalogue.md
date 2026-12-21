@@ -6,7 +6,7 @@ link:
   new_tab: false
 metadata:
   robots: index
-table_of_contents: false
+table_of_contents: true
 ---
 Lists every published CEG journey for the interactive tool. Only journeys with Status **Live** appear to readers; **Draft** journeys appear only on the review page; **Planned** journeys are listed with a link to the published guidance.
 
