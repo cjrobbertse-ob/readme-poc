@@ -7,3 +7,4 @@ link:
 metadata:
   robots: index
 ---
+<CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
