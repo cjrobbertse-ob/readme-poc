@@ -24,6 +24,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Review at provider | PISP |
 | Authenticate | ASPSP |
 | Review at bank | ASPSP |
+| Return to provider | Redirect |
 | Check funds | PISP |
 | Show outcome | PISP |
 
@@ -323,7 +324,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Setting | Value |
 | --- | --- |
 | Party | Redirect |
-| Stage | Show outcome |
+| Stage | Return to provider |
 | Source | Illustrative variation |
 | Back allowed | No |
 
