@@ -3,6 +3,7 @@ title: 'Wireframes: Confirmation of Funds for PISPs'
 excerpt: >-
   Configure funds-check branches and separate initiation outcomes for a sample
   payment.
+hidden: true
 ---
 Configure a simulated funds check for a single immediate domestic payment. The progress screens expose exchanges between providers for demonstration. The simulator does not query a real balance, send a payment or validate live authorisation.
 
