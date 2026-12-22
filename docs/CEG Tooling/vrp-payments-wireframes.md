@@ -1,6 +1,7 @@
 ---
 title: 'Wireframes: Combined VRP'
 excerpt: Configure the combined VRP screens, account routes and payment scenarios.
+hidden: true
 ---
 Use these screen definitions to simulate all three VRP variants without changing the individual wireframe pages. All screens are illustrative and use sample values. The [review page](/docs/review-vrp-payments) shows the available combinations.
 
