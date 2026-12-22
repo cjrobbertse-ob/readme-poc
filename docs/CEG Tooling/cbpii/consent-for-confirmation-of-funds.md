@@ -3,6 +3,7 @@ title: Consent for Confirmation of Funds – CoF
 excerpt: >-
   Trace both consent steps for funds checks against the published CBPII Customer
   Experience Guidelines.
+hidden: true
 ---
 Follow how a customer authorises a card issuer to request funds checks and separately authorises their account provider to answer those requests.
 
