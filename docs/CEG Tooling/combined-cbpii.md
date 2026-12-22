@@ -1,5 +1,5 @@
 ---
-title: 'Combined CBPII: Guidance'
+title: 'Combined CBPII: Roundel Reference'
 excerpt: Compare the original CBPII consent, response and re-authentication journeys.
 ---
 Compare how you set up, use, and restore Confirmation of Funds (CoF) access in the three card-based payment instrument issuer (CBPII) journeys.
