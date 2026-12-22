@@ -3,6 +3,7 @@ title: 'Review: Confirmation of Funds Yes / No Response'
 excerpt: >-
   Map the closed-loop and open-loop funds-check callouts to checklist references
   33 and 34.
+hidden: true
 ---
 Compare the simulated background check with the four CoF callouts in the [published Open Banking guideline](https://standards.openbanking.org.uk/customer-experience-guidelines/card-based-payment-instrument-issuers-cbpiis/confirmation-of-funds-y-n-response/latest/).
 
