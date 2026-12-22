@@ -1,5 +1,5 @@
 ---
-title: 'Variable Recurring Payments: Combined Guidance'
+title: 'Combined VRP: Roundel Reference'
 excerpt: >-
   Compare VRP consent and payment initiation across SCA exemption, sweeping
   access and delegated SCA.
