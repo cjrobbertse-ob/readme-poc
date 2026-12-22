@@ -3,6 +3,7 @@ title: 'Validate: Account Selection at PISP'
 excerpt: >-
   Compare the simulated payment journey with the official wireframe and validate
   its guidance markers.
+hidden: true
 ---
 Compare the Account Selection at PISP simulation with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-acc-selection-pisp/latest/) before marking the journey live.
 
