@@ -1,6 +1,7 @@
 ---
 title: 'Review: Combined AIS'
 excerpt: Inspect the combined AIS paths, option combinations and guidance markers.
+hidden: true
 ---
 Review the combined AIS route matrix and compare its screen annotations with the published wireframes.
 
