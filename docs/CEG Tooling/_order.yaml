@@ -5,6 +5,7 @@
 - vrp
 - cbpii
 - combined-ais
+- interactive-combined-ais
 - vrp-payments
 - interactive-vrp-payments
 - vrp-payments-wireframes
@@ -12,7 +13,6 @@
 - validate-vrp-payments
 - combined-ais-catalogue
 - combined-ais-wireframes
-- interactive-combined-ais
 - review-combined-ais
 - validate-combined-ais
 - combined-cbpii-catalogue
