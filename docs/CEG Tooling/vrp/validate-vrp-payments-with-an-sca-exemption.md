@@ -3,6 +3,7 @@ title: 'Validate: VRP Payments with SCA Exemption'
 excerpt: >-
   Validate setup SCA, consent limits, revocation and initiation notifications
   against the published CEG.
+hidden: true
 ---
 Compare the simulated consent and payment journeys with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/vrp-payments-with-an-sca-exemption/latest/) before marking them live.
 
