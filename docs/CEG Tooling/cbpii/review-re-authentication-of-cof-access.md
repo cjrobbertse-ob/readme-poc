@@ -3,6 +3,7 @@ title: 'Review: Re-Authentication of CoF Access at the ASPSP'
 excerpt: >-
   Map the 12 restoration screen markers to the published guidelines and
   checklist references.
+hidden: true
 ---
 Compare the simulated restoration flow with the 12 screen markers in the [published Open Banking guideline](https://standards.openbanking.org.uk/customer-experience-guidelines/card-based-payment-instrument-issuers-cbpiis/re-authentication-of-cof-access/latest/).
 
