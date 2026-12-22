@@ -3,6 +3,7 @@ title: 'Review: Standing Orders'
 excerpt: >-
   Review standing-order routes, roundel traceability and outcomes before
   release.
+hidden: true
 ---
 Check the Standing Orders simulation against the published guidance before marking it live.
 
