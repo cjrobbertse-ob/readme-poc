@@ -13,7 +13,7 @@ Compare nine Payment Initiation Services (PIS) journeys in one simulator while k
 | Setting | Value |
 | --- | --- |
 | CEG version | v4.0.1 |
-| Published source | [Payment Initiation Services guidelines](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/) |
+| Published source | [Payment Initiation Services guidelines](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/latest/) |
 | Checklist | [Customer Experience Checklist](https://standards.openbanking.org.uk/customer-experience-guidelines/customer-experience-checklist/latest/) |
 
 ## Source journeys
@@ -36,11 +36,11 @@ These comparison markers describe the simulated screens. They are not the rounde
 
 ### 1 Review supplementary information
 
-| Type | Classification |
-| --- | --- |
-| CX Consideration | Conditional |
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Conditional | 20 |
 
-In the simulated overdraft path, show supplementary information after authentication. The customer can proceed or cancel. Do not add this review to the ordinary complete-order path where the bank has nothing supplementary to show. See the [published supplementary information guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-supplementary-information/latest/).
+When supplementary information is needed, the bank must show at least the amount, currency and payee account name. Put **Proceed** and **Cancel** on the same screen with equal prominence. The overdraft warning is not a second consent request. See [PISP guidance item 107](/docs/single-domestic-payments-acc-selection-pisp#107-ceg-checklist-requirement), which corresponds to published supplementary roundel 7.
 
 ### 2 Review changes to dates
 
