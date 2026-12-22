@@ -98,11 +98,6 @@ This page shows the published CEG wireframe above the interactive version, with 
 
 ## If something goes wrong
 
-```
-1
-
-## If something goes wrong
-
 | What you see | What to do |
 | --- | --- |
 | "The journey list could not be loaded" or "This journey could not be loaded" | Check that the page slug named in the message matches the ReadMe page's slug exactly, and that the page is published, not draft. |
@@ -121,4 +116,3 @@ Don't change the existing slug, because other links may use it. Instead, replace
 Then publish both pages.
 
 For day-to-day editing after setup, such as moving roundels or changing screen text, see `authoring/author-guide.md`.
-```
