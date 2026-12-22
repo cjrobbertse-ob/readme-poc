@@ -1,5 +1,5 @@
 ---
-title: 'Combined AIS: Guidance'
+title: 'Combined AIS: Roundel Reference'
 excerpt: >-
   Compare consent, authentication, and account access across the two AIS
   journeys.
