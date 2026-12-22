@@ -3,6 +3,7 @@ title: 'Review: Account Selection at PISP'
 excerpt: >-
   Check the journey’s routes, payment outcomes and roundel-to-guidance mapping
   before release.
+hidden: true
 ---
 Check the Account Selection at PISP journey for broken routes, missing checklist links, and incorrect payment outcomes before marking it live.
 
