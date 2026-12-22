@@ -3,6 +3,7 @@ title: 'Validate: Consent for Confirmation of Funds'
 excerpt: >-
   Test both consent decisions, duration options and cancellation paths before
   release.
+hidden: true
 ---
 Validate both consent steps, the expiry display and the cancellation paths before marking this journey **Live**.
 
