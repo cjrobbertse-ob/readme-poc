@@ -1,6 +1,7 @@
 ---
 title: 'Interactive journey: Combined PIS'
 excerpt: Choose a PIS variant and exercise its options in one simulator.
+table_of_contents: false
 ---
 Run any of the nine Payment Initiation Services (PIS) journeys in one simulator and compare it with the original.
 
