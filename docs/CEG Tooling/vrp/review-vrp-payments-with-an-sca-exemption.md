@@ -3,6 +3,7 @@ title: 'Review: VRP Payments with SCA Exemption'
 excerpt: >-
   Review consent setup, later payment outcomes, and the mapping to published
   guidance.
+hidden: true
 ---
 Check that the simulation distinguishes mandatory strong customer authentication at consent setup from an exemption for a later payment.
 
