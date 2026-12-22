@@ -3,7 +3,7 @@ title: Account Selection at ASPSP
 excerpt: >-
   Follow the bank-side account selection journey and trace its published CEG
   requirements.
-hidden: true
+hidden: false
 ---
 Follow a single UK domestic payment from consent at the payment initiation service provider (PISP) to account selection and payment submission at the customer’s bank.
 
