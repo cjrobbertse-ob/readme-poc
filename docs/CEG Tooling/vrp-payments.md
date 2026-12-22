@@ -28,7 +28,7 @@ Use the [wireframes](/docs/vrp-payments-wireframes), [review page](/docs/review-
 
 The following roundel numbers are local to the combined simulator. Use the original guidance for published numbering and written-only items.
 
-### 1. Consent parameters
+### 1 Consent parameters
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The following roundel numbers are local to the combined simulator. Use the origi
 
 Let the customer set or edit the parameters that apply to the consent. The simulator uses fixed sample values to make the journeys comparable.
 
-### 2. Debit account selection
+### 2 Debit account selection
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Let the customer set or edit the parameters that apply to the consent. The simul
 
 Let the customer select the debit account where the journey calls for it. The delegated SCA example selects it at the bank.
 
-### 3. Review and terms
+### 3 Review and terms
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Let the customer select the debit account where the journey calls for it. The de
 
 Explain what the customer is agreeing to, show the consent parameters and make the terms available to view.
 
-### 4. Bank review
+### 4 Bank review
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Explain what the customer is agreeing to, show the consent parameters and make t
 
 Show the consent parameters at the bank, including the applicable periodic limits.
 
-### 5. Setup authentication
+### 5 Setup authentication
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Show the consent parameters at the bank, including the applicable periodic limit
 
 Apply SCA at setup. Give the customer time to review before triggering recognition-based biometrics.
 
-### 6. Consent confirmation
+### 6 Consent confirmation
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Apply SCA at setup. Give the customer time to review before triggering recogniti
 
 Show the consent setup confirmation information returned by the bank. Do not imply that any payment has been initiated.
 
-### 7. Consent checks
+### 7 Consent checks
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Show the consent setup confirmation information returned by the bank. Do not imp
 
 Reject payments outside the consent parameters or after revocation. Check bank direct-channel limits separately, as covered by **28f**.
 
-### 8. Later payment exemption
+### 8 Later payment exemption
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Reject payments outside the consent parameters or after revocation. Check bank d
 
 The bank determines whether an available exemption applies. An unattended attempt does not proceed when the bank requires additional SCA in these examples.
 
-### 9. Delegated payment authentication
+### 9 Delegated payment authentication
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ The bank determines whether an available exemption applies. An unattended attemp
 
 Bind the customer's approval to the amount and payee. Do not submit the payment if authentication is incomplete. See [delegated SCA guidance](/docs/vrp-payments-with-delegated-sca) for the published mapping.
 
-### 10. Initiation result
+### 10 Initiation result
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
