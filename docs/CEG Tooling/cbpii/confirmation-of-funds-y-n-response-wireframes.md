@@ -3,6 +3,7 @@ title: 'Wireframes: Confirmation of Funds Yes / No Response'
 excerpt: >-
   Configure closed-loop and open-loop background funds checks and distinguish
   three simulated outcomes.
+hidden: true
 ---
 Configure a simulation of the issuer’s background funds check. The screens are teaching views, not extra customer steps. All sample identifiers and outcomes are illustrative; no real transaction or funds check is sent.
 
