@@ -3,6 +3,7 @@ title: 'Interactive journey: Consent for Confirmation of Funds'
 excerpt: >-
   Try ongoing or time-limited funds-check consent, or cancel without completing
   setup.
+table_of_contents: false
 ---
 Try setting up permission for a card issuer to request funds checks and for your account provider to answer them.
 
