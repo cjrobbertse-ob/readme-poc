@@ -68,46 +68,38 @@ Copy it exactly, including the capital letters, quotation marks and \`/>\` at th
 
 ## Step 6: Create the review page (hidden)
 
-This page is for editors only. It flags mistakes in the tables and shows where each guidance item comes from
-
-```
-
-Copy it exactly, including the capital letters, quotation marks and `/>` at the end. If your editor has a **/** menu for components, you can insert **CEGJourneyExplorer** from it, but you still need the `journey="..."` part. In that case use the raw view and paste the line.
-4. Publish it.
-
-## Step 6: Create the review page (hidden)
-
 This page is for editors only. It flags mistakes in the tables and shows where each guidance item comes from.
 
-1. Create a new page titled **Review: CEG interactive journeys**.
-2. Set the slug to `ceg-journey-review`.
-3. Paste in this single line:
-
-```
+1. Create a new page titled \*\*Review: CEG interactive journeys\*\*.
+2. Set the slug to \`ceg-journey-review\`.
+3. Paste in this single line.
 
 <CEGJourneyExplorer mode="review" journey="ais-access-corporate-entities-wireframes" />
 
-```
+4. Set the page to \*\*Hidden\*\*, then publish it.
 
-4. Set the page to **Hidden**, then publish it.
-
-## Step 7 (optional): Create the validation page (hidden)
+## &#x20;Step 7 (optional): Create the validation page (hidden)
 
 This page shows the published CEG wireframe above the interactive version, with a checklist for comparing them.
 
-1. Create a new page titled **Validate: AIS Access for PSUs from Corporate Entities**.
-2. Set the slug to `validate-ais-access-corporate-entities`.
-3. Paste in the content of `validate-ais-access-corporate-entities.mdx`, starting below the settings block.
-4. Set the page to **Hidden**, then publish it.
+1. Create a new page titled \*\*Validate: AIS Access for PSUs from Corporate Entities\*\*.
+2. Set the slug to \`validate-ais-access-corporate-entities\`.
+3. Paste in the content of \`validate-ais-access-corporate-entities.mdx\`, starting below the settings block.
+4. Set the page to \*\*Hidden\*\*, then publish it.
 
 ## Step 8: Check it works
 
-1. **Customer page.** Open the customer page from Step 5. You should see a phone-style wireframe with a stage map above it and numbered roundels.
-- Select a roundel. The guidance panel should open.
-- Click through the journey to "Thank you".
-- Try **Restart** and a different **Scenario**.
-2. **Review page.** Open the review page from Step 6. It should say **No problems found.** If it lists any, each message says which table and row to fix.
-3. **Guidance page.** Check that it still reads normally and that the "Open the interactive journey" link works.
+1. \*\*Customer page.\*\* Open the customer page from Step 5. You should see a phone-style wireframe with a stage map above it and numbered roundels.
+   - Select a roundel. The guidance panel should open.
+   - Click through the journey to "Thank you".
+   - Try \*\*Restart\*\* and a different \*\*Scenario\*\*.
+2. \*\*Review page.\*\* Open the review page from Step 6. It should say \*\*No problems found.\*\* If it lists any, each message says which table and row to fix.
+3. \*\*Guidance page.\*\* Check that it still reads normally and that the "Open the interactive journey" link works.
+
+## If something goes wrong
+
+```
+1
 
 ## If something goes wrong
 
