@@ -1,6 +1,7 @@
 ---
 title: 'Interactive journey: Combined CBPII'
 excerpt: Select one of three CBPII variants and compare it with its original simulator.
+table_of_contents: false
 ---
 Simulate setting up, using or restoring Confirmation of Funds (CoF) access, then compare the outcome with the corresponding original journey.
 
