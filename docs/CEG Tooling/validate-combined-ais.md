@@ -1,6 +1,7 @@
 ---
 title: 'Validate: Combined AIS'
 excerpt: Compare the combined AIS scenarios with their original outcomes.
+hidden: true
 ---
 Check that the combined AIS simulator offers the right options and reaches the expected outcome for each original journey.
 
