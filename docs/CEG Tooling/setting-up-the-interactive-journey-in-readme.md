@@ -98,13 +98,13 @@ This page shows the published CEG wireframe above the interactive version, with 
 
 ## If something goes wrong
 
-| What you see | What to do |
-| --- | --- |
-| "The journey list could not be loaded" or "This journey could not be loaded" | Check that the page slug named in the message matches the ReadMe page's slug exactly, and that the page is published, not draft. |
-| `<CEGJourneyExplorer … />` shows as plain text | Re-enter the line in the editor's raw (Markdown/MDX) view. Check that the component is named exactly `CEGJourneyExplorer`. |
-| Tables show as lines of `|` characters | Paste again in the raw view. |
-| A roundel opens with no guidance | On the guidance page, check that the numbered heading (for example "### 2. CEG Checklist Requirement") is still there and correctly numbered. |
-| The Step 2 check fails | Stop and contact the technical contact. This is a ReadMe access setting, not a content problem. |
+| What you see                                                                 | What to do                                                                                                                                    |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| "The journey list could not be loaded" or "This journey could not be loaded" | Check that the page slug named in the message matches the ReadMe page's slug exactly, and that the page is published, not draft.              |
+| `<CEGJourneyExplorer … />` shows as plain text                               | Re-enter the line in the editor's raw (Markdown/MDX) view. Check that the component is named exactly `CEGJourneyExplorer`.                    |
+| Tables show as lines of \`\`characters                                       | Paste again in the raw view.                                                                                                                  |
+| A roundel opens with no guidance                                             | On the guidance page, check that the numbered heading (for example "### 2. CEG Checklist Requirement") is still there and correctly numbered. |
+| The Step 2 check fails                                                       | Stop and contact the technical contact. This is a ReadMe access setting, not a content problem.                                               |
 
 ## If the guidance page has a different slug
 
