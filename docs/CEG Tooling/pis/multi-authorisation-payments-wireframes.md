@@ -3,6 +3,7 @@ title: 'Wireframes: Multi-authorisation Payments'
 excerpt: >-
   Configure the account selection, bank review and approval status paths for a
   sample multi-authorisation payment.
+hidden: true
 ---
 Configure a simulated payment that needs two approvals. The accounts, dates and signatories are examples. The simulator does not submit a payment or collect actual approvals.
 
