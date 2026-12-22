@@ -3,6 +3,7 @@ title: VRP Payments with SCA Exemption
 excerpt: >-
   Trace VRP consent setup, eligible later payments, rejection and notifications
   to the published guidance.
+hidden: true
 ---
 Set up variable recurring payment (VRP) consent with strong customer authentication (SCA), then check how later payments are handled within that consent.
 
