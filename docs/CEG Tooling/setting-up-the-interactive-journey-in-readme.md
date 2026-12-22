@@ -60,10 +60,16 @@ This guide is for editors setting up the sample journey (AIS Access for PSUs fro
 2. Set the slug to `interactive-ais-access-corporate-entities`.
 3. The page body is this single line and nothing else:
 
-   ```
-   ```
-
 <CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
+
+Copy it exactly, including the capital letters, quotation marks and \`/>\` at the end. If your editor has a \*\*/\*\* menu for components, you can insert \*\*CEGJourneyExplorer\*\* from it, but you still need the \`journey="..."\` part. In that case use the raw view and paste the line.
+
+4. Publish it.
+
+```
+the `journey="..."` part. In that case use the raw view and paste the line.
+4. Publish it.
+```
 
 ```
 
