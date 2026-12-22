@@ -1,6 +1,7 @@
 ---
 title: 'Combined AIS: Journey Catalogue'
 excerpt: Load the combined AIS simulator from its own catalogue.
+hidden: true
 ---
 Use this catalogue to load the [combined AIS simulator](/docs/interactive-combined-ais) without changing the catalogue used by the original journeys.
 
