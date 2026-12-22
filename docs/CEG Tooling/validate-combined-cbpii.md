@@ -3,6 +3,7 @@ title: 'Validate: Combined CBPII'
 excerpt: >-
   Test consent, cancellation, response and restoration paths against the
   originals.
+hidden: true
 ---
 Check each combined CBPII outcome against its original journey before marking the combined simulator live.
 
