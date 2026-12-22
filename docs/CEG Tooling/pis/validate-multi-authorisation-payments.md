@@ -3,6 +3,7 @@ title: 'Validate: Multi-authorisation Payments'
 excerpt: >-
   Validate account selection, supplementary bank review, cancellation and
   approval status against the published guidance.
+hidden: true
 ---
 Compare the simulated multi-authorisation payment with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/multi-authorisation-payments/latest/) before marking it live.
 
