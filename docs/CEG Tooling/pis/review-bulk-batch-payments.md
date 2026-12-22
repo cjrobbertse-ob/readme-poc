@@ -1,6 +1,7 @@
 ---
 title: 'Review: Bulk / Batch Payments'
 excerpt: Review bulk and batch routes, numbered guidance and outcomes before release.
+hidden: true
 ---
 Check the Bulk / Batch Payments simulation against the published guidance before marking it live.
 
