@@ -1,6 +1,7 @@
 ---
 title: 'Review: Combined PIS'
 excerpt: Inspect primary routes and compare them with the original PIS journeys.
+hidden: true
 ---
 Inspect the primary routes for the combined PIS journey and compare them with the [original simulators](/docs/combined-pis#source-journeys).
 
