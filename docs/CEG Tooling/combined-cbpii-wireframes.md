@@ -3,6 +3,7 @@ title: 'Wireframes: Combined CBPII'
 excerpt: >-
   Configure one interactive journey for consent setup, funds-check responses and
   access restoration.
+hidden: true
 ---
 Use these screen definitions to simulate all three CBPII variants without changing the individual wireframe pages. All screens use sample information.
 
