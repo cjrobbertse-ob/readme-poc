@@ -3,7 +3,7 @@ title: International Payments
 excerpt: >-
   Follow a SEPA payment and trace exchange-rate disclosures, consent, bank
   review and confirmation to the published CEG.
-table_of_contents: false
+table_of_contents: true
 ---
 Follow a single euro SEPA (Single Euro Payments Area) transfer from payment details and consent to the bank’s exchange-rate review and payment confirmation.
 
