@@ -3,6 +3,7 @@ title: 'Wireframes: Combined AIS'
 excerpt: >-
   Configure one AIS simulator with conditional options for consent and corporate
   access.
+hidden: true
 ---
 Use these screen definitions to run both AIS variants in one simulator. The screens use sample data and do not authenticate anyone or share account information.
 
