@@ -1,6 +1,7 @@
 ---
 title: 'Wireframes: Combined PIS'
 excerpt: Screen, option and route definitions for the combined PIS simulator.
+hidden: true
 ---
 Use these screen definitions to run nine Payment Initiation Services (PIS) variants in one simulator. All accounts, payments, funding decisions and authentication steps are simulated.
 
