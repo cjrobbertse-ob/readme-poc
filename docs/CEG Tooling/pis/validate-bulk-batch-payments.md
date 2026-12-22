@@ -3,6 +3,7 @@ title: 'Validate: Bulk / Batch Payments'
 excerpt: >-
   Validate complete and incomplete bulk and batch payment paths against the
   published wireframe and checklist.
+hidden: true
 ---
 Compare the sample bulk and batch journeys with the [published Open Banking guidelines](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/bulk-batch-payments/latest/) before marking them live.
 
