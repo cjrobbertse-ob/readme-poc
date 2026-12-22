@@ -1,6 +1,7 @@
 ---
 title: 'Combined CBPII: Journey Catalogue'
 excerpt: Load the combined CBPII simulator from a separate catalogue.
+hidden: true
 ---
 Load the [combined CBPII simulator](/docs/interactive-combined-cbpii) from this catalogue without changing the one used by the original journeys.
 
