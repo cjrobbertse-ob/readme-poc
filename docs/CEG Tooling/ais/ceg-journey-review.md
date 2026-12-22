@@ -8,4 +8,4 @@ metadata:
   robots: index
 table_of_contents: false
 ---
-<CEGJourneyExplorer mode="review" journey="ais-access-corporate-entities-wireframes" />
+<CEGJourneyExplorer mode="review" catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />

@@ -15,7 +15,7 @@ This page drives the interactive journey. Readers never see it directly. Edit th
 | ------------- | ------------------------------------------- |
 | Journey name  | AIS Access for PSUs from Corporate Entities |
 | Service       | AIS                                         |
-| Guidance page | internal-ais-access-corporate-entities      |
+| Guidance page | ais-access-corporate-entities               |
 | Start screen  | Select account provider                     |
 | TPP role      | AISP                                        |
 | TPP name      | Lumen Business                              |
