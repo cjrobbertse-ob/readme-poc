@@ -3,6 +3,7 @@ title: 'Validate: Confirmation of Funds Yes / No Response'
 excerpt: >-
   Test both networks and three simulated outcomes, then verify timing,
   traceability and concurrency in a live implementation.
+hidden: true
 ---
 Validate the two network options and all three simulated outcomes before marking the journey **Live**.
 
