@@ -3,6 +3,7 @@ title: 'Wireframes: VRP Payments under Sweeping Access'
 excerpt: >-
   Configure a sweeping consent with a partial first month and simulate later
   payment outcomes.
+hidden: true
 ---
 Simulate setting up a sweeping consent and attempting a later payment during its first partial calendar month. The example uses fixed sample values and makes no real funds check or payment.
 
