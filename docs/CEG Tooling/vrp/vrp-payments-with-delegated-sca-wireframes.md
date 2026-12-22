@@ -3,6 +3,7 @@ title: 'Wireframes: VRP Payments with Delegated SCA'
 excerpt: >-
   Configure consent setup at the bank and a separate delegated authentication
   for each simulated payment.
+hidden: true
 ---
 Simulate bank authentication for consent setup and a separate delegated authentication for a later payment. All details are examples; no real consent, authentication, funds check or payment takes place.
 
