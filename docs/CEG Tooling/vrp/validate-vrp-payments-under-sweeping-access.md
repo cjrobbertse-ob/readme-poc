@@ -3,6 +3,7 @@ title: 'Validate: VRP Payments under Sweeping Access'
 excerpt: >-
   Validate authenticated setup, first-period proration, rejection and initiation
   notifications.
+hidden: true
 ---
 Compare the simulated consent and sweep with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/vrp-payments-under-sweeping-access/latest/) before marking the journey live.
 
