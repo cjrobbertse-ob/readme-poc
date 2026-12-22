@@ -60,9 +60,11 @@ This guide is for editors setting up the sample journey (AIS Access for PSUs fro
 2. Set the slug to `interactive-ais-access-corporate-entities`.
 3. The page body is this single line and nothing else:
 
+```
 <CEGJourneyExplorer catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
+```
 
-Copy it exactly, including the capital letters, quotation marks and \`/>\` at the end. If your editor has a \*\*/\*\* menu for components, you can insert \*\*CEGJourneyExplorer\*\* from it, but you still need the \`journey="..."\` part. In that case use the raw view and paste the line.
+Copy it exactly, including the capital letters, quotation marks and `/>` at the end. If your editor has a **/** menu for components, you can insert **CEGJourneyExplorer** from it, but you still need the `catalogue="..."` and `journey="..."` parts. In that case use the raw view and paste the line.
 
 4. Publish it.
 
@@ -70,31 +72,33 @@ Copy it exactly, including the capital letters, quotation marks and \`/>\` at th
 
 This page is for editors only. It flags mistakes in the tables and shows where each guidance item comes from.
 
-1. Create a new page titled \*\*Review: CEG interactive journeys\*\*.
-2. Set the slug to \`ceg-journey-review\`.
-3. Paste in this single line.
+1. Create a new page titled **Review: CEG interactive journeys**.
+2. Set the slug to `ceg-journey-review`.
+3. Paste in this single line:
 
+```
 <CEGJourneyExplorer mode="review" catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
+```
 
-4. Set the page to \*\*Hidden\*\*, then publish it.
+4. Set the page to **Hidden**, then publish it.
 
-## &#x20;Step 7 (optional): Create the validation page (hidden)
+## Step 7 (optional): Create the validation page (hidden)
 
 This page shows the published CEG wireframe above the interactive version, with a checklist for comparing them.
 
-1. Create a new page titled \*\*Validate: AIS Access for PSUs from Corporate Entities\*\*.
-2. Set the slug to \`validate-ais-access-corporate-entities\`.
-3. Paste in the content of \`validate-ais-access-corporate-entities.mdx\`, starting below the settings block.
-4. Set the page to \*\*Hidden\*\*, then publish it.
+1. Create a new page titled **Validate: AIS Access for PSUs from Corporate Entities**.
+2. Set the slug to `validate-ais-access-corporate-entities`.
+3. Paste in the content of `validate-ais-access-corporate-entities.mdx`, starting below the settings block.
+4. Set the page to **Hidden**, then publish it.
 
 ## Step 8: Check it works
 
-1. \*\*Customer page.\*\* Open the customer page from Step 5. You should see a phone-style wireframe with a stage map above it and numbered roundels.
+1. **Customer page.** Open the customer page from Step 5. You should see a phone-style wireframe with a stage map above it and numbered roundels.
    - Select a roundel. The guidance panel should open.
    - Click through the journey to "Thank you".
-   - Try \*\*Restart\*\* and a different \*\*Scenario\*\*.
-2. \*\*Review page.\*\* Open the review page from Step 6. It should say \*\*No problems found.\*\* If it lists any, each message says which table and row to fix.
-3. \*\*Guidance page.\*\* Check that it still reads normally and that the "Open the interactive journey" link works.
+   - Try **Restart** and a different **Scenario**.
+2. **Review page.** Open the review page from Step 6. It should say **No problems found.** If it lists any, each message says which table and row to fix.
+3. **Guidance page.** Check that it still reads normally and that the "Open the interactive journey" link works.
 
 ## If something goes wrong
 
@@ -102,7 +106,7 @@ This page shows the published CEG wireframe above the interactive version, with 
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | "The journey list could not be loaded" or "This journey could not be loaded" | Check that the page slug named in the message matches the ReadMe page's slug exactly, and that the page is published, not draft.              |
 | `<CEGJourneyExplorer … />` shows as plain text                               | Re-enter the line in the editor's raw (Markdown/MDX) view. Check that the component is named exactly `CEGJourneyExplorer`.                    |
-| Tables show as lines of \`\`characters                                       | Paste again in the raw view.                                                                                                                  |
+| Tables show as lines of `\|` characters                                      | Paste again in the raw view.                                                                                                                  |
 | A roundel opens with no guidance                                             | On the guidance page, check that the numbered heading (for example "### 2. CEG Checklist Requirement") is still there and correctly numbered. |
 | The Step 2 check fails                                                       | Stop and contact the technical contact. This is a ReadMe access setting, not a content problem.                                               |
 
