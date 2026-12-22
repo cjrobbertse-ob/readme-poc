@@ -3,6 +3,7 @@ title: 'Interactive journey: Combined AIS'
 excerpt: >-
   Select an AIS variant and compare the combined simulator with the original
   journeys.
+table_of_contents: false
 ---
 Simulate Account Information Consent or Corporate AIS access, then compare the outcome with the corresponding original journey.
 
