@@ -12,6 +12,7 @@
 - validate-combined-ais
 - combined-pis
 - interactive-combined-pis
+- combined-pis-catalogue
 - vrp-payments
 - interactive-vrp-payments
 - vrp-payments-wireframes
@@ -24,6 +25,5 @@
 - combined-cbpii
 - combined-cbpii-wireframes
 - combined-pis-wireframes
-- combined-pis-catalogue
 - review-combined-pis
 - validate-combined-pis
