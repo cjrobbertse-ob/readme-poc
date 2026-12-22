@@ -3,6 +3,7 @@ title: 'Validate: Confirmation of Funds for PISPs'
 excerpt: >-
   Validate direct and data-based funds checks, repeat-check rules and initiation
   messages against the published flow.
+hidden: true
 ---
 Validate the simulated funds check against the **Process Flow** in the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/confirmation-of-funds-pisp/latest/).
 
