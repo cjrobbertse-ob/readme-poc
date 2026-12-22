@@ -68,6 +68,10 @@ Copy it exactly, including the capital letters, quotation marks and `/>` at the 
 
 4. Publish it.
 
+**Live check.** The same line runs below. If it shows the phone-style wireframe with numbered roundels, the component and the pages it reads are working.
+
+<CEGJourneyExplorer catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
+
 ## Step 6: Create the review page (hidden)
 
 This page is for editors only. It flags mistakes in the tables and shows where each guidance item comes from.
@@ -81,6 +85,10 @@ This page is for editors only. It flags mistakes in the tables and shows where e
 ```
 
 4. Set the page to **Hidden**, then publish it.
+
+**Live check.** The same line runs below. It should show **0** errors, **0** warnings and **Ready to publish**. One note about the illustrative "Request received" screen is expected.
+
+<CEGJourneyExplorer mode="review" catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
 
 ## Step 7 (optional): Create the validation page (hidden)
 
@@ -97,7 +105,7 @@ This page shows the published CEG wireframe above the interactive version, with 
    - Select a roundel. The guidance panel should open.
    - Click through the journey to "Thank you".
    - Try **Restart** and a different **Scenario**.
-2. **Review page.** Open the review page from Step 6. It should say **No problems found.** If it lists any, each message says which table and row to fix.
+2. **Review page.** Open the review page from Step 6. It should show **0** errors and **Ready to publish**. If it lists any errors or warnings, each message says which table and row to fix.
 3. **Guidance page.** Check that it still reads normally and that the "Open the interactive journey" link works.
 
 ## If something goes wrong
