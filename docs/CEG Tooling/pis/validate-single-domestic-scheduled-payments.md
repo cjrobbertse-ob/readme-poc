@@ -3,6 +3,7 @@ title: 'Validate: Scheduled Payments – Future Dated'
 excerpt: >-
   Validate the future-dated payment simulator against the published wireframe
   and written guidance.
+hidden: true
 ---
 Compare the scheduled-payment simulator with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-scheduled-payments/latest/) before marking it live.
 
