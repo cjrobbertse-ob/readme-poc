@@ -282,6 +282,6 @@ Use these screen definitions to simulate all three CBPII variants without changi
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Unable to respond — availability unknown | | |
+| Title | Unable to respond — availability unknown | 7 | |
 | Notice | This example timed out before an availability result was returned. The guideline recommends that the bank notify you and give the reason. | | |
 | Button | Start again | | Restart |
