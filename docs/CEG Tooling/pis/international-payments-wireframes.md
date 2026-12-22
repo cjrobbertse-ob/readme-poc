@@ -3,6 +3,7 @@ title: 'Wireframes: International Payments'
 excerpt: >-
   Configure screens, routes and guidance markers for a simulated single euro
   SEPA payment.
+hidden: true
 ---
 Configure a simulated single euro SEPA payment. All accounts, rates, fees and amounts are demonstration data. The simulator does not submit a payment or use live exchange rates.
 
