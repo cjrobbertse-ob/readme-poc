@@ -3,6 +3,7 @@ title: 'Wireframes: Payment Refunds'
 excerpt: >-
   Configure checkout consent, bank account selection and confirmation for refund
   routing details.
+hidden: true
 ---
 Simulate refund-details permission at checkout and compare what the payment provider receives with and without it. This journey does not collect real account details, submit a payment or issue a refund.
 
