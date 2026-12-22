@@ -3,6 +3,7 @@ title: 'Validate: Account Information Consent'
 excerpt: >-
   Compare the Account Information Consent simulation with the published CEG
   wireframe and verify its numbered markers.
+hidden: true
 ---
 Compare the interactive Account Information Consent journey with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/account-information-services/account-information-consent/latest/) before making the journey live.
 
