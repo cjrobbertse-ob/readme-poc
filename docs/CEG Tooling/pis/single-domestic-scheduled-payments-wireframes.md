@@ -3,6 +3,7 @@ title: 'Wireframes: Scheduled Payments – Future Dated'
 excerpt: >-
   Configure screens, routes and guidance markers for a simulated future-dated
   payment.
+hidden: true
 ---
 Use these tables to configure a simulated one-off scheduled payment. The roundels follow the written CEG guidance. The screen text, accounts and dates are simulated; the journey does not submit a real payment.
 
