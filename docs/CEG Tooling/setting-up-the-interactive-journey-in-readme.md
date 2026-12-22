@@ -74,7 +74,9 @@ This page is for editors only. It flags mistakes in the tables and shows where e
 2. Set the slug to \`ceg-journey-review\`.
 3. Paste in this single line.
 
-<CEGJourneyExplorer mode="review" journey="ais-access-corporate-entities-wireframes" />
+`ais-access-corporate-entities-wireframes`
+
+<CEGJourneyExplorer mode="review" journey="ceg-journey-review" />
 
 4. Set the page to \*\*Hidden\*\*, then publish it.
 
