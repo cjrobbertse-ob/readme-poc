@@ -3,6 +3,7 @@ title: 'Validate: International Payments'
 excerpt: >-
   Validate exchange-rate disclosures, charge totals, bank review choices and
   payment confirmation against the published CEG.
+hidden: true
 ---
 Compare the SEPA simulation with the [published International Payments guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/international-payments/latest/) before marking it live.
 
