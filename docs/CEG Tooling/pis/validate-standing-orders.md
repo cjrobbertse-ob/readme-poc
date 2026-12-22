@@ -3,6 +3,7 @@ title: 'Validate: Standing Orders'
 excerpt: >-
   Validate fixed-term and ongoing standing orders against the published
   wireframe and checklist.
+hidden: true
 ---
 Compare the standing-order simulation with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/standing-orders/latest/) before marking it live.
 
