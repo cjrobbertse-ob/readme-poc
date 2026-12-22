@@ -3,6 +3,7 @@ title: 'Validate: Payment Refunds'
 excerpt: >-
   Validate checkout permission, routing-detail confirmation and later refund
   reconciliation against the published guidance.
+hidden: true
 ---
 Compare the checkout simulation with the [published Payment Refunds guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/payment-refunds/latest/) before marking the journey live.
 
