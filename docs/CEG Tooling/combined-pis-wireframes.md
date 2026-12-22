@@ -129,7 +129,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Data row | Staged payment — GBP 48.00 to Example Energy, BILL-1042 | | | Variant is Confirmation of Funds for PISPs |
 | Text | Authenticate the staged instruction at your bank before we check funds. The check does not submit the payment. | | | Variant is Confirmation of Funds for PISPs |
 | Data row | Payment — GBP 48.00 to Example Supplies, ORDER-1042 | | | Variant is Payment Refunds |
-| Text | You can pay whether or not you let us request account details to route a possible refund. | | | Scenario is Refund possible |
+| Text | You can pay whether or not you let us request account details to route a possible refund. | 6 | | Scenario is Refund possible |
 | Button | Agree to pay and allow the refund-details request | | Redirect to bank | Refund permission is Allow |
 | Button | Agree to pay without allowing the refund-details request | | Redirect to bank | Refund permission is Decline |
 | Button | Agree and go to your bank | | Redirect to bank | Refund permission is Not applicable |
@@ -422,8 +422,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Data row | Approvals — 2 of 2 | | | Variant is Multi-authorisation Payments |
 | Title | Payment initiated | | | Variant is Account Selection at PISP or Account Selection at ASPSP or International Payments or Confirmation of Funds for PISPs or Payment Refunds |
 | Data row | Final sample rate and debit — GBP 1 = EUR 1.25; GBP 82.00 including GBP 2.00 fee | | | Variant is International Payments |
-| Text | [TPP name] received sample routing details for a possible refund. No refund was issued. | 6 | | Refund permission is Allow |
-| Text | [TPP name] did not receive refund routing details. No refund was issued. | 6 | | Variant is Payment Refunds and Refund permission is not Allow |
+| Text | [TPP name] received sample routing details for a possible refund. No refund was issued. | 7 | | Refund permission is Allow |
+| Text | [TPP name] did not receive refund routing details. No refund was issued. | 7 | | Variant is Payment Refunds and Refund permission is not Allow |
 | Text | This status does not confirm execution or settlement. | | | |
 | Text | If the requested service includes saving and you supplied the details, you can simulate saving them or continue without saving. | | | Variant is International Payments or Payer route is Saved account or Enter sample account or Scenario is Account selected at PISP or Complete order without supplementary information |
 | Secondary button | Simulate saving details | | Saving simulated | Variant is International Payments or Payer route is Saved account or Enter sample account or Scenario is Account selected at PISP or Complete order without supplementary information |
