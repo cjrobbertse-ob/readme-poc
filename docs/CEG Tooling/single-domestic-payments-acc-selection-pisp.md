@@ -20,6 +20,12 @@ Follow a single immediate domestic payment from account selection at the payment
 2. The PISP redirects the customer to their account servicing payment service provider (ASPSP, typically their bank) to authenticate. When the ASPSP receives a complete payment order and no supplementary information is needed, it returns the customer to the PISP without a separate confirmation step.
 3. The PISP shows the status it received and follows up for execution updates. Payment initiation does not mean the payment has settled.
 
+## Optional: Review supplementary information
+
+Select **Supplementary information required** in the interactive journey to see an overdraft warning during the bank’s authentication journey. The ASPSP must not add a supplementary screen if it does not show that information in its direct online journey. The screen is not a second consent request.
+
+Select **Proceed** to make the simulated payment, or **Cancel** to return to the PISP without initiating it. The PISP should distinguish initiation from settlement. See the [published supplementary guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-supplementary-information/latest/) for other examples, including charges, missed cut-off times and possible duplicate payments.
+
 ## Wireframes
 
 Compare the [published wireframe](https://standards.openbanking.org.uk/wp-content/uploads/2022/04/Z-4.1.1.-Single-Domestic-Payments-Acc-Selection-PISP-3.png) with the [interactive journey](/docs/interactive-single-domestic-payments-acc-selection-pisp). The numbered markers (roundels) are separate from the checklist references. The summaries below distinguish requirements from recommendations; see the published source for the full wording.
@@ -122,6 +128,34 @@ The PISP may save customer-provided payer account details with the customer’s 
 
 The PISP **should** follow up with the ASPSP and give the customer the latest available execution status. Treat this as separate from initial confirmation.
 
+### 107. CEG Checklist Requirement
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Conditional | 20 |
+
+**Supplementary wireframe roundel 7.** When supplementary information is needed, the ASPSP **must** show at least the amount, currency and payee account name. It **must** place **Proceed** and **Cancel** on the same screen with equal prominence. Do not use this screen to request consent again.
+
+### 108. CX Consideration
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+**Supplementary wireframe roundel 8.** The ASPSP **should** show additional payment details it received from the PISP, such as the payment reference and account identifiers. It **should** show the balance if it can do so on the same authentication screen.
+
+### 109. CX Consideration
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+**Supplementary wireframe roundel 9.** The ASPSP **should** tell the customer that selecting **Proceed** will make the payment. If the customer cancels, the ASPSP should return them to the PISP with the appropriate error code and description. The simulator shows the customer-facing cancellation outcome, not an API response.
+
 ## Published item 6a: Payment limits
 
-Checklist reference **28f** requires the ASPSP to match the minimum and maximum payment limits in its direct online channels. The published wireframe has no roundel for item 6a.
+Checklist reference **28f** requires the ASPSP to match the minimum and maximum payment limits in its direct online channels. This is item 6a in the main guidance and item 7a in the supplementary guidance. Neither has a wireframe roundel.
+
+## Optional: Payment scheme selection
+
+Where applicable, the PISP **must** let the customer specify the payment scheme or prefill it, show the scheme when requesting consent, and pass it in the payment order. If the optional scheme field is omitted, Faster Payments is the default. Bacs and CHAPS may warrant supplementary information about cut-off times or charges. The simulated overdraft scenario does not model scheme selection.
