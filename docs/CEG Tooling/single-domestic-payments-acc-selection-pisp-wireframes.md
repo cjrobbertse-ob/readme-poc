@@ -25,6 +25,7 @@ Use these tables to configure the simulated single domestic payment journey. The
 | --- | --- |
 | Choose payer account | PISP |
 | Review and give consent | PISP |
+| Choose account at bank | ASPSP |
 | Authenticate | ASPSP |
 | Show payment status | PISP |
 
@@ -55,8 +56,91 @@ Use these tables to configure the simulated single domestic payment journey. The
 | Data row | Payment amount — GBP 24.50 | 1 | |
 | Data row | Payee — Example Energy | | |
 | Data row | Reference — BILL-1042 | | |
-| Account list | [ASPSP] current account — ending 1234 | 2 | |
-| Button | Review payment | | Review and give consent |
+| Text | Choose how to identify the account you’ll pay from. | 2 | |
+| Button | Use saved account ending 1234 | | Review and give consent |
+| Secondary button | Enter payer account details | | Use sample account details |
+| Link | Choose the account at my bank | | Review payment before bank selection |
+
+## Screen: Use sample account details
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Choose payer account |
+| Source | Illustrative variation |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Enter payer account details | | |
+| Text | This demo uses a sample account instead of asking for real bank details. | | |
+| Data row | Sample payer account — [ASPSP] current account ending 5678 | | |
+| Button | Use sample account ending 5678 | | Review payment with sample account |
+| Secondary button | Choose a different method | | Back |
+
+## Screen: Review payment with sample account
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Review and give consent |
+| Source | Illustrative variation |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Review your payment | | |
+| Data row | Amount — GBP 24.50 | | |
+| Data row | Payee — Example Energy | | |
+| Data row | Pay from — [ASPSP] current account ending 5678 | | |
+| Data row | Reference — BILL-1042 | | |
+| Text | We’ll send you to [ASPSP] to authenticate this payment. | | |
+| Button | Agree and go to [ASPSP] | | Redirect to bank |
+
+## Screen: Review payment before bank selection
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Review and give consent |
+| Source | Illustrative variation |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Review your payment | | |
+| Data row | Amount — GBP 24.50 | | |
+| Data row | Payee — Example Energy | | |
+| Data row | Reference — BILL-1042 | | |
+| Text | You’ll choose the account to pay from at [ASPSP]. This variation does not send a complete order with the payer account already selected. | | |
+| Button | Agree and go to [ASPSP] | | Redirect for bank account selection |
+
+## Screen: Redirect for bank account selection
+
+| Setting | Value |
+| --- | --- |
+| Party | Redirect |
+| Stage | Choose account at bank |
+| Source | Illustrative variation |
+| Back allowed | No |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Taking you to [ASPSP] | | |
+| Text | Choose the account to pay from and authenticate with your bank. | | |
+| Button | Continue to simulate the redirect | | Select account at bank |
+
+## Screen: Select account at bank
+
+| Setting | Value |
+| --- | --- |
+| Party | ASPSP |
+| Stage | Choose account at bank |
+| Source | Illustrative variation |
+| Back allowed | No |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Choose the account to pay from | | |
+| Account list | Current account — ending 9012 | | |
+| Button | Continue to authentication | | Authenticate payment |
 
 ## Screen: Review and give consent
 
@@ -139,8 +223,38 @@ Use these tables to configure the simulated single domestic payment journey. The
 | Data row | Payment ID — DEMO-PAY-1042 | | |
 | Data row | Latest status — Execution not yet confirmed | 12 | |
 | Small print | This simulation does not request later status updates. | | |
-| Choice list | Don’t save my payer account details; Save my payer account details for future payments | 11 | |
-| Small print | This choice is illustrative. No account details are stored. | | |
+| Text | Where the service you requested includes saving payer details and you supplied those details, you can choose whether the PISP saves them. The controls below demonstrate that optional choice; they do not store data. | 11 | |
+| Button | Simulate saving payer account details | | Saving simulated |
+| Secondary button | Continue without saving | | Continued without saving |
+
+## Screen: Saving simulated
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Show payment status |
+| Source | Illustrative variation |
+| Outcome | Success |
+| Outcome summary | The payment was initiated. Saving payer details was simulated; nothing was stored. |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Saving simulated | | |
+| Button | Start again | | Restart |
+
+## Screen: Continued without saving
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Show payment status |
+| Source | Illustrative variation |
+| Outcome | Success |
+| Outcome summary | The payment was initiated. No payer account details were stored. |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Continued without saving | | |
 | Button | Start again | | Restart |
 
 ## Screen: Payment not initiated
