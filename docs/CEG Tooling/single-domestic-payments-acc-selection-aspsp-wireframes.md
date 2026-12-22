@@ -3,6 +3,7 @@ title: 'Wireframes: Account Selection at ASPSP'
 excerpt: >-
   Configure the screens, routes, and guidance markers for bank-side account
   selection.
+hidden: true
 ---
 Use these tables to configure the Account Selection at ASPSP simulation. The main path follows the published sequence and roundel numbering. Names, account details, payment status, and screen copy are simulated.
 
