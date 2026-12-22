@@ -3,6 +3,7 @@ title: 'Wireframes: Consent for Confirmation of Funds'
 excerpt: >-
   Configure mock issuer consent, bank authentication and consent, and setup
   outcomes.
+hidden: true
 ---
 Configure a simulated consent journey between a card issuer and an account provider. All accounts, dates and screen copy are illustrative. No real consent, funds check or payment is submitted.
 
