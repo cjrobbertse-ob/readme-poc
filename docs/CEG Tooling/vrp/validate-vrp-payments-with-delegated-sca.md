@@ -3,6 +3,7 @@ title: 'Validate: VRP Payments with Delegated SCA'
 excerpt: >-
   Validate separate authentication at setup and payment, rejected instructions
   and bank-reported outcomes.
+hidden: true
 ---
 Compare the simulated consent and individual payment with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/vrp-payments-with-delegated-sca/latest/) before marking the journey live.
 
