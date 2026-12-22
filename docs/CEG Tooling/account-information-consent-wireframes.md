@@ -3,6 +3,7 @@ title: 'Wireframes: Account Information Consent'
 excerpt: >-
   Configure the screens, routes, and numbered guidance markers for the Account
   Information Consent journey.
+hidden: true
 ---
 Use these tables to configure the interactive Account Information Consent journey. The numbered markers (roundels) refer to the published CEG wireframe; simulated screens and copy do not add requirements.
 
