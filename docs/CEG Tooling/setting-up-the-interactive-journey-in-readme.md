@@ -66,10 +66,9 @@ Copy it exactly, including the capital letters, quotation marks and \`/>\` at th
 
 4. Publish it.
 
-```
-the `journey="..."` part. In that case use the raw view and paste the line.
-4. Publish it.
-```
+## Step 6: Create the review page (hidden)
+
+This page is for editors only. It flags mistakes in the tables and shows where each guidance item comes from
 
 ```
 
