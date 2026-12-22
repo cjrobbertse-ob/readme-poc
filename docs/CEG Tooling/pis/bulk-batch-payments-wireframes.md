@@ -3,6 +3,7 @@ title: 'Wireframes: Bulk / Batch Payments'
 excerpt: >-
   Configure bulk and batch payment-file screens, conditions, routes and guidance
   markers.
+hidden: true
 ---
 Configure four simulated payment-file journeys: complete bulk, bulk with a missing debit account, complete batch, and batch with missing shared scheme and date. All values are sample data; this journey does not upload a real file or submit payments.
 
