@@ -3,6 +3,7 @@ title: 'Validate: Re-Authentication of CoF Access at the ASPSP'
 excerpt: >-
   Test masking, duration, authentication, and restoration and cancellation
   outcomes before release.
+hidden: true
 ---
 Validate the restoration journey against the [published Open Banking guideline](https://standards.openbanking.org.uk/customer-experience-guidelines/card-based-payment-instrument-issuers-cbpiis/re-authentication-of-cof-access/latest/) before marking it **Live**.
 
