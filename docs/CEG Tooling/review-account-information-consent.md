@@ -3,6 +3,7 @@ title: 'Review: Account Information Consent'
 excerpt: >-
   Check the Account Information Consent journey’s routes and roundel-to-guidance
   mapping before release.
+hidden: true
 ---
 Check the Account Information Consent journey for missing guidance, broken routes, and mismatched catalogue entries before you make it live.
 
