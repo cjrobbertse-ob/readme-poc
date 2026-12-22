@@ -3,6 +3,7 @@ title: 'Review: Confirmation of Funds for PISPs'
 excerpt: >-
   Review the funds-check routes, source mapping and separate initiation
   outcomes.
+hidden: true
 ---
 Check that the Confirmation of Funds simulation distinguishes funds availability from initiation before marking it live.
 
