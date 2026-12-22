@@ -3,6 +3,7 @@ title: 'Validate: Account Selection at ASPSP'
 excerpt: >-
   Compare the bank-side account selection simulation with the published
   wireframe.
+hidden: true
 ---
 Compare the ASPSP account-selection simulation with the [published Open Banking guidance](https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-acc-selection-aspsp/latest/) before marking it live.
 
