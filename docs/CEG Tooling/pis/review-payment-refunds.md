@@ -3,6 +3,7 @@ title: 'Review: Payment Refunds'
 excerpt: >-
   Review checkout permission choices, refunds guidance markers and
   original-payment confirmation.
+hidden: true
 ---
 Check that the Payment Refunds simulation keeps consent to pay separate from permission to request refund details.
 
