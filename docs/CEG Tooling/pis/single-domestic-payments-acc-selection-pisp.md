@@ -3,6 +3,7 @@ title: Account Selection at PISP
 excerpt: >-
   Trace the single domestic payment journey and its published CEG checklist
   references.
+hidden: true
 ---
 Follow a single immediate domestic payment from account selection at the payment initiation service provider (PISP) to authentication at the account provider and confirmation back at the PISP.
 
