@@ -76,7 +76,7 @@ This page is for editors only. It flags mistakes in the tables and shows where e
 
 `ais-access-corporate-entities-wireframes`
 
-<CEGJourneyExplorer mode="review" journey="ceg-journeys-review" />
+<CEGJourneyExplorer mode="review" journey="ceg-journey-review" />
 
 4. Set the page to \*\*Hidden\*\*, then publish it.
 
