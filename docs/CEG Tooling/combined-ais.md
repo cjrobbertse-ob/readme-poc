@@ -82,8 +82,8 @@ Confirm successful access only when the AISP has received the information.
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
-| CX Consideration | Conditional | — |
+| CEG Checklist Requirement | Required | 13a |
 
-In this illustrative branch, confirm that the organisation received the request without implying that the AISP has access. See the [original corporate guidance](/docs/ais-access-corporate-entities) for the published mapping.
+Tell the customer that their account provider received the request and that further internal authorisation is needed. Do not say that the AISP has received the account information. This is [corporate AIS guidance item 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement), not the successful completion message.
 
 Use the [review page](/docs/review-combined-ais) to inspect the paths and the [validation guide](/docs/validate-combined-ais) to compare outcomes.
