@@ -26,14 +26,14 @@ This guide is for editors setting up the sample journey (AIS Access for PSUs fro
 ## Step 1: Create the catalogue page (hidden)
 
 1. Create a new page titled **CEG interactive journeys catalogue**.
-2. Set the slug to `ceg-journey-catalogue`.
-3. Paste in the content of `ceg-journey-catalogue.md`, starting below the settings block.
+2. Set the slug to `ceg-journeys-catalogue`.
+3. Paste in the content of `ceg-journeys-catalogue.md`, starting below the settings block.
 4. Set the page to **Hidden**, then publish it.
 
 ## Step 2: Check that the tool can read pages (important)
 
 1. Open a **private/incognito** browser window, so you aren't signed in.
-2. Go to `https://<your-site>/docs/ceg-journey-catalogue.md`, using your ReadMe site address in place of `<your-site>`.
+2. Go to `https://<your-site>/docs/ceg-journeys-catalogue.md`, using your ReadMe site address in place of `<your-site>`.
 3. **You should see** the page text, including the tables and lines with `|` characters.
 4. **If you see a sign-in page, "Page not found" or an error, stop here** and send the result to the technical contact. The tool can't work until this works.
 
@@ -60,7 +60,7 @@ This guide is for editors setting up the sample journey (AIS Access for PSUs fro
 2. Set the slug to `interactive-ais-access-corporate-entities`.
 3. The page body is this single line and nothing else:
 
-<CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
+<CEGJourneyExplorer catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
 
 Copy it exactly, including the capital letters, quotation marks and \`/>\` at the end. If your editor has a \*\*/\*\* menu for components, you can insert \*\*CEGJourneyExplorer\*\* from it, but you still need the \`journey="..."\` part. In that case use the raw view and paste the line.
 
@@ -74,7 +74,7 @@ This page is for editors only. It flags mistakes in the tables and shows where e
 2. Set the slug to \`ceg-journey-review\`.
 3. Paste in this single line.
 
-<CEGJourneyExplorer mode="review" journey="ais-access-corporate-entities-wireframes" />
+<CEGJourneyExplorer mode="review" catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
 
 4. Set the page to \*\*Hidden\*\*, then publish it.
 
