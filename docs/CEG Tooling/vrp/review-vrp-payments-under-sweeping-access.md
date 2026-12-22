@@ -1,6 +1,7 @@
 ---
 title: 'Review: VRP Payments under Sweeping Access'
 excerpt: Review setup, proration, payment outcomes and source mappings before release.
+hidden: true
 ---
 Check that the sweeping simulator separates consent setup from later initiation and applies the correct first-period cap.
 
