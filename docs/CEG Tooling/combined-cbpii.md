@@ -40,9 +40,9 @@ Apply strong customer authentication without adding steps beyond the account pro
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
-| CEG Checklist Requirement | Required | 31 for initial consent |
+| CEG Checklist Requirement | Required | 31 |
 
-Show the issuer, account and duration before asking the customer to proceed. Explain that the bank answers only yes or no, does not disclose the balance or hold funds, and provides revocation through its Access Dashboard. Give **Proceed** and **Cancel** equal prominence.
+For initial setup, the bank must obtain explicit consent before answering the first request from each issuer. For restoration, show the requesting issuer, account name and identifier, and the expiry date or ongoing status on the bank's review screen. See [re-authentication item 8](/docs/re-authentication-of-cof-access#8-ceg-checklist-requirement). For the accompanying guidance on what the bank shares and how it presents **Proceed** and **Cancel**, see re-authentication items 9 and 10.
 
 ### 4 Confirm setup or restoration
 
@@ -58,7 +58,7 @@ Tell the customer whether setup or restoration succeeded. Do not imply a funds c
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 33 |
 
-Send the check only after the customer initiates the transaction. Use the applicable consent identifier, transaction amount and currency, and a unique issuer request reference linked to the transaction. See the original [response guidance](/docs/confirmation-of-funds-y-n-response) for the published network-specific callouts.
+Send the check only after the customer initiates the card transaction for that amount. Include the existing consent ID, transaction amount and currency, and a unique issuer request reference linked to the transaction. See the original request callout for [closed loop](/docs/confirmation-of-funds-y-n-response#1-ceg-checklist-requirement) or [open loop](/docs/confirmation-of-funds-y-n-response#3-ceg-checklist-requirement).
 
 ### 6 Report a completed funds check
 
@@ -66,7 +66,7 @@ Send the check only after the customer initiates the transaction. Use the applic
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 34 |
 
-The account provider returns **Yes** or **No** with a unique response identifier. The provider should notify the customer of a **No**, subject to the customer's negative-alert preference. The issuer must not store or reuse the answer. See the [original response guidance](/docs/confirmation-of-funds-y-n-response) for callouts 2 and 4.
+The account provider must return **Yes** or **No** immediately, with a unique response identifier for audit tracing. A timestamp is optional. The response identifier is not the issuer's request reference. See the original response callout for [closed loop](/docs/confirmation-of-funds-y-n-response#2-ceg-checklist-requirement) or [open loop](/docs/confirmation-of-funds-y-n-response#4-ceg-checklist-requirement).
 
 ### 7 Explain an unavailable response
 
