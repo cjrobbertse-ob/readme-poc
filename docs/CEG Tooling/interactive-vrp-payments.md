@@ -3,6 +3,7 @@ title: 'Interactive journey: Combined VRP'
 excerpt: >-
   Select one of three VRP variants and compare the combined simulator with the
   original journeys.
+table_of_contents: false
 ---
 Simulate VRP consent setup and a later payment for all three variants, then compare each path with its original journey.
 
