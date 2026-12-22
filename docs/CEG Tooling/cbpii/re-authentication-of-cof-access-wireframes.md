@@ -3,6 +3,7 @@ title: 'Wireframes: Re-Authentication of CoF Access at the ASPSP'
 excerpt: >-
   Configure the issuer and account provider screens for restoring funds-check
   access.
+hidden: true
 ---
 Configure a simulation that restores funds-check access after an account provider invalidates the previous access token. Screen copy, account details and dates are illustrative. The simulation never requests real credentials, issues a token or checks funds.
 
