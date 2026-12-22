@@ -22,15 +22,15 @@ In both variants, the account information service provider (AISP) explains what 
 
 These markers are local to the combined simulator. Use the original guidance above for the numbering used in each published wireframe.
 
-### 1. Identify the account provider
+### 1 Identify the account provider
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8 |
 
-Let the customer identify their account provider before they give consent. The corporate wireframe also marks provider search as a customer experience consideration.
+Let the customer identify their account provider before they give consent. The roundel is attached to the provider list, where the customer makes that choice. The [original corporate guidance](/docs/ais-access-corporate-entities) covers provider search separately.
 
-### 2. Explain the request
+### 2 Explain the request
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Let the customer identify their account provider before they give consent. The c
 
 Explain why the AISP wants access, the benefit to the customer and what they are agreeing to. Identify the AISP and any agent acting for it.
 
-### 3. Show the requested data
+### 3 Show the requested data
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Explain why the AISP wants access, the benefit to the customer and what they are
 
 Let the customer expand the data groups to review what the AISP is asking to access.
 
-### 4. Explain reconfirmation
+### 4 Explain reconfirmation
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Let the customer expand the data groups to review what the AISP is asking to acc
 
 Explain 90-day reconfirmation with the AISP separately from initial consent and routine bank re-authentication.
 
-### 5. Identify who requested access
+### 5 Identify who requested access
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Explain 90-day reconfirmation with the AISP separately from initial consent and 
 
 Tell the customer where they will authenticate, and identify the AISP and applicable agent in the authentication journey.
 
-### 6. Select accounts at the bank
+### 6 Select accounts at the bank
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -70,12 +70,20 @@ Tell the customer where they will authenticate, and identify the AISP and applic
 
 Ask which accounts the customer wants to share, not whether they want to give consent again. Keep the data summary collapsed by default. In the corporate journey, account selection depends on the customer's authority to share.
 
-### 7. Confirm the outcome
+### 7 Confirm successful access
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 18 |
 
-Confirm successful access only when the AISP has received the information. If corporate authorisation is still pending, confirm receipt of the request without implying access was granted. See the original corporate guidance for its published mapping.
+Confirm successful access only when the AISP has received the information.
+
+### 8 Show pending corporate authorisation
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Conditional | — |
+
+In this illustrative branch, confirm that the organisation received the request without implying that the AISP has access. See the [original corporate guidance](/docs/ais-access-corporate-entities) for the published mapping.
 
 Use the [review page](/docs/review-combined-ais) to inspect the paths and the [validation guide](/docs/validate-combined-ais) to compare outcomes.
