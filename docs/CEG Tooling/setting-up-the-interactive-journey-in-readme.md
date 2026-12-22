@@ -20,7 +20,7 @@ This guide is for editors setting up the sample journey (AIS Access for PSUs fro
   ```
 
   **Don't paste this block into ReadMe.** It tells you the page title, and `hidden: true` means you should hide the page. Copy everything **below** the second `---` line.
-- **Page URLs (slugs) must match exactly.** The tool finds pages by their URL, so set each page's slug exactly as shown below, in lower case with hyphens. You change the slug in the page settings in ReadMe. \[Behind the 3 dots at the top of each page]
+- **Page URLs (slugs) must match exactly.** The tool finds pages by their URL, so set each page's slug exactly as shown below, in lower case with hyphens. You change the slug in the page settings in ReadMe. \[Behind the 3 dots next to the page title when in Edit mode]
 - **If tables or tags don't come out right.** If pasted tables show as plain lines of `|` characters, or `<CEGJourneyExplorer ... />` shows as text, switch the editor to its Markdown/MDX (raw) view and paste there.
 
 ## Step 1: Create the catalogue page (hidden)
