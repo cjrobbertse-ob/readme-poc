@@ -2,6 +2,7 @@
 - ceg-journeys-catalogue
 - ais
 - pis
+- vrp
 - vrp-payments-with-an-sca-exemption
 - vrp-payments-with-an-sca-exemption-wireframes
 - interactive-vrp-payments-with-an-sca-exemption
@@ -32,4 +33,3 @@
 - interactive-re-authentication-of-cof-access
 - review-re-authentication-of-cof-access
 - validate-re-authentication-of-cof-access
-- vrp
