@@ -3,6 +3,7 @@ title: 'Wireframes: VRP Payments with SCA Exemption'
 excerpt: >-
   Configure VRP consent and simulate later payments that proceed, fail consent
   checks or require authentication.
+hidden: true
 ---
 Simulate setting up VRP consent with bank authentication, then follow one later payment. The two sets of published markers are kept distinct: payment markers 101–104 map to published payment items 1–4. No real consent, authentication or payment occurs.
 
