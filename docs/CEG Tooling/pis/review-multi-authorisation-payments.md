@@ -3,6 +3,7 @@ title: 'Review: Multi-authorisation Payments'
 excerpt: >-
   Review the multi-authorisation routes, numbered source guidance and payment
   outcomes.
+hidden: true
 ---
 Check the Multi-authorisation Payments simulation against the published guidance before marking it live.
 
