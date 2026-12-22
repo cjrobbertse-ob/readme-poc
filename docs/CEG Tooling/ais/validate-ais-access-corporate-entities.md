@@ -24,4 +24,4 @@ Use this page to check the interactive journey against the [published CEG page](
 | Guidance text                    | CEG Checklist Requirements & CX Considerations 1–6                                                                                                    | Select each roundel; compare wording, classification and checklist ref |
 | Static version                   | Wireframe image above                                                                                                                                 | View static diagram, then download PNG or PDF                          |
 
-<CEGJourneyExplorer journey="ais-access-corporate-entities-wireframes" />
+<CEGJourneyExplorer catalogue="ceg-journeys-catalogue" journey="ais-access-corporate-entities-wireframes" />
