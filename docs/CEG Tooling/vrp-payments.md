@@ -96,9 +96,9 @@ The bank determines whether an available exemption applies. An unattended attemp
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
-| CEG Checklist Requirement | Required | — |
+| CEG Checklist Requirement | Required | 19b |
 
-Bind the customer's approval to the amount and payee. Do not submit the payment if authentication is incomplete. See [delegated SCA guidance](/docs/vrp-payments-with-delegated-sca) for the published mapping.
+Require strong customer authentication (SCA) for the later payment while the customer is in session at the PISP. Tie the authentication to the displayed amount and payee. Do not require a separate approval action beyond SCA or submit the instruction if authentication is incomplete. See [delegated SCA guidance item 103](/docs/vrp-payments-with-delegated-sca#103-ceg-checklist-requirement), which corresponds to published payment roundel 3.
 
 ### 10 Initiation result
 
