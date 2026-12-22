@@ -1,6 +1,7 @@
 ---
 title: 'Combined PIS: Journey Catalogue'
 excerpt: Load the combined simulator independently of the existing PIS journeys.
+hidden: true
 ---
 Load the [combined PIS simulator](/docs/interactive-combined-pis) from this catalogue without changing the shared catalogue used by the original journeys.
 
