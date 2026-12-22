@@ -3,6 +3,7 @@ title: 'Review: Consent for Confirmation of Funds'
 excerpt: >-
   Compare the simulated consent screens with the numbered items in the published
   guideline.
+hidden: true
 ---
 Review the simulated funds-check consent screens against the numbered items in the [published Open Banking guideline](https://standards.openbanking.org.uk/customer-experience-guidelines/card-based-payment-instrument-issuers-cbpiis/consent-for-confirmation-of-funds/latest/).
 
