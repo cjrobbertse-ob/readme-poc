@@ -1,6 +1,7 @@
 ---
 title: 'Review: International Payments'
 excerpt: Review international payment routes, roundels and outcomes before release.
+hidden: true
 ---
 Check the International Payments simulation against the published guidance before marking it live.
 
