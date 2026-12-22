@@ -72,9 +72,9 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Select your account provider | | | |
-| Search | Search for your account provider | 1 | | |
-| Bank list | Global Bank; Safe Bank; Right Bank | | | Variant is Account Information Consent |
-| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank | | | Variant is Corporate AIS access |
+| Search | Search for your account provider | | | |
+| Bank list | Global Bank; Safe Bank; Right Bank | 1 | | Variant is Account Information Consent |
+| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank | 1 | | Variant is Corporate AIS access |
 | Button | Continue | | Review request | |
 
 ## Screen: Review request
@@ -203,7 +203,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Request received | 7 | |
+| Title | Request received | 8 | |
 | Notice | Your organisation needs to authorise the request before [TPP name] can access account information. | | |
 | Button | Start again | | Restart |
 
