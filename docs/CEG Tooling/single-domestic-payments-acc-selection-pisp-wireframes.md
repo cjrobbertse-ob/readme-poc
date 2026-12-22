@@ -35,12 +35,14 @@ Use these tables to configure the simulated single domestic payment journey. The
 | --- | --- | --- | --- |
 | Scenario | Payment initiated | Yes | Follow the complete-order path without a second confirmation at the bank. |
 | Scenario | Authentication fails | | Follow an illustrative failure path with no payment initiation. |
+| Scenario | Supplementary information required | | Review a simulated overdraft warning the bank would also show in its direct online journey. |
 
 ## Routes
 
 | From screen | Control | When | Go to |
 | --- | --- | --- | --- |
 | Authenticate payment | Authenticate | Scenario is Authentication fails | Payment not initiated |
+| Authenticate payment | Authenticate | Scenario is Supplementary information required | Review overdraft warning |
 
 ## Screen: Choose payer account
 
@@ -186,9 +188,47 @@ Use these tables to configure the simulated single domestic payment journey. The
 | --- | --- | --- | --- |
 | Title | Authenticate your payment | | |
 | Text | Pay GBP 24.50 to Example Energy. | 6 | |
-| Text | Authenticating will make this payment. | 7 | |
+| Text | Authenticating will make this payment. | 7 | | Scenario is not Supplementary information required |
+| Text | After authenticating, you’ll review an overdraft warning before deciding whether to proceed. | | | Scenario is Supplementary information required |
 | Biometric | Simulated strong customer authentication. Don’t enter any real credentials. | 8 | |
 | Button | Authenticate | | Return to PISP |
+
+## Screen: Review overdraft warning
+
+| Setting | Value |
+| --- | --- |
+| Party | ASPSP |
+| Stage | Authenticate |
+| Source | Illustrative variation |
+| Back allowed | No |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Review your overdraft warning | 107 | |
+| Warning notice | This payment would take your account into overdraft. | | |
+| Data row | Amount — GBP 24.50 | | |
+| Data row | Payee — Example Energy | | |
+| Data row | Payment reference — BILL-1042 | 108 | |
+| Text | Select Proceed to make this payment, or Cancel to return to [TPP name] without making it. | 109 | |
+| Button | Proceed | | Return to PISP |
+| Button | Cancel | | Payment cancelled |
+
+## Screen: Payment cancelled
+
+| Setting | Value |
+| --- | --- |
+| Party | PISP |
+| Stage | Show payment status |
+| Source | Illustrative variation |
+| Back allowed | No |
+| Outcome | Cancelled |
+| Outcome summary | The customer cancelled after reviewing the overdraft warning. No payment was initiated. |
+
+| Element | Text | Roundel | Goes to |
+| --- | --- | --- | --- |
+| Title | Payment cancelled | | |
+| Text | You cancelled at [ASPSP]. No payment was initiated. | | |
+| Button | Start again | | Restart |
 
 ## Screen: Return to PISP
 
