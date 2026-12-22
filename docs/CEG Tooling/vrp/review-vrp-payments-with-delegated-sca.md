@@ -3,6 +3,7 @@ title: 'Review: VRP Payments with Delegated SCA'
 excerpt: >-
   Review setup and payment authentication routes, outcomes and guidance
   mappings.
+hidden: true
 ---
 Check that the simulator requires separate authentication for every later payment, even within limits.
 
