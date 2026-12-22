@@ -1,6 +1,7 @@
 ---
 title: 'Review: Combined CBPII'
 excerpt: Inspect the combination matrix and trace the combined CBPII screen markers.
+hidden: true
 ---
 Trace the combined CBPII screens to their guidance and compare the paths with the original journeys.
 
