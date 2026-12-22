@@ -1,6 +1,7 @@
 ---
 title: 'Interactive journey: Re-Authentication of CoF Access at the ASPSP'
 excerpt: Try restoring ongoing or time-limited access, or cancel without restoring it.
+table_of_contents: false
 ---
 Try restoring funds-check access after the account provider invalidates the existing access token.
 
