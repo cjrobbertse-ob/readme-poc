@@ -1,6 +1,7 @@
 ---
 title: 'Validate: Combined VRP'
 excerpt: Check every combined VRP scenario against the corresponding original journey.
+hidden: true
 ---
 Check that each scenario in the combined VRP simulator reaches the same outcome as its original journey.
 
