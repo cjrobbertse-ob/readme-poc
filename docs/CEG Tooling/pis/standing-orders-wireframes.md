@@ -3,6 +3,7 @@ title: 'Wireframes: Standing Orders'
 excerpt: >-
   Configure screens, routes and guidance markers for the standing-order
   simulation.
+hidden: true
 ---
 Configure a simulated standing order with a fixed term or no end date, and compare what the bank displays when an execution date changes. All account and schedule details are examples; the simulator does not submit a standing order.
 
