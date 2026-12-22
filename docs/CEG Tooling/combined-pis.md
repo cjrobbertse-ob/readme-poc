@@ -1,5 +1,5 @@
 ---
-title: 'Combined PIS: Guidance'
+title: 'Combined PIS: Roundel Reference'
 excerpt: >-
   Compare the combined Payment Initiation Services journey with the originals
   and their published guidance.
