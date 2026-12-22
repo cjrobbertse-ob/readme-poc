@@ -3,6 +3,7 @@ title: 'Wireframes: Account Selection at PISP'
 excerpt: >-
   Configure the single domestic payment screens, routes and guidance markers for
   Account Selection at PISP.
+hidden: true
 ---
 Use these tables to configure the simulated single domestic payment journey. The main path follows the published wireframe’s sequence and roundel numbering. The screen copy, amounts, accounts, and payment statuses are examples, not live data or additional requirements.
 
