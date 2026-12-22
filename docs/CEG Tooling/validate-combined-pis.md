@@ -1,6 +1,7 @@
 ---
 title: 'Validate: Combined PIS'
 excerpt: Test options, cancellation and outcomes for all combined PIS variants.
+hidden: true
 ---
 Check that each Combined PIS variant reaches the expected outcome and keeps the distinctions shown in the original journeys.
 
