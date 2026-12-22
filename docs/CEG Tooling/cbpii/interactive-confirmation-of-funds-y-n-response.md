@@ -3,6 +3,7 @@ title: 'Interactive journey: Confirmation of Funds Yes / No Response'
 excerpt: >-
   Try Yes, No, and Unable to respond on either network without sending a real
   funds check.
+table_of_contents: false
 ---
 Simulate a funds check after a customer starts a card transaction with permissions already in place.
 
