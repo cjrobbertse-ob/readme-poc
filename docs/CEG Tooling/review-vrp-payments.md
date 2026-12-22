@@ -3,6 +3,7 @@ title: 'Review: Combined VRP'
 excerpt: >-
   Trace combined VRP screens to guidance and compare with the individual
   journeys.
+hidden: true
 ---
 Review how the combined VRP screens link to the guidance and compare their paths with the original journeys.
 
