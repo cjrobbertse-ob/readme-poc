@@ -1,6 +1,7 @@
 ---
 title: 'Review: Scheduled Payments – Future Dated'
 excerpt: Check scheduled-payment routes, roundels, dates and outcomes before release.
+hidden: true
 ---
 Check that the Scheduled Payments simulation shows the right dates and outcomes before marking it live.
 
