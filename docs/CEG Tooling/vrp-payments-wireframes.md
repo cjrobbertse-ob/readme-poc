@@ -77,7 +77,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Text | Sweeping starts 15 October 2027 and lasts until revoked. The first month has 17 eligible days out of 31, giving a GBP 17.00 cap. Later full months allow GBP 31.00, with GBP 100.00 per consent-aligned year. | | | Variant is Sweeping access |
 | Data row | Duration — Ongoing until revoked | | | Variant is SCA exemption |
 | Data row | Expires — 31 December 2027 | | | Variant is Delegated SCA |
-| Account list | [ASPSP] current account — ending 1234 | 2 | | Account selection is At PISP |
+| Account list | [ASPSP] current account — ending 1234 | 15 | | Account selection is At PISP |
 | Text | Select your debit account at [ASPSP]. | 2 | | Account selection is At bank |
 | Button | Review consent | | Review consent | |
 
@@ -92,13 +92,13 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Review what you are agreeing to | 3 | | |
-| Text | Allow [TPP name] to pay Example Energy up to GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year until revoked. | | | Variant is SCA exemption |
-| Text | Allow [TPP name] to transfer to savings ending 5678 from 15 October 2027 until revoked: GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year. | | | Variant is Sweeping access |
-| Text | Allow [TPP name] to initiate payments up to GBP 30.00 each, GBP 100.00 per calendar month and GBP 900.00 per calendar year until 31 December 2027. Authenticate each payment separately. | | | Variant is Delegated SCA |
+| Text | Allow [TPP name] to pay Example Energy up to GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year until revoked. | 11 | | Variant is SCA exemption |
+| Text | Allow [TPP name] to transfer to savings ending 5678 from 15 October 2027 until revoked: GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year. | 11 | | Variant is Sweeping access |
+| Text | Allow [TPP name] to initiate payments up to GBP 30.00 each, GBP 100.00 per calendar month and GBP 900.00 per calendar year until 31 December 2027. Authenticate each payment separately. | 11 | | Variant is Delegated SCA |
 | Data row | Debit account — Ending 1234 | | | Account selection is At PISP |
 | Data row | Debit account — Choose at [ASPSP] | | | Account selection is At bank |
-| Link | View sample terms | | Sample terms | |
-| Text | You’ll go to [ASPSP] to authenticate your consent. | | | |
+| Link | View sample terms | 12 | Sample terms | |
+| Text | You’ll go to [ASPSP] to authenticate your consent. | 13 | | |
 | Button | Agree and go to bank | | Redirect to bank | |
 
 ## Screen: Sample terms
@@ -127,7 +127,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Taking you to [ASPSP] | | |
+| Title | Taking you to [ASPSP] | 14 | |
 | Button | Continue | | Review at bank |
 
 ## Screen: Choose account
@@ -157,10 +157,10 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Title | Review consent with [ASPSP] | 4 | | |
 | Data row | Debit account — Ending 1234 | | | |
 | Text | Example Energy; GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year; ongoing until revoked. | | | Variant is SCA exemption |
-| Text | Savings ending 5678; GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year; from 15 October 2027 until revoked. | | | Variant is Sweeping access |
-| Text | In this example, the bank adds your savings account to Trusted Beneficiaries for eligible sweeps. | | | Variant is Sweeping access |
+| Text | Savings ending 5678; GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year; from 15 October 2027 until revoked. | 22 | | Variant is Sweeping access |
+| Text | In this example, the bank adds your savings account to Trusted Beneficiaries for eligible sweeps. | 17 | | Variant is Sweeping access |
 | Text | GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year; until 31 December 2027. Each payment requires separate authentication. | | | Variant is Delegated SCA |
-| Button | Continue to authentication | | Authenticate consent | |
+| Button | Continue to authentication | 16 | Authenticate consent | |
 
 ## Screen: Authenticate consent
 
@@ -188,7 +188,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Returning you to [TPP name] | | |
+| Title | Returning you to [TPP name] | 18 | |
 | Button | Continue | | Consent confirmed |
 
 ## Screen: Consent confirmed
@@ -226,7 +226,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Amount — GBP 8.00 | | | Variant is Sweeping access and Scenario is not Above prorated limit |
 | Data row | Amount — GBP 14.00 | | | Scenario is Above prorated limit |
 | Data row | Already swept in October — GBP 5.00 of GBP 17.00 | | | Variant is Sweeping access |
-| Text | The provider can request Confirmation of Funds before initiating. This simulator makes no funds check. | | | |
+| Text | The provider can request Confirmation of Funds before initiating. This simulator makes no funds check. | 19 | | |
 | Button | Simulate attempt | | Payment initiated | |
 
 ## Screen: Choose payee
@@ -239,7 +239,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Specify the payee for this payment | | |
+| Title | Specify the payee for this payment | 20 | |
 | Data row | Sample payee — Example Supplies | | |
 | Data row | Sample account — 00-00-00 / 00000000 | | |
 | Button | Use the sample payee | | Authenticate payment |
@@ -255,14 +255,14 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Verify and authenticate this payment | 9 | | |
+| Title | Verify and authenticate this payment | 21, 9 | | |
 | Data row | Payee — Example Supplies | | | |
 | Data row | Payee account — 00-00-00 / 00000000 | | | |
 | Data row | Debit account — Ending 1234 | | | |
 | Data row | Amount — GBP 40.00 | | | Scenario is Above per-payment limit |
 | Data row | Amount — GBP 24.00 | | | Scenario is not Above per-payment limit |
 | Data row | Reference — INV-1042 | | | |
-| Text | Approval is tied to the displayed amount and payee. The provider can request Confirmation of Funds before submission; this simulator makes no request. | | | |
+| Text | Approval is tied to the displayed amount and payee. The provider can request Confirmation of Funds before submission; this simulator makes no request. | 19 | | |
 | Button | Authenticate this payment | | Payment initiated | |
 | Secondary button | Leave without authenticating | | Payment not submitted | |
 
