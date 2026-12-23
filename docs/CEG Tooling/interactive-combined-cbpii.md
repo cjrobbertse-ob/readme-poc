@@ -7,7 +7,8 @@ Simulate setting up, using or restoring Confirmation of Funds (CoF) access, then
 
 1. Choose **Consent setup**, **Yes / No response**, or **Re-authentication** under **Variant**.
 2. For setup or re-authentication, choose **Ongoing** or **Time-limited**. For the response, choose **Closed loop** or **Open loop** and select **Yes**, **No**, or **Unable to respond**. Controls that do not apply show **Not applicable**. If you change options mid-journey, select **Restart** before continuing.
-3. Open the matching original in a separate tab and run the same path to compare its screens and outcome.
+3. Follow the selected variant. For **Consent setup**, identify the sample account before reviewing consent. For **Re-authentication**, review the original masked account. For **Yes / No response**, start the sample transaction and inspect the background exchange; the inspection screens are not customer steps.
+4. Open the matching original in a separate tab and compare its screens and outcome.
 
 | Variant | Original simulator |
 | --- | --- |
