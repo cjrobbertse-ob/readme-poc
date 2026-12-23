@@ -42,7 +42,7 @@ Apply strong customer authentication without adding steps beyond the account pro
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 31 |
 
-For initial setup, the bank must obtain explicit consent before answering the first request from each issuer. For restoration, show the requesting issuer, account name and identifier, and the expiry date or ongoing status on the bank's review screen. See [re-authentication item 8](/docs/re-authentication-of-cof-access#8-ceg-checklist-requirement). For the accompanying guidance on what the bank shares and how it presents **Proceed** and **Cancel**, see re-authentication items 9 and 10.
+For initial setup, obtain the customer's explicit consent at the bank to answer requests from the named issuer for the selected account. This is separate from the customer's consent at the issuer. In both setup and restoration, show the requesting issuer, account name and identifier, and the expiry date or ongoing status. See [setup roundel 7](/docs/consent-for-confirmation-of-funds#7-ceg-checklist-requirement) and [restoration roundel 8](/docs/re-authentication-of-cof-access#8-ceg-checklist-requirement) for the source wording.
 
 ### 4 Confirm setup or restoration
 
@@ -66,7 +66,7 @@ Send the check only after the customer initiates the card transaction for that a
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 34 |
 
-The account provider must return **Yes** or **No** immediately, with a unique response identifier for audit tracing. A timestamp is optional. The response identifier is not the issuer's request reference. See the original response callout for [closed loop](/docs/confirmation-of-funds-y-n-response#2-ceg-checklist-requirement) or [open loop](/docs/confirmation-of-funds-y-n-response#4-ceg-checklist-requirement).
+The account provider must return **Yes** or **No** in the background without materially delaying the payment, with a unique response identifier for audit tracing. A timestamp is optional. The response identifier is not the issuer's request reference. A customer notification for **No** is recommended unless the customer has disabled negative-response alerts. It is separate from the response to the issuer. See the original response callout for [closed loop](/docs/confirmation-of-funds-y-n-response#2-ceg-checklist-requirement) or [open loop](/docs/confirmation-of-funds-y-n-response#4-ceg-checklist-requirement).
 
 ### 7 Explain an unavailable response
 
@@ -140,12 +140,20 @@ Notify customers when the bank invalidates the previous access and restoration i
 
 Explain why the customer needs to authenticate again and what will happen at the bank. Do not present restoration as routine periodic renewal. See [restoration roundel 2](/docs/re-authentication-of-cof-access#2-cx-consideration).
 
+### 16 Identify the payment account at the issuer
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | See source roundel 1 |
+
+Let the customer identify the payment account for the funds checks using at least one supported account identifier format, such as sort code and account number. The simulator offers one sample account and does not collect or validate real account details. See [published consent setup roundel 1](/docs/consent-for-confirmation-of-funds#1-ceg-checklist-requirement) for the requirement and its checklist cross-reference.
+
 ## Source roundel coverage
 
 | Source | Published → Combined |
 | --- | --- |
-| [Consent setup](/docs/consent-for-confirmation-of-funds) | 1 → not simulated; 2 → 8; 3 → 1; 4 → 9; 5 → 2; 6 → 10; 7 → 3; 8 → 11; 9 → 12; 10 → 13; 11 → 4 |
+| [Consent setup](/docs/consent-for-confirmation-of-funds) | 1 → 16; 2 → 8; 3 → 1; 4 → 9; 5 → 2; 6 → 10; 7 → 3; 8 → 11; 9 → 12; 10 → 13; 11 → 4 |
 | [Re-authentication](/docs/re-authentication-of-cof-access) | 1 → 14; 2 → 15; 3 → 8; 4 → 1; 5 → 9; 6 → 2; 7 → 10; 8 → 3; 9 → 11; 10 → 12; 11 → 13; 12 → 4 |
 | [Yes / No response](/docs/confirmation-of-funds-y-n-response) | Closed loop: 1 → 5, 2 → 6. Open loop: 3 → 5, 4 → 6. Combined 7 is supplementary, not a published wireframe roundel. |
 
-The combined consent setup uses a fixed, masked sample account. To inspect account entry or selection (source roundel 1), use the original consent setup journey.
+The combined consent setup illustrates account selection with a masked sample account. Re-authentication uses the original masked account and does not ask the customer to select a new one.
