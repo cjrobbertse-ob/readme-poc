@@ -21,4 +21,10 @@ Check that each Combined PIS variant reaches the expected outcome and keeps the 
 | Confirmation of Funds for PISPs | Run **Yes then submit**, **No then stop**, **No then submit**, **Bank provides data**, **No then recheck permitted** and **No then recheck unavailable**. After authentication, check that the stage indicator shows **Return to provider**, then **Check funds**, then **Show outcome**. No payment is submitted before the funds-check result. Check that submitting after **No** reaches a separate rejection, only the permitted path can repeat, and the expired-authentication path submits nothing. |
 | Payment Refunds | Run **Refund possible** with **Allow** and **Decline**, and **Refund not realistically possible**. Payment can proceed after either permission choice. Verify that the provider receives sample routing details only when allowed and that no refund is issued. |
 
-Use the [review page](/docs/review-combined-pis) to spot-check primary routes. These checks validate simulator behaviour, not a live Open Banking implementation.
+## Check roundels and source links
+
+1. In both **Mobile app** and **Desktop browser**, select **Account Selection at PISP → Payment initiated → Saved account** and select **Restart**. Check that roundel **8** appears on the opening screen and opens consent guidance with a link to PISP item **3**. Continue and check for roundels **9**, **10**, **11** and **12**, in that order.
+2. Switch to **Confirmation of Funds for PISPs → Yes then submit** and select **Restart**. Check that the opening screen shows **13**, not **8**, and that its guidance links to funds-check item **1**. Continue and check for **14**, **15**, **16** and **5** on the redirect, authentication, return and funds-check request screens. On the result screen, check that **19** links to funds-check item **6**. Repeat with **Bank provides data** and check that **20**, not **19**, appears on the result screen and links to item **7**.
+3. On the [review page](/docs/review-combined-pis), select **Reload from ReadMe**. In **Traceability: roundels to CEG guidance**, check that every configured marker resolves to an entry and none is marked **Missing**. The combined numbers can differ from the originals; compare the guidance and links rather than the numbers.
+
+These checks validate simulator behaviour, not a live Open Banking implementation.
