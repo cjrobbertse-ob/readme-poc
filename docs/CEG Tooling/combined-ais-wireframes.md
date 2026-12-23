@@ -222,18 +222,22 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Outcome | Success |
 | Outcome summary | The AISP received the requested information from the selected accounts. |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Progress | Consent (done); Authenticate (done); Complete (current) | | | Variant is Corporate AIS access |
-| Title | Your accounts are connected | 7 | | Variant is Account Information Consent |
-| Title | Thank you | 13 | | Variant is Corporate AIS access |
-| Success icon | | | | Variant is Corporate AIS access |
-| Text | [TPP name] received the requested information from your selected accounts. | | | Variant is Account Information Consent |
-| Text | We have received the requested information from your selected account(s). | | | Variant is Corporate AIS access |
-| Logo | [ASPSP] | | | Variant is Corporate AIS access |
-| Disclosure | View the data — Balances and transactions from your selected account(s). | | | Variant is Corporate AIS access |
-| Small print | We will access your information from your accounts until [Expiry date]. | | | Variant is Corporate AIS access |
-| Button | Start again | | Restart | |
+| Element      | Text                                                                      | Roundel | Goes to | Show when                              |
+| ------------ | ------------------------------------------------------------------------- | ------- | ------- | -------------------------------------- |
+| Progress     | Consent (done); Authenticate (done); Complete (current)                   |         |         | Variant is Corporate AIS access        |
+| Title        | Thank you                                                                 | 13      |         | Variant is Account Information Consent |
+| Title        | Thank you                                                                 | 13      |         | Variant is Corporate AIS access        |
+| Success icon |                                                                           |         |         | Variant is Account Information Consent |
+| Success icon |                                                                           |         |         | Variant is Corporate AIS access        |
+| Text         | We have received the requested information from your selected account(s). |         |         | Variant is Account Information Consent |
+| Text         | We have received the requested information from your selected account(s). |         |         | Variant is Corporate AIS access        |
+| Logo         | \[ASPSP]                                                                  |         |         | Variant is Account Information Consent |
+| Logo         | \[ASPSP]                                                                  |         |         | Variant is Corporate AIS access        |
+| Disclosure   | View the data — Balances and transactions from your selected account(s).  |         |         | Variant is Account Information Consent |
+| Disclosure   | View the data — Balances and transactions from your selected account(s).  |         |         | Variant is Corporate AIS access        |
+| Small print  | We will access your information from your accounts until \[Expiry date].  |         |         | Variant is Account Information Consent |
+| Small print  | We will access your information from your accounts until \[Expiry date].  |         |         | Variant is Corporate AIS access        |
+| Button       | Start again                                                               |         | Restart |                                        |
 
 ## Screen: Request received
 
