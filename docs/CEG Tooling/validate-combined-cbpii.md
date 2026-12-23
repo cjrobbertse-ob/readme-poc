@@ -23,3 +23,9 @@ Check each combined CBPII outcome against its original journey before marking th
 | Yes / No response → Unable to respond | The result is unknown, not **No**. The example explains the timeout and does not show a yes/no response ID. |
 
 Use the [review page](/docs/review-combined-cbpii) to inspect primary routes. The simulator does not test real authentication, token issuance, response timing or concurrent checks.
+
+## Verify roundels
+
+1. On desktop and mobile, run **Consent setup** and **Re-authentication**. Check **8–13** from issuer review through the return to the issuer, and **4** only on success. On re-authentication, check **14** and **15** at the start.
+2. Run **Yes / No response** on both networks. Check **5** on the background request, **6** for a completed result and **7** when availability is unknown.
+3. Open each roundel and follow **Source** to the [Combined CBPII reference](/docs/combined-cbpii#source-roundel-coverage). The original setup roundel 1 covers account entry or selection, which the combined example does not simulate.
