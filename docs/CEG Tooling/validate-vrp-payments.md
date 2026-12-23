@@ -26,3 +26,9 @@ Check that each scenario in the combined VRP simulator reaches the same outcome 
 | Delegated SCA | Consent revoked | The bank rejects the authenticated instruction because consent was revoked. |
 
 For each success, confirm that the notification reports **initiation**, not execution or settlement. The simulator does not perform a real funds check, test real bank limits or validate real authentication. Use the [review page](/docs/review-vrp-payments) to inspect the route matrix and guidance links.
+
+## Verify roundels
+
+1. Run each variant on desktop and mobile. Check **11–14** during consent review and redirect, **15** when choosing the account at the bank, **16** before setup authentication and **18** on return.
+2. On **Sweeping access**, check **17** and **22** on bank review. On **Delegated SCA**, check **20** at payee selection and **21** and **9** on payment verification. Check **19** for Confirmation of Funds in all three variants.
+3. Open each roundel and follow **Source** to the [Combined VRP reference](/docs/vrp-payments#source-roundel-coverage). Use its coverage table to compare the local number with the source item.
