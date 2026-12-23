@@ -21,3 +21,9 @@ Check that the combined AIS simulator offers the right options and reaches the e
 | Corporate AIS access | ASPSP unavailable | The journey stops during redirection, before authentication. No data is shared. |
 
 Check that the data summary at account selection is collapsed by default. Try confirming without a selected account and verify that you cannot continue. Use the [review page](/docs/review-combined-ais) to check every primary path.
+
+## Verify roundels
+
+1. Run **Account Information Consent** and check roundels **10** at bank authentication, **11** at account selection, **12** on return and **7** on success.
+2. Run **Corporate AIS access** on desktop and mobile. Check **9** on provider search, **10** on bank authentication with and without an agent, and **13** on success. On the pending path, check **8** instead of **13**.
+3. Open each roundel and follow **Source** to the [Combined AIS reference](/docs/combined-ais#source-roundel-coverage). Use its coverage table to compare the local number with the published number.
