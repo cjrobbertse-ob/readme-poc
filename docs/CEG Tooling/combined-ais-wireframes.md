@@ -75,9 +75,9 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- | --- |
 | Progress | Consent (current); Authenticate; Complete | | | Variant is Corporate AIS access |
 | Title | Select your account provider | | | Variant is Account Information Consent |
-| Title | Select your account provider | | | Variant is Corporate AIS access |
-| Text | If we support your account provider, we’ll take you securely to your banking app to verify your identity. | | | Variant is Corporate AIS access and Device is Mobile app |
-| Text | If we support your account provider, we’ll take you securely to its website to verify your identity. | | | Variant is Corporate AIS access and Device is Desktop browser |
+| Title | Select the account provider you are giving access to | | | Variant is Corporate AIS access |
+| Text | If we support your account provider, we will transfer you securely to your banking app to authenticate this connection. | | | Variant is Corporate AIS access and Device is Mobile app |
+| Text | If we support your account provider, we will transfer you securely to their website to authenticate this connection. | | | Variant is Corporate AIS access and Device is Desktop browser |
 | Search | Search for your account provider | | | Variant is Account Information Consent |
 | Search | Enter account provider... | 9 | | Variant is Corporate AIS access |
 | Bank list | Global Bank; Safe Bank; Right Bank | 1 | | Variant is Account Information Consent |
@@ -99,8 +99,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Title | Permission to request access | | | Variant is Corporate AIS access |
 | Text | [TPP name] uses your balances and transactions to show your cash flow. No other parties will have access in this example. | 2 | | Variant is Account Information Consent and Agent is No agent |
 | Text | [Agent name] acts on behalf of [TPP name]. We use your balances and transactions to show your cash flow. No other parties will have access in this example. | 2 | | Variant is Account Information Consent and Agent is Agent acting for the AISP |
-| Text | To provide this service, [TPP name] needs access to information from your account provider. | | | Variant is Corporate AIS access and Agent is No agent |
-| Text | To provide this service, [Agent name] needs access to information from your account provider on behalf of [TPP name]. | | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
+| Text | For you to use this service, [TPP name] needs to access information from your account provider. | | | Variant is Corporate AIS access and Agent is No agent |
+| Text | For you to use this service, [Agent name], acting on behalf of [TPP name], needs to access information from your account provider. | | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
 | Disclosure | Why we need you to share your data — We use your account information to show your business balances and cash flow in one place. | | | Variant is Corporate AIS access |
 | Disclosure | What you'll get in return — A daily view of your business accounts and cash-flow forecasts. | | | Variant is Corporate AIS access |
 | Heading | What we need you to share | 2 | | Variant is Corporate AIS access |
@@ -108,8 +108,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Disclosure list | Your Account Details — Any other name by which you refer to this account, currency of the account, account name, number and sort code; Your Regular Payments — Direct debits, standing orders, payees and scheduled payments; Your Account Transactions — Incoming and outgoing transactions, amounts, dates and references; Your Statements — Details from your statements; Your Account Features and Benefits — Product details, fees, charges and interest; Contact and Party Details — The name of the account holder and their contact details | 3 | | Variant is Corporate AIS access |
 | Text | This request covers the last 90 days of transactions. In this example, your consent expires 12 months after you grant it. | | | Variant is Account Information Consent |
 | Info | If you keep using this service, reconfirm your consent with us every 90 days — You don’t need to log in to your bank routinely to reconfirm. Your bank may still ask you to authenticate in permitted circumstances. | 4 | | Variant is Account Information Consent |
-| Info | Data sharing starts on [Start date] | | | Variant is Corporate AIS access |
-| Info | We’ll access your data until [Expiry date] — Since 26 March 2022, you don’t need to routinely authenticate with your bank again to keep using this service. Your bank may still ask you to verify your identity in certain circumstances. Reconfirm your consent with us every 90 days. We’ll remind you when it’s time. | 4 | | Variant is Corporate AIS access |
+| Info | You are sharing your data from [Start date] | | | Variant is Corporate AIS access |
+| Info | We will access your data until [Expiry date] — From 26 March 2022, the rules for access to account information changed. You won't need to regularly re-authenticate with your bank to continue to use our service, except in certain circumstances when they may need additional reassurance to check that it is you. You will instead need to reconfirm your consent with us every 90 days. We will remind you when you need to do this. | 4 | | Variant is Corporate AIS access |
 | Text | Continue to [ASPSP] to share your account information under these terms? | | | Variant is Corporate AIS access |
 | Button | Give consent and continue | | Redirect to bank | Variant is Account Information Consent |
 | Button | Continue | | Redirect to bank | Variant is Corporate AIS access |
@@ -129,8 +129,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- | --- |
 | Spinner | | | | Variant is Corporate AIS access |
 | Title | Taking you to [ASPSP] | | | |
-| Text | Verify your identity with [ASPSP] to access your accounts. | 5 | | Variant is Account Information Consent |
-| Text | [TPP name] is taking you securely to [ASPSP]. Log in there to choose which accounts to share. | 5 | | Variant is Corporate AIS access |
+| Text | You’ll authenticate with [ASPSP] to access your accounts. | 5 | | Variant is Account Information Consent |
+| Text | [TPP name] is securely transferring you to [ASPSP] so you can log in and choose the accounts to share. | 5 | | Variant is Corporate AIS access |
 | Small print | Simulated redirection. No real data is sent. | | | Variant is Corporate AIS access |
 | Button | Continue | | Authenticate at bank | |
 
@@ -154,10 +154,10 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Text | [TPP name] has asked to access your account information. | 10 | | Variant is Corporate AIS access and Agent is No agent |
 | Text | [Agent name], acting on behalf of [TPP name], has asked to access your account information. | 10 | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
 | Small print | Authentication is simulated. Don’t enter real credentials. | | | Variant is Account Information Consent |
-| Small print | This is a simulation. Don’t enter real credentials or scan the sample QR code. | | | Variant is Corporate AIS access |
-| Biometric | Simulate signing in with Face ID or your fingerprint. | | | Authentication is Biometric in banking app |
-| QR code | In the original journey, you scan the QR code with the [ASPSP] app. Here, select **Simulate scanning the code** instead. | | | Authentication is Scan a QR code with banking app |
-| Text | In a live browser session, [ASPSP] asks for your customer ID, password and a one-time passcode. Here, select **Simulate browser authentication** without entering any credentials. | | | Authentication is Password and one-time passcode |
+| Small print | This is a simulation. Do not enter real credentials or scan the illustrative code. | | | Variant is Corporate AIS access |
+| Biometric | Simulate using Face ID or your fingerprint to log in. | | | Authentication is Biometric in banking app |
+| QR code | In the original journey, you scan the code with the [ASPSP] app on your phone. Do not scan this sample code. | | | Authentication is Scan a QR code with banking app |
+| Text | In a live browser journey, [ASPSP] asks for your customer ID, password and a one-time passcode. No input is needed here. | | | Authentication is Password and one-time passcode |
 | Button | Continue | | Select accounts | Authentication is Simulated bank authentication |
 | Button | Simulate biometric approval | | Select accounts | Authentication is Biometric in banking app |
 | Button | Simulate scanning the code | | Select accounts | Authentication is Scan a QR code with banking app |
@@ -176,13 +176,13 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Choose which accounts to share with [TPP name] | 6 | | Variant is Account Information Consent |
-| Title | Choose which accounts to share with [TPP name] | 6 | | Variant is Corporate AIS access and Agent is No agent |
-| Title | Choose which accounts to share with [Agent name], acting on behalf of [TPP name] | 6 | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
+| Title | Select and confirm account(s) to share information with [TPP name]. | 6 | | Variant is Corporate AIS access and Agent is No agent |
+| Title | Select and confirm account(s) to share information with [Agent name] acting on behalf of [TPP name]. | 6 | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
 | Account list | Current account; Savings account | | | Variant is Account Information Consent |
 | Checkboxes | Current Account — 48-59-60 72346879 (checked); Savings Account — 10-59-60 78901234; Credit Card Account — 3456 8126 2193 8271 | | | Variant is Corporate AIS access |
 | Disclosure | Review the information you’ll share — Your Account Details and Your Account Transactions | 11 | | Variant is Account Information Consent |
 | Disclosure | Review the information you will be sharing — Your Account Details, Your Regular Payments, Your Account Transactions, Your Statements, Your Account Features and Benefits, Contact and Party Details | | | Variant is Corporate AIS access |
-| Text | [TPP name] will access information from your selected accounts until **[Expiry date]**. | | | Variant is Corporate AIS access |
+| Text | [TPP name] will get information from your account(s) until: **[Expiry date]** | | | Variant is Corporate AIS access |
 | Button | Share selected accounts | | Return to AISP | Variant is Account Information Consent |
 | Button | Confirm | | Return to AISP | Variant is Corporate AIS access |
 | Secondary button | Cancel | | Request cancelled | |
@@ -199,8 +199,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Accounts selected | | | Variant is Account Information Consent |
-| Text | You’ve selected your accounts. In a live journey, we’d take you back to [TPP name] automatically. | 12 | | Variant is Account Information Consent |
-| Small print | Select **Continue** to simulate the return. | | | Variant is Account Information Consent |
+| Text | Your request was successful. We’ll automatically take you back to [TPP name]. | 12 | | Variant is Account Information Consent |
+| Small print | Select Continue to simulate the automatic return. | | | Variant is Account Information Consent |
 | Spinner | | | | Variant is Corporate AIS access |
 | Title | Taking you back to [TPP name] | | | Variant is Corporate AIS access |
 | Text | You have finished at [ASPSP]. | | | Variant is Corporate AIS access |
@@ -220,13 +220,13 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- | --- |
 | Progress | Consent (done); Authenticate (done); Complete (current) | | | Variant is Corporate AIS access |
 | Title | Your accounts are connected | 7 | | Variant is Account Information Consent |
-| Title | Your accounts are connected | 13 | | Variant is Corporate AIS access |
+| Title | Thank you | 13 | | Variant is Corporate AIS access |
 | Success icon | | | | Variant is Corporate AIS access |
 | Text | [TPP name] received the requested information from your selected accounts. | | | Variant is Account Information Consent |
-| Text | We received the requested information from the accounts you selected. | | | Variant is Corporate AIS access |
+| Text | We have received the requested information from your selected account(s). | | | Variant is Corporate AIS access |
 | Logo | [ASPSP] | | | Variant is Corporate AIS access |
 | Disclosure | View the data — Balances and transactions from your selected account(s). | | | Variant is Corporate AIS access |
-| Small print | We’ll access information from your selected accounts until [Expiry date]. | | | Variant is Corporate AIS access |
+| Small print | We will access your information from your accounts until [Expiry date]. | | | Variant is Corporate AIS access |
 | Button | Start again | | Restart | |
 
 ## Screen: Request received
@@ -245,7 +245,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Title | Request received | 8 | |
 | Pending icon | | | |
 | Text | [ASPSP] has received your request to share account information with [TPP name]. | | |
-| Notice | Your organisation still needs to authorise the request. No account information has been shared. We’ll let you know when your organisation authorises it. | | |
+| Notice | Your organisation needs to authorise this request before we can access your account information. We'll let you know when this is done. | | |
 | Logo | [ASPSP] | | |
 | Button | Start again | | Restart |
 
@@ -262,9 +262,9 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Error icon | | | | Variant is Corporate AIS access |
-| Title | We couldn’t verify your identity | | | Variant is Account Information Consent |
-| Title | We couldn’t log you in | | | Variant is Corporate AIS access |
-| Text | We couldn’t verify your identity. We didn’t share any account information with [TPP name]. | | | Variant is Corporate AIS access |
+| Title | We couldn’t authenticate you | | | Variant is Account Information Consent |
+| Title | We couldn't log you in | | | Variant is Corporate AIS access |
+| Text | We could not confirm your identity, so the request from [TPP name] has not been completed. | | | Variant is Corporate AIS access |
 | Button | Start again | | Restart | |
 
 ## Screen: No eligible accounts
@@ -281,7 +281,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- |
 | Error icon | | | |
 | Title | No accounts available to share | | |
-| Text | You don’t have permission to share information from any [ASPSP] business accounts. Ask an administrator in your organisation for access. | | |
+| Text | You don't have authority to share information from any [ASPSP] business accounts. Ask an administrator in your organisation to give you access. | | |
 | Button | Start again | | Restart |
 
 ## Screen: Organisation rejects request
@@ -298,7 +298,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- |
 | Error icon | | | |
 | Title | Your organisation does not allow this request | | |
-| Text | Your organisation’s settings at [ASPSP] block sharing with [TPP name]. No account information was shared. | | |
+| Text | Your organisation's settings at [ASPSP] do not allow account information to be shared with [TPP name]. | | |
 | Button | Start again | | Restart |
 
 ## Screen: Account provider unavailable
@@ -315,7 +315,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- |
 | Error icon | | | |
 | Title | [ASPSP] is not available right now | | |
-| Text | We couldn’t connect to [ASPSP]. No account information was shared. Try again later. | | |
+| Text | We couldn't connect to [ASPSP]. Nothing has been shared. Please try again later. | | |
 | Button | Try again | | Restart |
 
 ## Screen: Request cancelled
@@ -332,5 +332,5 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | --- | --- | --- | --- | --- |
 | Title | Request cancelled | | | |
 | Text | No account information was shared. | | | Variant is Account Information Consent |
-| Text | You cancelled the request before we shared any account information with [TPP name]. | | | Variant is Corporate AIS access |
+| Text | You cancelled the request. No account information has been shared with [TPP name]. | | | Variant is Corporate AIS access |
 | Button | Start again | | Restart | |
