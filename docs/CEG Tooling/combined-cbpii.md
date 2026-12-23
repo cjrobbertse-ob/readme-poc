@@ -26,7 +26,7 @@ Markers below are local to this simulator. Use the original pages for the publis
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8, 32 |
 
-Explain who will request checks, why, for which account and for how long. Show the masked identifier of a selected account and explain how to revoke permission. For restoration, explain why the previous access ended and show the original account and applicable duration.
+Explain who will request checks, why, for which account and for how long. Keep manually entered details visible for verification and mask an identifier if the customer selected a saved account. Explain how to revoke permission. For restoration, show the original masked account and applicable duration.
 
 ### 2 Authenticate at the account provider
 
@@ -146,7 +146,7 @@ Explain why the customer needs to authenticate again and what will happen at the
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | See source roundel 1 |
 
-Let the customer identify the payment account for the funds checks using at least one supported account identifier format, such as sort code and account number. The simulator offers one sample account and does not collect or validate real account details. See [published consent setup roundel 1](/docs/consent-for-confirmation-of-funds#1-ceg-checklist-requirement) for the requirement and its checklist cross-reference.
+Let the customer identify the payment account using at least one supported identifier format, such as sort code and account number. The simulator shows the published example's name, sort code and account number as read-only values. It does not collect or validate account details. See [published consent setup roundel 1](/docs/consent-for-confirmation-of-funds#1-ceg-checklist-requirement) for the requirement and its checklist cross-reference.
 
 ## Source roundel coverage
 
@@ -156,4 +156,4 @@ Let the customer identify the payment account for the funds checks using at leas
 | [Re-authentication](/docs/re-authentication-of-cof-access) | 1 → 14; 2 → 15; 3 → 8; 4 → 1; 5 → 9; 6 → 2; 7 → 10; 8 → 3; 9 → 11; 10 → 12; 11 → 13; 12 → 4 |
 | [Yes / No response](/docs/confirmation-of-funds-y-n-response) | Closed loop: 1 → 5, 2 → 6. Open loop: 3 → 5, 4 → 6. Combined 7 is supplementary, not a published wireframe roundel. |
 
-The combined consent setup illustrates account selection with a masked sample account. Re-authentication uses the original masked account and does not ask the customer to select a new one.
+The combined consent setup illustrates account entry with read-only example fields, then leaves those details visible at issuer consent so the customer can verify them. Re-authentication shows the original masked account without repeating account entry.
