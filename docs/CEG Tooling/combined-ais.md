@@ -20,7 +20,7 @@ In both variants, the account information service provider (AISP) explains what 
 
 ## CEG Checklist Requirements & CX Considerations
 
-These markers are local to the combined simulator. Use the original guidance above for the numbering used in each published wireframe.
+These markers are local to the combined simulator. The source coverage table below maps them to the numbering used in each published wireframe.
 
 ### 1 Identify the account provider
 
@@ -28,13 +28,13 @@ These markers are local to the combined simulator. Use the original guidance abo
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8 |
 
-Let the customer identify their account provider before they give consent. The roundel is attached to the provider list, where the customer makes that choice. The [original corporate guidance](/docs/ais-access-corporate-entities) covers provider search separately.
+Let the customer identify their account provider before they give consent. This roundel marks the standard provider list; roundel 9 covers corporate provider search.
 
 ### 2 Explain the request
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
-| CEG Checklist Requirement | Required | 12 |
+| CEG Checklist Requirement | Required | 12 (standard); 8, 12 (corporate) |
 
 Explain why the AISP wants access, the benefit to the customer and what they are agreeing to. Identify the AISP and any agent acting for it.
 
@@ -54,13 +54,13 @@ Let the customer expand the data groups to review what the AISP is asking to acc
 
 Explain 90-day reconfirmation with the AISP separately from initial consent and routine bank re-authentication.
 
-### 5 Identify who requested access
+### 5 Explain the redirect to the bank
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer where they will authenticate, and identify the AISP and applicable agent in the authentication journey.
+Tell the customer where they are going to authenticate. Roundel 10 covers identifying the AISP and any agent on the bank screen.
 
 ### 6 Select accounts at the bank
 
@@ -68,15 +68,15 @@ Tell the customer where they will authenticate, and identify the AISP and applic
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 2, 13a |
 
-Ask which accounts the customer wants to share, not whether they want to give consent again. Keep the data summary collapsed by default. In the corporate journey, account selection depends on the customer's authority to share.
+Ask which accounts the customer wants to share, not whether they want to give consent again. In the corporate journey, account selection depends on the customer's authority to share. Roundel 11 covers the collapsed data summary on the standard journey.
 
 ### 7 Confirm successful access
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
-| CEG Checklist Requirement | Required | 18 |
+| CX Consideration | Recommended | — |
 
-Confirm successful access only when the AISP has received the information.
+Confirm successful access only when the AISP has received the information. See [standard AIS roundel 10](/docs/account-information-consent#10-cx-consideration).
 
 ### 8 Show pending corporate authorisation
 
@@ -85,5 +85,54 @@ Confirm successful access only when the AISP has received the information.
 | CEG Checklist Requirement | Required | 13a |
 
 Tell the customer that their account provider received the request and that further internal authorisation is needed. Do not say that the AISP has received the account information. This is [corporate AIS guidance item 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement), not the successful completion message.
+
+### 9 Find the account provider
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Help corporate customers find their account provider. See [corporate AIS roundel 1](/docs/ais-access-corporate-entities#1-cx-consideration).
+
+### 10 Identify the requester at the bank
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | 2 |
+
+Identify the AISP and any agent acting for it on the bank's authentication screen. Compare [standard AIS roundel 6](/docs/account-information-consent#6-ceg-checklist-requirement) and [corporate AIS roundel 5](/docs/ais-access-corporate-entities#5-ceg-checklist-requirement).
+
+### 11 Keep the data summary collapsed
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+At standard account selection, keep the data summary collapsed by default and let customers expand it. See [standard AIS roundel 7](/docs/account-information-consent#7-cx-consideration).
+
+### 12 Explain the return to the provider
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell the customer that they are returning to the account information service provider. See [standard AIS roundel 9](/docs/account-information-consent#9-cx-consideration).
+
+### 13 Confirm successful corporate access
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | 13a |
+
+Confirm that corporate access is complete only when the account information has been received. See [corporate AIS roundel 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement). The same source roundel covers the pending outcome (combined roundel 8), which does not confirm access.
+
+## Source roundel coverage
+
+| Source | Published → Combined |
+| --- | --- |
+| [Account Information Consent](/docs/account-information-consent) | 1 → 1; 2 → 2; 3 → 3; 4 → 4; 5 → 5; 6 → 10; 7 → 11; 8 → 6; 9 → 12; 10 → 7 |
+| [Corporate AIS](/docs/ais-access-corporate-entities) | 1 → 9; 2 → 2; 3 → 3; 4 → 4; 5 → 10 and 6; 6 → 8 or 13, depending on the outcome |
+
+Standard AIS guidance item 11 covers agents in writing only; the original wireframe does not have a corresponding roundel.
 
 Use the [review page](/docs/review-combined-ais) to inspect the paths and the [validation guide](/docs/validate-combined-ais) to compare outcomes.
