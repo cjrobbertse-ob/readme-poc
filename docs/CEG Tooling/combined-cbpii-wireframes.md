@@ -67,33 +67,23 @@ Use these screen definitions to simulate all three CBPII variants without changi
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Set up funds checks | | | Variant is Consent setup |
-| Button | Identify your account | | Identify account | Variant is Consent setup |
-| Title | Restore access for funds checks | 14 | | Variant is Re-authentication |
-| Text | [ASPSP] ended our previous access to check funds. To restore it, confirm your identity with [ASPSP] and review your permission there. This is not a routine renewal. | 15 | | Variant is Re-authentication |
-| Button | Review restoration details | | Review issuer details | Variant is Re-authentication |
+| Title | Enter your account details | 16 | | Variant is Consent setup |
+| Small print | Simulator: these example fields are prefilled and cannot be edited. Do not enter real account details. | | | Variant is Consent setup |
+| Data row | Name — John Smith | | | Variant is Consent setup |
+| Data row | Sort code — 01-02-24 | | | Variant is Consent setup |
+| Data row | Account number — 98765432 | | | Variant is Consent setup |
+| Secondary button | Cancel | | Permission not completed | Variant is Consent setup |
+| Button | Confirm | | Review issuer details | Variant is Consent setup |
+| Title | Funds-check access unavailable | 14 | | Variant is Re-authentication |
+| Text | [ASPSP] ended our previous access to check funds. To restore it, confirm your identity with [ASPSP] and review your permission there. | 15 | | Variant is Re-authentication |
+| Secondary button | Cancel | | Permission not completed | Variant is Re-authentication |
+| Button | Proceed | | Review issuer details | Variant is Re-authentication |
 | Title | Start a sample card transaction | | | Variant is Yes / No response |
 | Data row | Transaction — DEMO-TXN-1042 | | | Variant is Yes / No response |
 | Data row | Amount — GBP 24.50 | | | Variant is Yes / No response |
 | Text | This example assumes you already gave [TPP name] permission to request checks and [ASPSP] permission to answer. | | | Variant is Yes / No response |
 | Button | Start sample transaction | | Background request | Variant is Yes / No response |
 
-## Screen: Identify account
-
-| Setting | Value |
-| --- | --- |
-| Party | CBPII |
-| Stage | Review issuer details |
-| Source | Illustrative variation |
-
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Identify the account for funds checks | 16 | |
-| Text | Choose the sample payment account. Do not enter real account details. | | |
-| Data row | Account — [ASPSP] current account ending 1234 | | |
-| Text | This example represents an account identified by sort code and account number. | | |
-| Button | Use this sample account | | Review issuer details |
-| Secondary button | Cancel | | Permission not completed |
 
 ## Screen: Review issuer details
 
@@ -106,17 +96,19 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Let [TPP name] request funds checks | 1 | | Variant is Consent setup |
-| Title | Let [TPP name] request funds checks again | 1 | | Variant is Re-authentication |
-| Data row | Selected account — [ASPSP] current account ending 1234 | | | Variant is Consent setup |
-| Data row | Original account — [ASPSP] current account ending 1234 | | | Variant is Re-authentication |
+| Title | Refresh funds-check access | 1 | | Variant is Re-authentication |
+| Data row | Name — John Smith | | | Variant is Consent setup |
+| Data row | Sort code — 01-02-24 | | | Variant is Consent setup |
+| Data row | Account number — 98765432 | | | Variant is Consent setup |
+| Data row | Original account — [ASPSP] current account ending 5432 | | | Variant is Re-authentication |
 | Data row | Consent duration — Ongoing until revoked | | | Consent duration is Ongoing |
 | Data row | Consent expires — [Expiry date] | | | Consent duration is Time-limited |
 | Text | After you start a card transaction, we can ask whether this account covers that amount. We receive only yes or no. We do not see your balance, store the answer or reuse it for another transaction. You can withdraw permission in your card issuer's consent settings. | 8 | | |
 | Text | If you agree, [TPP name] can request these checks. Next, [ASPSP] will ask separately for permission to respond. | | | Variant is Consent setup |
 | Text | Review the original account and the permission duration before continuing to [ASPSP] to restore access. | | | Variant is Re-authentication |
-| Button | Agree and go to [ASPSP] | | Redirect to bank | Variant is Consent setup |
-| Button | Agree to restore access and go to [ASPSP] | | Redirect to bank | Variant is Re-authentication |
-| Secondary button | Cancel | | Permission not completed | |
+| Secondary button | Back | | Start | |
+| Button | I Allow | | Redirect to bank | Variant is Consent setup |
+| Button | Refresh | | Redirect to bank | Variant is Re-authentication |
 
 ## Screen: Redirect to bank
 
@@ -130,7 +122,7 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Taking you to [ASPSP] | 9 | |
-| Button | Continue to simulate the redirect | | Authenticate at bank |
+| Button | Continue (simulator) | | Authenticate at bank |
 
 ## Screen: Authenticate at bank
 
@@ -159,17 +151,20 @@ Use these screen definitions to simulate all three CBPII variants without changi
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Let [ASPSP] answer funds checks from [TPP name] | 3 | | Variant is Consent setup |
-| Title | Let [ASPSP] answer funds checks from [TPP name] again | 3 | | Variant is Re-authentication |
+| Title | Funds availability | 3 | | |
 | Data row | Requesting card issuer — [TPP name] | | | |
-| Data row | Account — Current account ending 1234 | | | |
+| Data row | Account name — Current account | | | |
+| Data row | Sort code — 01-02-24 | | | Variant is Consent setup |
+| Data row | Account number — 98765432 | | | Variant is Consent setup |
+| Data row | Original account — Ending 5432 | | | Variant is Re-authentication |
 | Data row | Consent duration — Ongoing until revoked | | | Consent duration is Ongoing |
 | Data row | Consent expires — [Expiry date] | | | Consent duration is Time-limited |
 | Text | We answer only yes or no for the requested amount. We don't share your balance or hold funds. You can revoke permission in your Access Dashboard and see request history there if available. | 11 | | |
-| Text | Proceed to give permission, or cancel to return without giving permission. | 12 | | Variant is Consent setup |
-| Text | Proceed to restore access, or cancel to return without restoring it. | 12 | | Variant is Re-authentication |
-| Button | Proceed | | Return to issuer | |
+| Text | Choose I Allow to let [ASPSP] answer requests from [TPP name], or Cancel to return without giving permission. | 12 | | Variant is Consent setup |
+| Text | Choose Confirm to restore access, or Cancel to return without restoring it. | 12 | | Variant is Re-authentication |
 | Button | Cancel | | Return after cancellation | |
+| Button | I Allow | | Return to issuer | Variant is Consent setup |
+| Button | Confirm | | Return to issuer | Variant is Re-authentication |
 
 ## Screen: Return to issuer
 
@@ -183,7 +178,7 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Returning you to [TPP name] | 13 | |
-| Button | Continue | | Permission confirmed |
+| Button | Continue (simulator) | | Permission confirmed |
 
 ## Screen: Return after cancellation
 
@@ -197,7 +192,7 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Returning you to [TPP name] after cancellation | 13 | |
-| Button | Continue | | Permission not completed |
+| Button | Continue (simulator) | | Permission not completed |
 
 ## Screen: Permission confirmed
 
@@ -212,13 +207,16 @@ Use these screen definitions to simulate all three CBPII variants without changi
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Funds checks set up | 4 | | Variant is Consent setup |
-| Text | Both permissions are in place. | | | Variant is Consent setup |
-| Title | Funds-check access restored | 4 | | Variant is Re-authentication |
-| Text | [TPP name] can request future checks for your original account. No funds check ran. | | | Variant is Re-authentication |
-| Data row | Account — [ASPSP] current account ending 1234 | | | |
+| Title | You are now fully set up | 4 | | Variant is Consent setup |
+| Text | Both permissions are in place. No funds check ran. | | | Variant is Consent setup |
+| Title | Thank you | 4 | | Variant is Re-authentication |
+| Text | [TPP name] can request future checks for your original account again. No funds check ran. | | | Variant is Re-authentication |
+| Data row | Account — [ASPSP] current account ending 5432 | | | |
 | Data row | Consent expires — [Expiry date] | | | Consent duration is Time-limited |
-| Button | Start again | | Restart | |
+| Text | You can manage or revoke permission in the card issuer's consent settings. | | | |
+| Small print | Simulator: Finish returns to the start. The original restoration wireframe takes the customer to Connected Accounts. | | | Variant is Re-authentication |
+| Small print | Simulator: Finish returns to the start. | | | Variant is Consent setup |
+| Button | Finish | | Restart | |
 
 ## Screen: Permission not completed
 
@@ -250,6 +248,9 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | --- | --- | --- | --- | --- |
 | Title | Closed-loop background request to [ASPSP] | 5 | | Network is Closed loop |
 | Title | Open-loop background request to [ASPSP] | 5 | | Network is Open loop |
+| Data row | Card transaction route — Merchant → [TPP name] | | | Network is Closed loop |
+| Data row | Card transaction route — Merchant → Merchant acquirer → Card scheme → [TPP name] | | | Network is Open loop |
+| Data row | Funds-check route — [TPP name] → [ASPSP] | | | |
 | Data row | Existing consent ID — DEMO-CONSENT-401 | | | |
 | Data row | Amount and currency — GBP 24.50 | | | |
 | Data row | Issuer request reference — DEMO-REQ-1042-01 | | | |
@@ -269,6 +270,7 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Yes — funds cover the amount | 6 | |
+| Data row | Funds-check response route — [ASPSP] → [TPP name] | | |
 | Data row | Account provider response ID — DEMO-RES-901 | | |
 | Text | [ASPSP] returns this answer to [TPP name] in the background, without materially delaying the card transaction. No customer action is needed. | | |
 | Text | This result does not disclose the account balance, reserve funds or confirm payment. | | |
@@ -287,9 +289,10 @@ Use these screen definitions to simulate all three CBPII variants without changi
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | No — funds do not cover the amount | 6 | |
+| Data row | Funds-check response route — [ASPSP] → [TPP name] | | |
 | Data row | Account provider response ID — DEMO-RES-902 | | |
 | Text | [ASPSP] returns this answer to [TPP name] in the background, without materially delaying the card transaction. No customer action is needed. | | |
-| Notice | Example bank notification: Your current account ending 1234 did not have enough funds for the GBP 24.50 card check. | | |
+| Notice | Example bank notification: Your current account ending 5432 did not have enough funds for the GBP 24.50 card check. | | |
 | Small print | The bank should notify customers of a No unless they have turned off negative-response alerts. This simulator sends no notification. | | |
 | Button | Start again | | Restart |
 
