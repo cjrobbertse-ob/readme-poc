@@ -179,19 +179,19 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Choose which accounts to share with [TPP name] | 6 | | Variant is Account Information Consent |
-| Title | Select and confirm account(s) to share information with [TPP name]. | 6 | | Variant is Corporate AIS access and Agent is No agent |
-| Title | Select and confirm account(s) to share information with [Agent name] acting on behalf of [TPP name]. | 6 | | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
-| Account list | Current account; Savings account | | | Variant is Account Information Consent |
-| Checkboxes | Current Account — 48-59-60 72346879 (checked); Savings Account — 10-59-60 78901234; Credit Card Account — 3456 8126 2193 8271 | | | Variant is Corporate AIS access |
-| Disclosure | Review the information you’ll share — Your Account Details and Your Account Transactions | 11 | | Variant is Account Information Consent |
-| Disclosure | Review the information you will be sharing — Your Account Details, Your Regular Payments, Your Account Transactions, Your Statements, Your Account Features and Benefits, Contact and Party Details | | | Variant is Corporate AIS access |
-| Text | [TPP name] will get information from your account(s) until: **[Expiry date]** | | | Variant is Corporate AIS access |
-| Button | Share selected accounts | | Return to AISP | Variant is Account Information Consent |
-| Button | Confirm | | Return to AISP | Variant is Corporate AIS access |
-| Secondary button | Cancel | | Request cancelled | |
+| Element          | Text                                                                                                                                                                                                | Roundel | Goes to           | Show when                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------- | ---------------------------------------------------------------------- |
+| Title            | Select account(s) to share information with \[TPP name]                                                                                                                                             | 6       |                   | Variant is Account Information Consent                                 |
+| Title            | Select and confirm account(s) to share information with \[TPP name].                                                                                                                                | 6       |                   | Variant is Corporate AIS access and Agent is No agent                  |
+| Title            | Select and confirm account(s) to share information with \[Agent name] acting on behalf of \[TPP name].                                                                                              | 6       |                   | Variant is Corporate AIS access and Agent is Agent acting for the AISP |
+| Account list     | Current account; Savings account                                                                                                                                                                    |         |                   | Variant is Account Information Consent                                 |
+| Checkboxes       | Current Account — 48-59-60 72346879 (checked); Savings Account — 10-59-60 78901234; Credit Card Account — 3456 8126 2193 8271                                                                       |         |                   | Variant is Corporate AIS access                                        |
+| Disclosure       | Review the information you’ll share — Your Account Details and Your Account Transactions                                                                                                            | 11      |                   | Variant is Account Information Consent                                 |
+| Disclosure       | Review the information you will be sharing — Your Account Details, Your Regular Payments, Your Account Transactions, Your Statements, Your Account Features and Benefits, Contact and Party Details |         |                   | Variant is Corporate AIS access                                        |
+| Text             | \[TPP name] will get information from your account(s) until: **\[Expiry date]**                                                                                                                     |         |                   | Variant is Corporate AIS access                                        |
+| Button           | Share selected accounts                                                                                                                                                                             |         | Return to AISP    | Variant is Account Information Consent                                 |
+| Button           | Confirm                                                                                                                                                                                             |         | Return to AISP    | Variant is Corporate AIS access                                        |
+| Secondary button | Cancel                                                                                                                                                                                              |         | Request cancelled |                                                                        |
 
 ## Screen: Return to AISP
 
