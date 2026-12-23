@@ -107,3 +107,111 @@ Require strong customer authentication (SCA) for the later payment while the cus
 | CEG Checklist Requirement | Required | 25, 26 |
 
 Show the bank's initiation result and the details of an accepted initiation. Do not imply execution or settlement.
+
+### 11 Display consent parameters
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | 8c |
+
+Show the parameters that apply to the selected variant before asking the customer to agree, including limits, duration and any fixed payee or destination.
+
+### 12 Make terms available
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | 8f |
+
+Let the customer open the terms and return to the consent review before agreeing.
+
+### 13 Explain the next step
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell the customer that they will authenticate with their bank before they leave the payment provider.
+
+### 14 Explain the redirect to the bank
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell the customer that they are being transferred to the bank.
+
+### 15 Select the debit account at the bank
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Conditional | 24 |
+
+Let the customer choose the debit account at the bank when the payment provider did not collect that choice.
+
+### 16 Allow review before biometrics
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Let the customer review the consent parameters before triggering recognition-based biometrics.
+
+### 17 Explain the Trusted Beneficiary exemption
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Explain when the bank adds the destination to Trusted Beneficiaries. This applies to the illustrated sweeping variant, not all VRP setups.
+
+### 18 Explain the return to the provider
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell the customer that they are returning to the payment provider after authenticating consent.
+
+### 19 Support Confirmation of Funds before initiation
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | See source |
+
+Support the provider's ability to request Confirmation of Funds before initiation. The simulator shows this capability but does not send a funds check.
+
+### 20 Specify the delegated payment payee
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | See source |
+
+Let the customer specify the payee for the individual payment. The simulator uses a fixed sample payee. See [delegated payment guidance item 101](/docs/vrp-payments-with-delegated-sca#101-ceg-checklist-requirement).
+
+### 21 Show the delegated payment for verification
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | See source |
+
+Show the payment details so the customer can verify them before authenticating. See [delegated payment guidance item 102](/docs/vrp-payments-with-delegated-sca#102-ceg-checklist-requirement).
+
+### 22 Show sweeping periodic limits
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | 28e |
+
+Show the applicable periodic limits, including the prorated first period in this example. See [sweeping setup item 10](/docs/vrp-payments-under-sweeping-access#10-ceg-checklist-requirement).
+
+## Source roundel coverage
+
+Payment roundels are shown below by their guidance item IDs (101 and up) to distinguish them from setup roundels.
+
+| Source | Setup: Source → Combined | Later payment: Source → Combined |
+| --- | --- | --- |
+| [SCA exemption](/docs/vrp-payments-with-an-sca-exemption) | 1–9 → 1, 2, 3, 11, 12, 13, 14, 15, 4; 12–15 → 16, 5, 18, 6 | 101–104 → 19, 7, 8, 10 |
+| [Sweeping access](/docs/vrp-payments-under-sweeping-access) | 1–10 → 1, 2, 3, 11, 12, 13, 14, 15, 4, 22; 12–16 → 17, 16, 5, 18, 6 | 101–104 → 19, 7, 8, 10 |
+| [Delegated SCA](/docs/vrp-payments-with-delegated-sca) | 1–9 → 1, 2, 3, 11, 12, 13, 14, 15, 4; 12–15 → 16, 5, 18, 6 | 101–106 → 20, 21, 9, 19, 7, 10 |
+
+Setup item 11, setup item 10 outside sweeping, and the direct-channel limit guidance (checklist 28f) are written-only in the source journeys. The combined simulator does not create extra roundels for those items.
