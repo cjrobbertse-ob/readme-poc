@@ -358,7 +358,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Review the funds-check result | | | |
+| Title | Review the funds-check result | 5 | | |
 | Data row | Bank response — Yes | | | Scenario is Yes then submit |
 | Data row | Bank response — No | | | Scenario is No then stop or No then submit or No then recheck permitted or No then recheck unavailable |
 | Text | The bank supplied enough sample data for [TPP name] to determine that funds cover the order. | | | Scenario is Bank provides data |
@@ -378,7 +378,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Review the second funds-check result | | |
+| Title | Review the second funds-check result | 5 | |
 | Data row | Second bank response — Yes | | |
 | Button | Submit payment | | Payment result |
 
@@ -392,7 +392,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
-| Title | Waiting for another approval | | |
+| Title | Waiting for another approval | 4 | |
 | Data row | Approvals — 1 of 2 | | |
 | Text | The payment is pending further authorisation. | | |
 | Button | Simulate the second approval | | Payment result |
