@@ -72,9 +72,10 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Select your account provider | | | |
-| Search | Search for your account provider | | | |
+| Search | Search for your account provider | | | Variant is Account Information Consent |
+| Search | Search for your account provider | 9 | | Variant is Corporate AIS access |
 | Bank list | Global Bank; Safe Bank; Right Bank | 1 | | Variant is Account Information Consent |
-| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank | 1 | | Variant is Corporate AIS access |
+| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank | | | Variant is Corporate AIS access |
 | Button | Continue | | Review request | |
 
 ## Screen: Review request
@@ -127,8 +128,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Authenticate with [ASPSP] | | | |
-| Text | [TPP name] requested access to your account information. | 5 | | Agent is No agent |
-| Text | [Agent name] requested access on behalf of [TPP name]. | 5 | | Agent is Agent acting for the AISP |
+| Text | [TPP name] requested access to your account information. | 10 | | Agent is No agent |
+| Text | [Agent name] requested access on behalf of [TPP name]. | 10 | | Agent is Agent acting for the AISP |
 | Small print | This is a simulation. Do not enter real credentials or scan the illustrative code. | | | |
 | Biometric | Simulate approving the request with biometrics in the banking app. | | | Authentication is Biometric in banking app |
 | QR code | Illustrative QR code for the banking app. | | | Authentication is Scan a QR code with banking app |
@@ -154,7 +155,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Title | Choose which accounts to share with [Agent name], acting for [TPP name] | 6 | | Agent is Agent acting for the AISP |
 | Account list | Current account; Savings account | | | Variant is Account Information Consent |
 | Account list | Business current account (checked); Business savings account; Business credit card | | | Variant is Corporate AIS access |
-| Disclosure | Review the information you'll share — Account details and transactions | | | Variant is Account Information Consent |
+| Disclosure | Review the information you'll share — Account details and transactions | 11 | | Variant is Account Information Consent |
 | Disclosure | Review the information you'll share — Account details, regular payments, transactions, statements, features and benefits, and contact and party details | | | Variant is Corporate AIS access |
 | Button | Confirm selected accounts | | Return to AISP | |
 | Secondary button | Cancel | | Request cancelled | |
@@ -171,7 +172,8 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Returning you to [TPP name] | | | |
-| Text | Your accounts are selected. Select Continue to simulate the return. | | | Scenario is not Request received – awaiting corporate authorisation |
+| Text | Your accounts are selected. Select Continue to simulate the return. | 12 | | Variant is Account Information Consent |
+| Text | Your accounts are selected. Select Continue to simulate the return. | | | Variant is Corporate AIS access and Scenario is not Request received – awaiting corporate authorisation |
 | Text | The account provider has received your request. Select Continue to see its status. | | | Scenario is Request received – awaiting corporate authorisation |
 | Button | Continue | | Access granted | |
 
@@ -185,11 +187,12 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Outcome | Success |
 | Outcome summary | The AISP received the requested information from the selected accounts. |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Your accounts are connected | 7 | |
-| Text | [TPP name] received the requested account information. | | |
-| Button | Start again | | Restart |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Your accounts are connected | 7 | | Variant is Account Information Consent |
+| Title | Your accounts are connected | 13 | | Variant is Corporate AIS access |
+| Text | [TPP name] received the requested account information. | | | |
+| Button | Start again | | Restart | |
 
 ## Screen: Request received
 
