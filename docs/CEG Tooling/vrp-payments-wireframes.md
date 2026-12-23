@@ -51,8 +51,8 @@ Use these screen definitions to simulate all three VRP variants without changing
 | --- | --- | --- | --- |
 | Redirect to bank | Continue | Account selection is At bank | Choose account |
 | Consent confirmed | Simulate a later payment | Variant is Delegated SCA | Choose payee |
-| Later payment | Simulate attempt | Scenario is Above per-payment limit or Above cumulative limit or Above prorated limit or Consent revoked | Payment rejected |
-| Later payment | Simulate attempt | Scenario is Bank requires SCA | Additional authentication required |
+| Later payment | Simulate | Scenario is Above per-payment limit or Above cumulative limit or Above prorated limit or Consent revoked | Payment rejected |
+| Later payment | Simulate | Scenario is Bank requires SCA | Additional authentication required |
 | Authenticate payment | Authenticate this payment | Scenario is Authentication incomplete | Payment not submitted |
 | Authenticate payment | Authenticate this payment | Scenario is Above per-payment limit or Consent revoked | Payment rejected |
 
@@ -67,19 +67,29 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Set your recurring payment rules | 1 | | |
+| Title | Set rules for recurring payments | 1 | | Variant is SCA exemption |
+| Title | Set up transfers to your savings account | 1 | | Variant is Sweeping access |
+| Title | Set limits for variable recurring payments | 1 | | Variant is Delegated SCA |
 | Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
-| Data row | Destination — Savings account ending 5678 | | | Variant is Sweeping access |
-| Text | Choose the payee when you make a later payment. | | | Variant is Delegated SCA |
-| Data row | Per-payment limit — GBP 30.00 | | | Variant is not Sweeping access |
-| Data row | Calendar month / year — GBP 100.00 / GBP 900.00 | | | Variant is not Sweeping access |
-| Data row | Per-payment limit — GBP 15.00 | | | Variant is Sweeping access |
-| Text | Sweeping starts 15 October 2027 and lasts until revoked. The first month has 17 eligible days out of 31, giving a GBP 17.00 cap. Later full months allow GBP 31.00, with GBP 100.00 per consent-aligned year. | | | Variant is Sweeping access |
+| Data row | Destination — Your savings account ending 5678 | | | Variant is Sweeping access |
+| Data row | Maximum per payment — GBP 30.00 | | | Variant is not Sweeping access |
+| Data row | Maximum per payment — GBP 15.00 | | | Variant is Sweeping access |
+| Data row | Cumulative limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is SCA exemption |
+| Data row | Cumulative limits — GBP 31.00 per calendar month and GBP 100.00 per consent-aligned year | | | Variant is Sweeping access |
+| Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is Delegated SCA |
 | Data row | Duration — Ongoing until revoked | | | Variant is SCA exemption |
-| Data row | Expires — 31 December 2027 | | | Variant is Delegated SCA |
+| Data row | Start and duration — From 15 October 2027 until revoked | | | Variant is Sweeping access |
+| Data row | Duration — Until 31 December 2027 | | | Variant is Delegated SCA |
+| Text | The October cap is GBP 17.00 because 17 of its 31 days are eligible, including 15 October. Later full months use GBP 31.00. | | | Variant is Sweeping access |
+| Text | This example uses prefilled limits. The guidance requires the customer to be able to set or edit them in a live journey. | | | Variant is SCA exemption |
+| Text | This example uses prefilled values. In a live journey you can enter or edit the consent parameters. | | | Variant is Sweeping access |
+| Text | The simulator uses fixed sample values. In a live journey, you can set or edit the consent parameters. | | | Variant is Delegated SCA |
 | Account list | [ASPSP] current account — ending 1234 | 15 | | Account selection is At PISP |
-| Text | Select your debit account at [ASPSP]. | 2 | | Account selection is At bank |
-| Button | Review consent | | Review consent | |
+| Data row | Debit account — choose at [ASPSP] | 2 | | Account selection is At bank and Variant is SCA exemption |
+| Data row | Debit account — Choose at [ASPSP] | 2 | | Account selection is At bank and Variant is not SCA exemption |
+| Button | Review VRP consent | | Review consent | Variant is SCA exemption |
+| Button | Review sweeping consent | | Review consent | Variant is Sweeping access |
+| Button | Review consent | | Review consent | Variant is Delegated SCA |
 
 ## Screen: Review consent
 
@@ -91,15 +101,27 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Review what you are agreeing to | 3 | | |
-| Text | Allow [TPP name] to pay Example Energy up to GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year until revoked. | 11 | | Variant is SCA exemption |
-| Text | Allow [TPP name] to transfer to savings ending 5678 from 15 October 2027 until revoked: GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year. | 11 | | Variant is Sweeping access |
-| Text | Allow [TPP name] to initiate payments up to GBP 30.00 each, GBP 100.00 per calendar month and GBP 900.00 per calendar year until 31 December 2027. Authenticate each payment separately. | 11 | | Variant is Delegated SCA |
-| Data row | Debit account — Ending 1234 | | | Account selection is At PISP |
-| Data row | Debit account — Choose at [ASPSP] | | | Account selection is At bank |
+| Title | Review your variable recurring payment consent | 3 | | Variant is not Sweeping access |
+| Title | Review your sweeping consent | 3 | | Variant is Sweeping access |
+| Text | Allow [TPP name] to initiate recurring payments to Example Energy within the agreed limits. | 11 | | Variant is SCA exemption |
+| Text | Allow [TPP name] to initiate recurring transfers to your savings account within the agreed limits. | 11 | | Variant is Sweeping access |
+| Text | Allow [TPP name] to initiate recurring payments within these limits. You will authenticate each payment separately. | 11 | | Variant is Delegated SCA |
+| Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
+| Data row | Destination — Your savings account ending 5678 | | | Variant is Sweeping access |
+| Data row | Maximum per payment — GBP 30.00 | | | Variant is not Sweeping access |
+| Data row | Maximum per payment — GBP 15.00 | | | Variant is Sweeping access |
+| Data row | Cumulative limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is SCA exemption |
+| Data row | Cumulative limits — GBP 17.00 for the first partial month, then GBP 31.00 per full month; GBP 100.00 per consent-aligned year | | | Variant is Sweeping access |
+| Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is Delegated SCA |
+| Data row | Duration — Ongoing until revoked | | | Variant is SCA exemption |
+| Data row | Start and duration — From 15 October 2027 until revoked | | | Variant is Sweeping access |
+| Data row | Duration — Until 31 December 2027 | | | Variant is Delegated SCA |
+| Data row | Debit account — [ASPSP] current account ending 1234 | | | Account selection is At PISP |
+| Data row | Debit account — choose at [ASPSP] | | | Account selection is At bank and Variant is SCA exemption |
+| Data row | Debit account — Choose at [ASPSP] | | | Account selection is At bank and Variant is not SCA exemption |
 | Link | View sample terms | 12 | Sample terms | |
-| Text | You’ll go to [ASPSP] to authenticate your consent. | 13 | | |
-| Button | Agree and go to bank | | Redirect to bank | |
+| Text | We’ll send you to [ASPSP] to authenticate this consent. | 13 | | |
+| Button | Agree and go to [ASPSP] | | Redirect to bank | |
 
 ## Screen: Sample terms
 
@@ -111,9 +133,11 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Sample terms | | | |
-| Text | [TPP name] can initiate payments only within your consent. You can revoke consent at the bank. | | | |
-| Text | Each payment needs separate authentication. | | | Variant is Delegated SCA |
+| Title | Sample recurring payment terms | | | Variant is not Sweeping access |
+| Title | Sample sweeping terms | | | Variant is Sweeping access |
+| Text | [TPP name] can initiate payments only to the fixed payee and within the agreed limits. You can revoke this consent. These terms are part of the simulation. | | | Variant is SCA exemption |
+| Text | [TPP name] can initiate transfers only to the agreed destination and within the consent limits. You can revoke consent at your bank. | | | Variant is Sweeping access |
+| Text | Each payment requires separate authentication and must be within the consent limits. You can revoke consent at your bank. | | | Variant is Delegated SCA |
 | Button | Return to consent | | Review consent | |
 
 ## Screen: Redirect to bank
@@ -128,7 +152,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Taking you to [ASPSP] | 14 | |
-| Button | Continue | | Review at bank |
+| Button | Continue to simulate the redirect | | Review at bank |
 
 ## Screen: Choose account
 
@@ -138,11 +162,13 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Stage | Authenticate consent |
 | Source | Illustrative variation |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Choose your debit account | | |
-| Account list | [ASPSP] current account — ending 1234 | 2 | |
-| Button | Confirm account | | Review at bank |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Choose the account to pay from | | | Variant is not Sweeping access |
+| Title | Choose the account to sweep from | | | Variant is Sweeping access |
+| Account list | [ASPSP] current account — ending 1234 | 2 | | |
+| Button | Confirm account | | Review at bank | Variant is not Sweeping access |
+| Button | Confirm debit account | | Review at bank | Variant is Sweeping access |
 
 ## Screen: Review at bank
 
@@ -154,12 +180,24 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Review consent with [ASPSP] | 4 | | |
-| Data row | Debit account — Ending 1234 | | | |
-| Text | Example Energy; GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year; ongoing until revoked. | | | Variant is SCA exemption |
-| Text | Savings ending 5678; GBP 15.00 per payment, GBP 17.00 in the first October, GBP 31.00 in later full months and GBP 100.00 per consent-aligned year; from 15 October 2027 until revoked. | 22 | | Variant is Sweeping access |
-| Text | In this example, the bank adds your savings account to Trusted Beneficiaries for eligible sweeps. | 17 | | Variant is Sweeping access |
-| Text | GBP 30.00 per payment, GBP 100.00 per calendar month and GBP 900.00 per calendar year; until 31 December 2027. Each payment requires separate authentication. | | | Variant is Delegated SCA |
+| Title | Review your consent with [ASPSP] | 4 | | Variant is SCA exemption |
+| Title | Review your sweeping consent | 4 | | Variant is Sweeping access |
+| Title | Review your consent | 4 | | Variant is Delegated SCA |
+| Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
+| Data row | Debit account — ending 1234 | | | Variant is not Sweeping access |
+| Data row | Debit and destination accounts — Current account ending 1234 to savings account ending 5678 | | | Variant is Sweeping access |
+| Data row | Maximum per payment — GBP 30.00 | | | Variant is not Sweeping access |
+| Data row | Maximum per payment — GBP 15.00 | | | Variant is Sweeping access |
+| Data row | Cumulative limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is SCA exemption |
+| Data row | Cumulative limits — GBP 17.00 for the first partial month, then GBP 31.00 per full month; GBP 100.00 per consent-aligned year | 22 | | Variant is Sweeping access |
+| Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year | | | Variant is Delegated SCA |
+| Data row | Duration — Ongoing until revoked | | | Variant is SCA exemption |
+| Data row | Start and duration — From 15 October 2027 until revoked | | | Variant is Sweeping access |
+| Data row | Duration — Until 31 December 2027 | | | Variant is Delegated SCA |
+| Text | In this example, we’ll add your savings account to Trusted Beneficiaries for eligible sweeps. | 17 | | Variant is Sweeping access |
+| Text | Review the rules before starting authentication. | | | Variant is SCA exemption |
+| Text | Review these details before starting authentication. | | | Variant is Sweeping access |
+| Text | Review the details before starting authentication. | | | Variant is Delegated SCA |
 | Button | Continue to authentication | 16 | Authenticate consent | |
 
 ## Screen: Authenticate consent
@@ -171,11 +209,15 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Authenticate consent | | |
-| Biometric | Simulate strong customer authentication for consent setup. Do not enter real credentials. | 5 | |
-| Button | Authenticate consent | | Return to provider |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Authenticate your VRP consent | | | Variant is SCA exemption |
+| Title | Authenticate your sweeping consent | | | Variant is Sweeping access |
+| Title | Authenticate your consent | | | Variant is Delegated SCA |
+| Biometric | Simulated strong customer authentication is required for consent setup. Do not enter real credentials. | 5 | | Variant is SCA exemption |
+| Biometric | Simulated SCA is required for consent setup. Do not enter real credentials. | 5 | | Variant is Sweeping access |
+| Biometric | Simulated strong customer authentication for consent setup. Do not enter real credentials. | 5 | | Variant is Delegated SCA |
+| Button | Authenticate consent | | Return to provider | |
 
 ## Screen: Return to provider
 
@@ -189,7 +231,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Returning you to [TPP name] | 18 | |
-| Button | Continue | | Consent confirmed |
+| Button | Continue to simulate the return | | Consent confirmed |
 
 ## Screen: Consent confirmed
 
@@ -201,11 +243,15 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Consent set up | 6 | | |
+| Title | VRP consent set up | 6 | | Variant is not Sweeping access |
+| Title | Sweeping consent set up | 6 | | Variant is Sweeping access |
 | Data row | Consent ID — DEMO-VRP-1042 | | | Variant is not Sweeping access |
 | Data row | Consent ID — DEMO-SWEEP-1042 | | | Variant is Sweeping access |
-| Text | The bank confirmed consent. No payment has been initiated. | | | |
-| Button | Simulate a later payment | | Later payment | |
+| Text | The bank confirmed the consent. No payment has been initiated yet. | | | Variant is SCA exemption |
+| Text | Setup alone does not initiate a payment. The next screen simulates a separate, later attempt. | | | Variant is Sweeping access |
+| Text | The bank confirmed setup. No payment has been initiated. You must be in session to authenticate a later payment. | | | Variant is Delegated SCA |
+| Button | Simulate a later payment | | Later payment | Variant is not Sweeping access |
+| Button | View later sweep | | Later payment | Variant is Sweeping access |
 
 ## Screen: Later payment
 
@@ -217,17 +263,22 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Review the later payment attempt | | | |
-| Data row | Payee — Example Energy | | | Variant is SCA exemption |
-| Data row | Destination — Savings ending 5678 | | | Variant is Sweeping access |
-| Data row | Amount — GBP 25.00 | | | Variant is SCA exemption and Scenario is not Above per-payment limit |
-| Data row | Amount — GBP 40.00 | | | Scenario is Above per-payment limit |
-| Data row | Already paid this month — GBP 85.00 | | | Scenario is Above cumulative limit |
-| Data row | Amount — GBP 8.00 | | | Variant is Sweeping access and Scenario is not Above prorated limit |
-| Data row | Amount — GBP 14.00 | | | Scenario is Above prorated limit |
-| Data row | Already swept in October — GBP 5.00 of GBP 17.00 | | | Variant is Sweeping access |
-| Text | The provider can request Confirmation of Funds before initiating. This simulator makes no funds check. | 19 | | |
-| Button | Simulate attempt | | Payment initiated | |
+| Title | Simulate the PISP’s later payment attempt | | | Variant is SCA exemption |
+| Title | Simulate a sweep during October | | | Variant is Sweeping access |
+| Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
+| Data row | Destination — Your savings account ending 5678 | | | Variant is Sweeping access |
+| Data row | Amount — GBP 25.00 | | | Variant is SCA exemption and Scenario is Eligible payment or Bank requires SCA |
+| Data row | Amount — GBP 40.00 | | | Variant is SCA exemption and Scenario is Above per-payment limit |
+| Data row | Amount — GBP 25.00; already paid this calendar month: GBP 85.00 | | | Variant is SCA exemption and Scenario is Above cumulative limit |
+| Data row | Amount — GBP 25.00; consent revoked since setup | | | Variant is SCA exemption and Scenario is Consent revoked |
+| Data row | Amount — GBP 8.00 | | | Variant is Sweeping access and Scenario is Within prorated limit or Bank requires SCA |
+| Data row | Amount — GBP 14.00 | | | Variant is Sweeping access and Scenario is Above prorated limit |
+| Data row | Amount — GBP 8.00; consent revoked at the bank | | | Variant is Sweeping access and Scenario is Consent revoked |
+| Data row | Already swept this calendar month — GBP 5.00 of GBP 17.00 | | | Variant is Sweeping access |
+| Text | The PISP can request a funds check before payment. This example does not perform one; availability never overrides consent limits or guarantees execution. | 19 | | Variant is SCA exemption |
+| Text | The PISP can request confirmation of funds before initiating a sweep. The simulator does not make this request. A Yes would not override the consent limits. | 19 | | Variant is Sweeping access |
+| Button | Simulate later attempt | | Payment initiated | Variant is SCA exemption |
+| Button | Simulate sweep | | Payment initiated | Variant is Sweeping access |
 
 ## Screen: Choose payee
 
@@ -241,7 +292,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | --- | --- | --- | --- |
 | Title | Specify the payee for this payment | 20 | |
 | Data row | Sample payee — Example Supplies | | |
-| Data row | Sample account — 00-00-00 / 00000000 | | |
+| Data row | Sample sort code and account number — 00-00-00 / 00000000 (demo only) | | |
 | Button | Use the sample payee | | Authenticate payment |
 
 ## Screen: Authenticate payment
@@ -257,12 +308,13 @@ Use these screen definitions to simulate all three VRP variants without changing
 | --- | --- | --- | --- | --- |
 | Title | Verify and authenticate this payment | 21, 9 | | |
 | Data row | Payee — Example Supplies | | | |
-| Data row | Payee account — 00-00-00 / 00000000 | | | |
-| Data row | Debit account — Ending 1234 | | | |
+| Data row | Payee account — 00-00-00 / 00000000 (demo only) | | | |
+| Data row | Debit account — ending 1234 | | | |
 | Data row | Amount — GBP 40.00 | | | Scenario is Above per-payment limit |
 | Data row | Amount — GBP 24.00 | | | Scenario is not Above per-payment limit |
 | Data row | Reference — INV-1042 | | | |
-| Text | Approval is tied to the displayed amount and payee. The provider can request Confirmation of Funds before submission; this simulator makes no request. | 19 | | |
+| Text | Delegated SCA binds approval to the specific amount and payee. No real credentials are used. | | | |
+| Text | The PISP can request Confirmation of Funds before submission. This example does not make a funds check. | 19 | | |
 | Button | Authenticate this payment | | Payment initiated | |
 | Secondary button | Leave without authenticating | | Payment not submitted | |
 
@@ -278,14 +330,16 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Payment initiated | 10 | | |
+| Title | Payment initiated | 10 | | Variant is not Sweeping access |
+| Title | Sweep initiated | 10 | | Variant is Sweeping access |
 | Data row | Payment — GBP 25.00 to Example Energy | | | Variant is SCA exemption |
-| Data row | Payment — GBP 8.00 to savings ending 5678 | | | Variant is Sweeping access |
-| Data row | Payment — GBP 24.00 to Example Supplies | | | Variant is Delegated SCA |
-| Text | The bank applied an available exemption. | 8 | | Variant is SCA exemption |
-| Text | The bank applied the Trusted Beneficiary exemption. | 8 | | Variant is Sweeping access |
+| Data row | Payment — GBP 8.00 to savings account ending 5678 via Faster Payments | | | Variant is Sweeping access |
+| Data row | Payment — GBP 24.00 to Example Supplies via Faster Payments | | | Variant is Delegated SCA |
 | Data row | Payment ID — DEMO-PAY-1042 | | | |
-| Data row | Settlement — Not confirmed | | | |
+| Data row | Authentication — Bank applied an available exemption; no new customer authentication | 8 | | Variant is SCA exemption |
+| Data row | Authentication — Bank applied the Trusted Beneficiary exemption | 8 | | Variant is Sweeping access |
+| Data row | Execution status — Not confirmed | | | Variant is not Delegated SCA |
+| Data row | Execution and settlement — Not confirmed | | | Variant is Delegated SCA |
 | Button | Start again | | Restart | |
 
 ## Screen: Payment rejected
@@ -300,11 +354,15 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Payment not initiated | 10 | | |
-| Text | GBP 40.00 exceeds the GBP 30.00 per-payment limit. | 7 | | Scenario is Above per-payment limit |
-| Text | The resulting GBP 110.00 calendar-month total exceeds the GBP 100.00 limit. | 7 | | Scenario is Above cumulative limit |
-| Text | The resulting GBP 19.00 October total exceeds the GBP 17.00 prorated limit. | 7 | | Scenario is Above prorated limit |
-| Text | The bank rejected the instruction because consent was revoked before the attempt. | 7 | | Scenario is Consent revoked |
+| Title | Payment not initiated | 10 | | Variant is not Sweeping access |
+| Title | Sweep not initiated | 10 | | Variant is Sweeping access |
+| Text | The bank rejected GBP 40.00 because the maximum per payment is GBP 30.00. | 7 | | Variant is SCA exemption and Scenario is Above per-payment limit |
+| Text | The bank rejected GBP 40.00 because the consent caps each payment at GBP 30.00. | 7 | | Variant is Delegated SCA and Scenario is Above per-payment limit |
+| Text | The bank rejected GBP 25.00 because it would take the calendar-month total to GBP 110.00, above the GBP 100.00 limit. | 7 | | Scenario is Above cumulative limit |
+| Text | This payment would take the October total to GBP 19.00, above the first-period limit of GBP 17.00. | 7 | | Scenario is Above prorated limit |
+| Text | The bank rejected the payment because the consent was revoked before the attempt. | 7 | | Variant is SCA exemption and Scenario is Consent revoked |
+| Text | The bank rejected the sweep because the consent was revoked. | 7 | | Variant is Sweeping access and Scenario is Consent revoked |
+| Text | The bank rejected the payment because the consent was revoked before this attempt. | 7 | | Variant is Delegated SCA and Scenario is Consent revoked |
 | Button | Start again | | Restart | |
 
 ## Screen: Additional authentication required
@@ -317,11 +375,13 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Outcome | Failed |
 | Outcome summary | The bank required authentication. No payment was initiated. |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Payment not initiated | 10 | |
-| Text | The bank required SCA. The unattended attempt could not complete it. | 8 | |
-| Button | Start again | | Restart |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Payment not initiated: bank requires authentication | 10 | | Variant is SCA exemption |
+| Title | Sweep not initiated: bank requires authentication | 10 | | Variant is Sweeping access |
+| Text | The bank exceptionally requires SCA for this payment. The unattended attempt cannot complete the required authentication. | 8 | | Variant is SCA exemption |
+| Text | The bank exceptionally requires SCA for this sweep. No authentication was completed in this unattended attempt. | 8 | | Variant is Sweeping access |
+| Button | Start again | | Restart | |
 
 ## Screen: Payment not submitted
 
@@ -336,5 +396,5 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Payment not submitted | | |
-| Text | You did not complete authentication for this amount and payee. | 9 | |
+| Text | Authentication was not completed for this amount and payee. No instruction was sent to the bank. | 9 | |
 | Button | Start again | | Restart |
