@@ -9,18 +9,18 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 
 ## Journey
 
-| Setting | Value |
-| --- | --- |
-| Journey name | Combined AIS |
-| Service | AIS |
-| Guidance page | combined-ais |
-| Start screen | Select account provider |
-| TPP role | AISP |
-| TPP name | Lumen Business |
-| Agent name | Northgate Advisory |
-| ASPSP name | Global Bank |
-| Start date | 19/04/2026 |
-| Expiry date | 20/04/2027 |
+| Setting       | Value                   |
+| ------------- | ----------------------- |
+| Journey name  | Combined AIS            |
+| Service       | AIS                     |
+| Guidance page | combined-ais            |
+| Start screen  | Select account provider |
+| TPP role      | AISP                    |
+| TPP name      | Lumen Business          |
+| Agent name    | Witchell Shott Ltd.     |
+| ASPSP name    | Global Bank             |
+| Start date    | 19/04/2026              |
+| Expiry date   | 20/04/2027              |
 
 ## Stages
 
