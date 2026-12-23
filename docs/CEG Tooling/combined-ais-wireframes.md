@@ -71,18 +71,19 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Progress | Consent (current); Authenticate; Complete | | | Variant is Corporate AIS access |
-| Title | Select your account provider | | | Variant is Account Information Consent |
-| Title | Select the account provider you are giving access to | | | Variant is Corporate AIS access |
-| Text | If we support your account provider, we will transfer you securely to your banking app to authenticate this connection. | | | Variant is Corporate AIS access and Device is Mobile app |
-| Text | If we support your account provider, we will transfer you securely to their website to authenticate this connection. | | | Variant is Corporate AIS access and Device is Desktop browser |
-| Search | Search for your account provider | | | Variant is Account Information Consent |
-| Search | Enter account provider... | 9 | | Variant is Corporate AIS access |
-| Bank list | Global Bank; Safe Bank; Right Bank | 1 | | Variant is Account Information Consent |
-| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank | | | Variant is Corporate AIS access |
-| Button | Continue | | Review request | |
+| Element   | Text                                                                                                                    | Roundel | Goes to        | Show when                                                     |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- | ------- | -------------- | ------------------------------------------------------------- |
+| Progress  | Consent (current); Authenticate; Complete                                                                               |         |                | Variant is Corporate AIS access                               |
+| Title     | Select the account provider you are giving access to                                                                    |         |                | Variant is Account Information Consent                        |
+| Title     | Select the account provider you are giving access to                                                                    |         |                | Variant is Corporate AIS access                               |
+| Text      | If we support your account provider, we will transfer you securely to your banking app to authenticate this connection. |         |                | Variant is Account Information Consent                        |
+| Text      | If we support your account provider, we will transfer you securely to your banking app to authenticate this connection. |         |                | Variant is Corporate AIS access and Device is Mobile app      |
+| Text      | If we support your account provider, we will transfer you securely to their website to authenticate this connection.    |         |                | Variant is Corporate AIS access and Device is Desktop browser |
+| Search    | Search for your account provider                                                                                        |         |                | Variant is Account Information Consent                        |
+| Search    | Enter account provider...                                                                                               | 9       |                | Variant is Corporate AIS access                               |
+| Bank list | Global Bank; Safe Bank; Right Bank                                                                                      | 1       |                | Variant is Account Information Consent                        |
+| Bank list | Global Bank; Safe Bank; Right Bank; Diamond Bank                                                                        |         |                | Variant is Corporate AIS access                               |
+| Button    | Continue                                                                                                                |         | Review request |                                                               |
 
 ## Screen: Review request
 
