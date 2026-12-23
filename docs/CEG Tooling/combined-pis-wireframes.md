@@ -112,14 +112,16 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Review your payment instruction | | | |
+| Title | Review your payment instruction | 8 | | Variant is Account Selection at PISP or Account Selection at ASPSP |
+| Title | Review your payment instruction | 13 | | Variant is Confirmation of Funds for PISPs |
+| Title | Review your payment instruction | | | Variant is not Account Selection at PISP or Account Selection at ASPSP or Confirmation of Funds for PISPs |
 | Data row | Payment — GBP 24.50 to Example Energy, BILL-1042 | | | Variant is Account Selection at PISP or Account Selection at ASPSP or Scheduled Payments |
 | Data row | Pay from — Current account ending 1234 | | | Payer route is Saved account or Scenario is Account selected at PISP or Complete order without supplementary information |
 | Data row | Pay from — Manually entered sample account ending 5678 | | | Payer route is Enter sample account |
 | Text | You will choose the debit account at the bank. | | | Payer route is Choose at bank |
 | Bank list | Global Bank (checked); Safe Bank | | | Variant is Account Selection at ASPSP |
-| Data row | Requested date — 15 June 2027 | | | Variant is Scheduled Payments |
-| Data row | Standing order — Example Arts Club, CLUB-1042; GBP 25.00 on 15 September 2027, then GBP 30.00 monthly on the 15th | | | Variant is Standing Orders |
+| Data row | Requested date — 15 June 2027 | 18 | | Variant is Scheduled Payments |
+| Data row | Standing order — Example Arts Club, CLUB-1042; GBP 25.00 on 15 September 2027, then GBP 30.00 monthly on the 15th | 18 | | Variant is Standing Orders |
 | Data row | Schedule — Three payments | | | Term is Fixed term |
 | Data row | Schedule — Ongoing with no end date | | | Term is Ongoing |
 | Data row | Payment — EUR 100.00 to Example Atelier in France, standard SEPA, INV-1042 | | | Variant is International Payments |
@@ -145,10 +147,12 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Taking you to your bank | | |
-| Button | Continue | | Authenticate |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Taking you to your bank | 9 | | Variant is Account Selection at PISP or Account Selection at ASPSP |
+| Title | Taking you to your bank | 14 | | Variant is Confirmation of Funds for PISPs |
+| Title | Taking you to your bank | | | Variant is not Account Selection at PISP or Account Selection at ASPSP or Confirmation of Funds for PISPs |
+| Button | Continue | | Authenticate | |
 
 ## Screen: Choose account before authentication
 
@@ -193,7 +197,10 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Title | Authenticate at your bank | | | |
 | Text | There is no second confirmation at the bank on this complete-order path. | | | Variant is Account Selection at PISP and Scenario is Payment initiated and Payer route is not Choose at bank |
 | Text | After authentication, review the overdraft warning before deciding whether to proceed. | | | Scenario is Supplementary information required |
-| Biometric | Simulated authentication. Do not enter real credentials. | | | |
+| Biometric | Simulated authentication. Do not enter real credentials. | 10 | | Variant is Account Selection at PISP and Payer route is not Choose at bank |
+| Biometric | Simulated authentication. Do not enter real credentials. | 15 | | Variant is Confirmation of Funds for PISPs |
+| Biometric | Simulated authentication. Do not enter real credentials. | | | Variant is not Account Selection at PISP or Confirmation of Funds for PISPs |
+| Biometric | Simulated authentication. Do not enter real credentials. | | | Variant is Account Selection at PISP and Payer route is Choose at bank |
 | Button | Authenticate | | Return to provider | |
 
 ## Screen: Choose debit account
@@ -207,7 +214,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Choose the account to pay from | | | |
+| Title | Choose the account to pay from | 17 | | Variant is Account Selection at ASPSP |
+| Title | Choose the account to pay from | | | Variant is not Account Selection at ASPSP |
 | Account list | Current account — ending 1234 | | | |
 | Data row | Pay — GBP 24.50 to Example Energy, BILL-1042 | | | Variant is Account Selection at ASPSP |
 | Button | Proceed | | Return to provider | Variant is Account Selection at ASPSP |
@@ -328,10 +336,12 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Returning you to [TPP name] | | |
-| Button | Continue | | Payment result |
+| Element | Text | Roundel | Goes to | Show when |
+| --- | --- | --- | --- | --- |
+| Title | Returning you to [TPP name] | 11 | | Variant is Account Selection at PISP or Account Selection at ASPSP |
+| Title | Returning you to [TPP name] | 16 | | Variant is Confirmation of Funds for PISPs |
+| Title | Returning you to [TPP name] | | | Variant is not Account Selection at PISP or Account Selection at ASPSP or Confirmation of Funds for PISPs |
+| Button | Continue | | Payment result | |
 
 ## Screen: Request sample funds check
 
@@ -359,9 +369,9 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Review the funds-check result | 5 | | |
-| Data row | Bank response — Yes | | | Scenario is Yes then submit |
-| Data row | Bank response — No | | | Scenario is No then stop or No then submit or No then recheck permitted or No then recheck unavailable |
-| Text | The bank supplied enough sample data for [TPP name] to determine that funds cover the order. | | | Scenario is Bank provides data |
+| Data row | Bank response — Yes | 19 | | Scenario is Yes then submit |
+| Data row | Bank response — No | 19 | | Scenario is No then stop or No then submit or No then recheck permitted or No then recheck unavailable |
+| Text | The bank supplied enough sample data for [TPP name] to determine that funds cover the order. | 20 | | Scenario is Bank provides data |
 | Text | The bank permits another check and your authentication is still valid. | | | Scenario is No then recheck permitted |
 | Text | Your authentication has expired. A repeat check is not available in this run. | | | Scenario is No then recheck unavailable |
 | Button | Submit payment | | Payment result | Scenario is Yes then submit or No then submit or Bank provides data |
@@ -379,7 +389,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
 | Title | Review the second funds-check result | 5 | |
-| Data row | Second bank response — Yes | | |
+| Data row | Second bank response — Yes | 19 | |
 | Button | Submit payment | | Payment result |
 
 ## Screen: Approval pending
@@ -410,10 +420,10 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
-| Title | Payment scheduled | | | Variant is Scheduled Payments |
+| Title | Payment scheduled | 21 | | Variant is Scheduled Payments |
 | Data row | Scheduled date — 15 June 2027 | | | Scenario is Requested date available |
 | Data row | Scheduled date — 16 June 2027 | | | Scenario is Bank proposes a different date |
-| Title | Standing order set up | | | Variant is Standing Orders |
+| Title | Standing order set up | 21 | | Variant is Standing Orders |
 | Data row | Term — Three payments | | | Term is Fixed term |
 | Data row | Term — Ongoing | | | Term is Ongoing |
 | Data row | October execution date — 18 October 2027 | | | Scenario is Different execution date |
@@ -421,7 +431,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Data row | Group accepted — SUPPLIERS-1042, two payments | | | Variant is Bulk or Batch Payments |
 | Title | Second approval received | | | Variant is Multi-authorisation Payments |
 | Data row | Approvals — 2 of 2 | | | Variant is Multi-authorisation Payments |
-| Title | Payment initiated | | | Variant is Account Selection at PISP or Account Selection at ASPSP or International Payments or Confirmation of Funds for PISPs or Payment Refunds |
+| Title | Payment initiated | 12 | | Variant is Account Selection at PISP or Account Selection at ASPSP |
+| Title | Payment initiated | | | Variant is International Payments or Confirmation of Funds for PISPs or Payment Refunds |
 | Data row | Final sample rate and debit — GBP 1 = EUR 1.25; GBP 82.00 including GBP 2.00 fee | | | Variant is International Payments |
 | Text | [TPP name] received sample routing details for a possible refund. No refund was issued. | 7 | | Refund permission is Allow |
 | Text | [TPP name] did not receive refund routing details. No refund was issued. | 7 | | Variant is Payment Refunds and Refund permission is not Allow |
