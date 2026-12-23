@@ -50,7 +50,7 @@ For initial setup, the bank must obtain explicit consent before answering the fi
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer whether setup or restoration succeeded. Do not imply a funds check was run. Run restoration when access needs to be restored, not as routine periodic renewal.
+Confirm successful setup or restoration without implying that a funds check ran. Do not show a success message when the customer cancels.
 
 ### 5 Trace the background request
 
@@ -75,3 +75,77 @@ The account provider must return **Yes** or **No** immediately, with a unique re
 | CX Consideration | Recommended | — |
 
 If the provider cannot respond, availability is unknown. Notify the customer and give the reason rather than reporting insufficient funds. See [customer notifications in the original guidance](/docs/confirmation-of-funds-y-n-response#customer-notifications-and-concurrent-checks).
+
+### 8 Explain how the issuer uses funds checks
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CEG Checklist Requirement | Required | See source |
+
+Explain when the issuer checks funds, what it receives, how it uses the answer, and how the customer can withdraw permission. See [setup roundel 2](/docs/consent-for-confirmation-of-funds#2-ceg-checklist-requirement) and [restoration roundel 3](/docs/re-authentication-of-cof-access#3-ceg-checklist-requirement).
+
+### 9 Explain the redirect to the bank
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell the customer when they are being taken to their bank to authenticate. Compare setup roundel **4** and restoration roundel **5** in the original guidance.
+
+### 10 State the purpose of authentication
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell customers whether they are authenticating to set up funds checks or to restore access. Compare setup roundel **6** and restoration roundel **7**.
+
+### 11 Explain what the bank shares
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Explain what a yes or no response means, what it does not disclose, and where the customer can manage permission. Compare setup roundel **8** and restoration roundel **9**.
+
+### 12 Give customers a clear choice
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Present proceeding and cancelling with equal weight. Explain what happens in either case. Compare setup roundel **9** and restoration roundel **10**.
+
+### 13 Explain the return to the issuer
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Tell customers they are returning to the issuer. Do not imply permission was granted after cancellation. Compare setup roundel **10** and restoration roundel **11**.
+
+### 14 Alert the customer that access ended
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Notify customers when the bank invalidates the previous access and restoration is needed. See [restoration roundel 1](/docs/re-authentication-of-cof-access#1-cx-consideration).
+
+### 15 Explain how to restore access
+
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
+
+Explain why the customer needs to authenticate again and what will happen at the bank. Do not present restoration as routine periodic renewal. See [restoration roundel 2](/docs/re-authentication-of-cof-access#2-cx-consideration).
+
+## Source roundel coverage
+
+| Source | Published → Combined |
+| --- | --- |
+| [Consent setup](/docs/consent-for-confirmation-of-funds) | 1 → not simulated; 2 → 8; 3 → 1; 4 → 9; 5 → 2; 6 → 10; 7 → 3; 8 → 11; 9 → 12; 10 → 13; 11 → 4 |
+| [Re-authentication](/docs/re-authentication-of-cof-access) | 1 → 14; 2 → 15; 3 → 8; 4 → 1; 5 → 9; 6 → 2; 7 → 10; 8 → 3; 9 → 11; 10 → 12; 11 → 13; 12 → 4 |
+| [Yes / No response](/docs/confirmation-of-funds-y-n-response) | Closed loop: 1 → 5, 2 → 6. Open loop: 3 → 5, 4 → 6. Combined 7 is supplementary, not a published wireframe roundel. |
+
+The combined consent setup uses a fixed, masked sample account. To inspect account entry or selection (source roundel 1), use the original consent setup journey.
