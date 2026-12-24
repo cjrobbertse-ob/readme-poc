@@ -177,7 +177,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Text | If you request a refund later, we may use these details or share them with Example Supplies so the refund can be sent to that account. | | | Scenario is Refund possible |
 | Button | Agree to pay and allow the refund-details request | | Redirect to bank | Refund permission is Allow |
 | Button | Agree to pay without allowing the refund-details request | | Redirect to bank | Refund permission is Decline |
-| Button | Agree and go to [ASPSP] | | Redirect to bank | Refund permission is Not applicable and Variant is not Account Selection at ASPSP or Payment Refunds |
+| Button | Agree and go to [ASPSP] | | Redirect to bank | Variant is not Account Selection at ASPSP or Payment Refunds |
 | Button | Agree and go to your bank | | Redirect to bank | Variant is Account Selection at ASPSP |
 | Button | Agree to pay and go to [ASPSP] | | Redirect to bank | Scenario is Refund not realistically possible |
 | Secondary button | Cancel | | Cancelled | |
