@@ -124,7 +124,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Data row | Amount — GBP 48.00 | | | Variant is Confirmation of Funds for PISPs or Payment Refunds |
 | Data row | Payee — Example Energy | | | Variant is Account Selection at PISP or Account Selection at ASPSP or Scheduled Payments or Confirmation of Funds for PISPs |
 | Data row | Payee account — 00-00-00 / 00000000 (demo only) | | | Variant is Confirmation of Funds for PISPs |
-| Data row | Pay from — [ASPSP] current account ending 1234 | | | Payer route is Saved account or Variant is Scheduled Payments |
+| Data row | Pay from — [ASPSP] current account ending 1234 | | | Payer route is Saved account |
+| Data row | Pay from — [ASPSP] current account ending 1234 | | | Variant is Scheduled Payments |
 | Data row | Pay from — [ASPSP] current account ending 5678 | | | Payer route is Enter sample account |
 | Bank list | Global Bank; Safe Bank | | | Variant is Account Selection at ASPSP |
 | Data row | Reference — BILL-1042 | | | Variant is Account Selection at PISP or Account Selection at ASPSP or Scheduled Payments or Confirmation of Funds for PISPs |
