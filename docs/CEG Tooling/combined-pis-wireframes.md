@@ -653,7 +653,7 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Title | Standing order not set up | | | Variant is Standing Orders |
 | Title | Payment not submitted | | | Variant is International Payments or Multi-authorisation Payments or Confirmation of Funds for PISPs |
 | Title | Payment instructions not submitted | | | Variant is Bulk or Batch Payments |
-| Text | You cancelled before the instruction was submitted. | | | Variant is not Scheduled Payments or Standing Orders or Bulk or Batch Payments |
+| Text | You cancelled before the instruction was submitted. | | | Variant is not Scheduled Payments and Variant is not Standing Orders and Variant is not Bulk or Batch Payments |
 | Text | No payment was scheduled. | | | Variant is Scheduled Payments |
 | Text | No standing order was created. | | | Variant is Standing Orders |
 | Text | No payment instructions were submitted. | | | Variant is Bulk or Batch Payments |
