@@ -287,10 +287,12 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Data row | Payment — GBP 48.00 to Example Supplies | | | Variant is Payment Refunds |
 | Account list | Current account — ending 1234 | | | Variant is Account Selection at ASPSP |
 | Account list | [ASPSP] current account — ending 1234 | | | Variant is Payment Refunds |
-| Account list | [ASPSP] business account — ending 1234 | | | Variant is Bulk or Batch Payments or Multi-authorisation Payments |
+| Account list | [ASPSP] business account — ending 1234 | | | Variant is Bulk or Batch Payments |
+| Account list | [ASPSP] business account — ending 1234 | | | Variant is Multi-authorisation Payments |
 | Text | Select the account to pay from. Selecting Proceed will make the payment. | | | Variant is Account Selection at ASPSP |
 | Button | Proceed | | Return to provider | Variant is Account Selection at ASPSP |
-| Button | Confirm debit account | | Return to provider | Variant is Bulk or Batch Payments or Multi-authorisation Payments |
+| Button | Confirm debit account | | Return to provider | Variant is Bulk or Batch Payments |
+| Button | Confirm debit account | | Return to provider | Variant is Multi-authorisation Payments |
 | Button | Continue to payment confirmation | | Return to provider | Variant is Payment Refunds |
 | Secondary button | Cancel | | Cancelled | |
 
