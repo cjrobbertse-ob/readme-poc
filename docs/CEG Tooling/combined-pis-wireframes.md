@@ -601,7 +601,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Secondary button | Agree to save details | | Saving simulated | Variant is International Payments |
 | Secondary button | Agree to save sample details | | Saving simulated | Scenario is Account selected at PISP or Complete order without supplementary information |
 | Link | Finish without saving | | Continued without saving | Variant is International Payments |
-| Link | Continue without saving | | Continued without saving | Payer route is Saved account or Enter sample account or Scenario is Account selected at PISP or Complete order without supplementary information |
+| Link | Continue without saving | | Continued without saving | Payer route is Saved account or Enter sample account |
+| Link | Continue without saving | | Continued without saving | Scenario is Account selected at PISP or Complete order without supplementary information |
 | Button | Start again | | Restart | |
 
 ## Screen: Saving simulated
