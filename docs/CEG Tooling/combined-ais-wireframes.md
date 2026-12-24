@@ -225,7 +225,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Element      | Text                                                                      | Roundel | Goes to | Show when                              |
 | ------------ | ------------------------------------------------------------------------- | ------- | ------- | -------------------------------------- |
 | Progress     | Consent (done); Authenticate (done); Complete (current)                   |         |         | Variant is Corporate AIS access        |
-| Title        | Thank you                                                                 | 13      |         | Variant is Account Information Consent |
+| Title        | Thank you                                                                 | 7       |         | Variant is Account Information Consent |
 | Title        | Thank you                                                                 | 13      |         | Variant is Corporate AIS access        |
 | Success icon |                                                                           |         |         | Variant is Account Information Consent |
 | Success icon |                                                                           |         |         | Variant is Corporate AIS access        |
