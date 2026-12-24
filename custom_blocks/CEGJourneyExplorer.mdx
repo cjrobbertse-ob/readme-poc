@@ -669,7 +669,6 @@ export const CEGXValidate = (journey, guidanceDocs) => {
     const where = "Screen \"" + s.name + "\"";
     if (journey.stages.length && s.stage && !stageNames.includes(CEGXKey(s.stage))) add("error", where, "Stage \"" + s.stage + "\" is not in the Stages table.");
     if (journey.stages.length && !s.stage) add("warning", where, "No stage, so the stage map cannot highlight this screen.");
-    if (s.illustrative && s.elements.some((e) => e.roundels.length)) add("info", where, "Screen is marked illustrative but carries roundels. Check that this does not imply a new requirement.");
     s.elements.forEach((e) => {
       const ew = where + " row " + e.row;
       if (e.when) checkCond(e.when, ew);
