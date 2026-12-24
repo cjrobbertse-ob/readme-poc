@@ -681,7 +681,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Party | PISP |
 | Stage | Show outcome |
 | Source | Illustrative variation |
-| Outcome | Not submitted |
+| Outcome | Cancelled |
+| Outcome summary | The PISP stopped before submitting the payment. The bank did not reject it. |
 
 | Element | Text | Roundel | Goes to |
 | --- | --- | --- | --- |
