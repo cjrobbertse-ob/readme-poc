@@ -110,6 +110,8 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
+**Review note:** This combined screen illustrates existing guidance; it does not introduce new requirements. Roundel 8 points to the published domestic payment consent guidance, roundel 13 to consent before staging a funds-check payment, and roundel 6 to separate refund permission where a refund is realistically possible. See the [Combined PIS roundel reference](/docs/combined-pis#ceg-checklist-requirements--cx-considerations) for the source links.
+
 | Element | Text | Roundel | Goes to | Show when |
 | --- | --- | --- | --- | --- |
 | Title | Review your payment | 8 | | Variant is Account Selection at PISP or Account Selection at ASPSP |
