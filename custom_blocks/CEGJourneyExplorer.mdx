@@ -1073,9 +1073,9 @@ export const CEGXPdfFromJpeg = (jpegBytes, pxW, pxH, pageW) => {
   return new Blob(chunks, { type: "application/pdf" });
 };
 
-export const CEGXDiagramBlob = async (format, diagram) => {
+export const CEGXDiagramBlob = async (format, diagram, drawing) => {
   if (format === "svg") return new Blob([diagram.svg], { type: "image/svg+xml" });
-  const canvas = await CEGXSvgToCanvas(diagram.svg, diagram.width, diagram.height, 2);
+  const canvas = await drawing;
   if (format === "png") {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("Could not encode the diagram as PNG.");
@@ -1089,45 +1089,61 @@ export const CEGXDiagramBlob = async (format, diagram) => {
   return CEGXPdfFromJpeg(bytes, canvas.width, canvas.height, pageW);
 };
 
-export const CEGXPreviewUrl = (tab) => {
-  if (!tab || tab.closed) return "";
+export const CEGXCanPreview = (format) => format !== "pdf" || navigator.pdfViewerEnabled === true;
+
+export const CEGXExport = (url, format, filename) => {
+  // Keep both clicks out of document-level link routing and inside the user's activation.
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = filename + "." + format;
+  download.click();
+  if (!CEGXCanPreview(format)) return;
   try {
-    return tab.location.href.split("#")[0];
+    const preview = document.createElement("a");
+    preview.href = url;
+    preview.target = "_blank";
+    preview.rel = "noopener noreferrer";
+    preview.click();
   } catch (error) {
-    if (error.name !== "SecurityError") throw error;
-    return ""; // The user navigated the tab to another origin.
+    console.warn("The browser could not open the diagram preview.", error);
   }
 };
 
-export const CEGXExport = async (format, diagram, filename) => {
-  // Reserve the tab during user activation. The noopener feature would also hide the handle.
-  let tab;
-  try {
-    tab = window.open("about:blank", "_blank");
-  } catch (error) {
-    if (error.name !== "SecurityError" && error.name !== "NotAllowedError") throw error;
-  }
-  if (tab && !tab.closed) tab.opener = null;
-  try {
-    const blob = await CEGXDiagramBlob(format, diagram);
-    const url = URL.createObjectURL(blob);
-    // Allow the download to start and keep the URL usable for the lifetime of the preview.
-    const timer = setInterval(() => {
-      const current = CEGXPreviewUrl(tab);
-      if (current === url || current === "about:blank") return;
-      clearInterval(timer);
-      URL.revokeObjectURL(url);
-    }, 4000);
-    // A detached link keeps the download out of the host's document-level link routing.
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename + "." + format;
-    link.click();
-    if (CEGXPreviewUrl(tab) === "about:blank") tab.location.replace(url);
-  } catch (error) {
-    if (CEGXPreviewUrl(tab) === "about:blank") tab.close();
-    throw error;
-  }
+export const CEGXDiagramFiles = (diagram, onChange) => {
+  const status = {};
+  const blobs = {};
+  const urls = {};
+  let drawing;
+  let disposed = false;
+  const prepare = async (format) => {
+    if (disposed || status[format] === "pending" || status[format] === "ready") return;
+    status[format] = "pending";
+    onChange({ ...status });
+    if (format !== "svg" && !drawing) drawing = CEGXSvgToCanvas(diagram.svg, diagram.width, diagram.height, 2);
+    try {
+      const blob = await CEGXDiagramBlob(format, diagram, drawing);
+      if (disposed) return;
+      blobs[format] = blob;
+      status[format] = "ready";
+    } catch {
+      if (disposed) return;
+      status[format] = "failed";
+    }
+    if (status.png !== "pending" && status.pdf !== "pending") drawing = null;
+    onChange({ ...status });
+  };
+  const download = (format, filename) => {
+    if (disposed || status[format] !== "ready") return;
+    if (!urls[format]) urls[format] = URL.createObjectURL(blobs[format]);
+    CEGXExport(urls[format], format, filename);
+  };
+  const dispose = () => {
+    disposed = true;
+    // At most one URL per selected format. Give native viewers time to load after dismissal.
+    const used = Object.values(urls);
+    if (used.length) setTimeout(() => used.forEach((url) => URL.revokeObjectURL(url)), 5 * 60 * 1000);
+  };
+  return { prepare, download, dispose };
 };
 
 export const CEGXPartyLabel = (party, journey, vars) => {
@@ -1377,8 +1393,9 @@ export const CEGXDiagramDialog = (props) => {
   const formats = ["png", "pdf", "svg"];
   const [menuIndex, setMenuIndex] = React.useState(null);
   const expanded = menuIndex !== null;
-  const [busy, setBusy] = React.useState(false);
-  const exporting = React.useRef(false);
+  const [status, setStatus] = React.useState({});
+  const files = React.useRef(null);
+  const selected = React.useRef(false);
   const [error, setError] = React.useState("");
   const hintId = React.useId();
   const downloadRef = React.useRef(null);
@@ -1398,6 +1415,20 @@ export const CEGXDiagramDialog = (props) => {
     setMenuIndex(null);
     triggerRef.current.focus({ preventScroll: true });
   };
+  React.useEffect(() => {
+    return () => {
+      if (files.current) files.current.dispose();
+      files.current = null;
+    };
+  }, [diagram]);
+  React.useEffect(() => {
+    if (!expanded) return;
+    selected.current = false;
+    if (!files.current) {
+      files.current = CEGXDiagramFiles(diagram, setStatus);
+      formats.forEach(files.current.prepare);
+    }
+  }, [expanded, diagram]);
   React.useEffect(() => {
     if (expanded) downloadRef.current.querySelectorAll('[role="menuitem"]')[menuIndex].focus();
   }, [menuIndex]);
@@ -1426,7 +1457,6 @@ export const CEGXDiagramDialog = (props) => {
     };
   }, [expanded, onClose]);
   const onDownloadKey = (e) => {
-    if (busy) return;
     if (e.key === "ArrowDown") setMenuIndex(expanded ? (menuIndex + 1) % formats.length : 0);
     else if (e.key === "ArrowUp") setMenuIndex((menuIndex || formats.length) - 1);
     else if (e.key === "Home") setMenuIndex(0);
@@ -1435,20 +1465,25 @@ export const CEGXDiagramDialog = (props) => {
     e.preventDefault();
   };
   const scale = zoom === 0 ? fit : zoom;
-  const run = async (fmt) => {
-    if (exporting.current) return;
-    exporting.current = true;
+  const run = (fmt) => {
+    if (selected.current || !files.current) return;
+    if (status[fmt] === "failed") return files.current.prepare(fmt);
+    if (status[fmt] !== "ready") return;
+    selected.current = true;
     closeMenu();
     setError("");
-    setBusy(true);
     try {
-      await CEGXExport(fmt, diagram, filename);
+      files.current.download(fmt, filename);
     } catch {
-      setError("Could not prepare the " + fmt.toUpperCase() + " diagram. Please try again.");
-    } finally {
-      exporting.current = false;
-      setBusy(false);
+      setError("Could not start the " + fmt.toUpperCase() + " download. Please try again.");
     }
+  };
+  const formatItem = (fmt) => {
+    const pending = !status[fmt] || status[fmt] === "pending";
+    const failed = status[fmt] === "failed";
+    const hint = pending ? "Preparing…" : failed ? "Failed. Retry" : CEGXCanPreview(fmt) ? "Opens in a new tab" : "Download only";
+    return CEGXh("button", { type: "button", key: fmt, role: "menuitem", tabIndex: -1, "aria-label": fmt.toUpperCase(), "aria-disabled": pending, "aria-describedby": hintId + fmt, "data-download": fmt, onClick: () => run(fmt) },
+      fmt.toUpperCase(), CEGXh("span", { id: hintId + fmt, className: "cegx-hint" + (failed ? " is-error" : ""), "aria-live": "polite" }, hint));
   };
   const steps = diagram.path.map((p) => p.screen.name).join(", then ");
   return CEGXh("div", { className: "cegx-modal" },
@@ -1463,12 +1498,10 @@ export const CEGXDiagramDialog = (props) => {
           CEGXh("button", { type: "button", onClick: () => setZoom(0) }, "Fit"),
           CEGXh("button", { type: "button", onClick: () => setZoom(1) }, "100%"),
           CEGXh("div", { className: "cegx-download", ref: downloadRef, onKeyDown: onDownloadKey },
-            CEGXh("button", { type: "button", className: "is-primary", ref: triggerRef, "aria-haspopup": "menu", "aria-expanded": expanded, "aria-disabled": busy, onClick: () => { if (!busy) setMenuIndex(expanded ? null : 0); } },
-              busy ? "Preparing…" : "Download", CEGXh("span", { "aria-hidden": "true" }, " ▾")),
+            CEGXh("button", { type: "button", className: "is-primary", ref: triggerRef, "aria-haspopup": "menu", "aria-expanded": expanded, onClick: () => setMenuIndex(expanded ? null : 0) },
+              "Download", CEGXh("span", { "aria-hidden": "true" }, " ▾")),
             expanded ? CEGXh("div", { className: "cegx-download-list" },
-              CEGXh("div", { id: hintId, className: "cegx-hint" }, "Opens in a new tab"),
-              CEGXh("div", { role: "menu", "aria-label": "Download format" }, formats.map((fmt) =>
-                CEGXh("button", { type: "button", key: fmt, role: "menuitem", tabIndex: -1, "aria-describedby": hintId, "data-download": fmt, onClick: () => run(fmt) }, fmt.toUpperCase())))) : null),
+              CEGXh("div", { role: "menu", "aria-label": "Download format" }, formats.map(formatItem))) : null),
           CEGXh("button", { type: "button", onClick: onClose, "aria-label": "Close diagram" }, "Close"))),
       error ? CEGXh("div", { className: "cegx-warn", role: "alert" }, error) : null,
       CEGXh("div", { className: "cegx-modal-body", ref: wrapRef, tabIndex: 0, "aria-label": "Diagram, scrollable" },
@@ -1905,14 +1938,15 @@ export const CEGXStyles = `
 .cegx .cegx-modal-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .cegx .cegx-modal-tools button{font:inherit;font-size:13.5px;min-height:36px;min-width:36px;padding:4px 10px;border:1px solid #767b8a;background:#fff;border-radius:6px;cursor:pointer;color:var(--ink);}
 .cegx .cegx-modal-tools button.is-primary{background:var(--tpp);border-color:var(--tpp);color:#fff;}
-.cegx .cegx-download{position:relative;width:124px;}
+.cegx .cegx-download{position:relative;width:144px;}
 .cegx .cegx-download button{width:100%;}
 .cegx .cegx-download button[aria-disabled="true"]{cursor:wait;}
 .cegx .cegx-download-list{position:absolute;z-index:1;top:calc(100% + 6px);inset-inline:0;max-height:calc(92vh - 156px);overflow:auto;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18);}
-.cegx .cegx-download-list .cegx-hint{text-align:center;font-size:12px;margin:0 0 6px;}
-.cegx .cegx-download-list button{min-height:44px;border:0;text-align:left;font-weight:600;}
+.cegx .cegx-download-list .cegx-hint{display:block;font-size:12px;font-weight:400;margin:0;}
+.cegx .cegx-download-list .cegx-hint.is-error{color:var(--red);}
+.cegx .cegx-download-list button{min-height:44px;padding:5px 2px;border:0;text-align:left;font-weight:600;line-height:1.3;}
 .cegx .cegx-download-list button:hover,.cegx .cegx-download-list button:focus-visible{background:#eceef3;}
-@media (max-height:380px){.cegx .cegx-download-list button{min-height:32px;}}
+@media (max-height:380px){.cegx .cegx-download-list button{min-height:32px;padding-block:2px;}}
 .cegx .cegx-zoom{min-width:48px;text-align:center;font-size:13px;}
 .cegx .cegx-modal-body{flex:1;overflow:auto;padding:12px;background:#eceef3;}
 .cegx .cegx-modal-body img{display:block;max-width:none;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);}
