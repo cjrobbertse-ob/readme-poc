@@ -62,9 +62,9 @@ Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to
 
 ### 4 Explain reconfirmation
 
-| Type                      | Classification | Checklist ref |
-| ------------------------- | -------------- | ------------- |
-| CEG Checklist Requirement | Recommended    | —             |
+| Type | Classification | Checklist ref |
+| --- | --- | --- |
+| CX Consideration | Recommended | — |
 
 The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP in order to use their service.
 
@@ -128,9 +128,9 @@ At standard account selection, keep the data summary collapsed by default and le
 
 ### 12 Explain the return to the provider
 
-| Type | Classification | Checklist ref |
-| --- | --- | --- |
-| CX Consideration | Recommended | — |
+| Type             | Classification | Checklist ref |
+| ---------------- | -------------- | ------------- |
+| CX Consideration | Recommended    | —             |
 
 Tell the customer that they are returning to the account information service provider. See [standard AIS roundel 9](/docs/account-information-consent#9-cx-consideration).
 
