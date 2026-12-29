@@ -24,13 +24,13 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 
 ## Stages
 
-| Stage | Party |
-| --- | --- |
-| Select provider | AISP |
-| Review request and consent | AISP |
-| Authenticate | ASPSP |
-| Select accounts | ASPSP |
-| Confirm outcome | AISP |
+| Stage                         | Party |
+| ----------------------------- | ----- |
+| Select ASPSP                  | AISP  |
+| Review Data Request & Consent | AISP  |
+| Authentication                | ASPSP |
+| Select Accounts & Proceed     | ASPSP |
+| Data Request Confirmation     | AISP  |
 
 ## Options
 
