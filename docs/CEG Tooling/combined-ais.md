@@ -84,7 +84,11 @@ The AISP **should** make the PSU aware on the inbound redirection screen that th
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 2, 13a |
 
-Ask which accounts the customer wants to share, not whether they want to give consent again. In the corporate journey, account selection depends on the customer's authority to share. Roundel 11 covers the collapsed data summary on the standard journey.
+ASPSPs **must** display the TPPs’ trading name/brand name (i.e. the Client Name in the software statement) to the PSU during authentication screens and on any Access Dashboards. They do not need to display the registered company name of the TPP even if it is different.
+
+If there is an Agent acting on behalf of the TPP, ASPSPs **must** also display the Agent company name (as captured in the ‘On behalf of’ field of the software statement) to the PSU. (Please note that ASPSPs can show the Agency/On Behalf field only in cases where this information has been provided by AISPs).
+
+For examples of what names should be displayed, please refer to **_AIS Access Dashboard & Revocation Examples_**. **_\[Note - need to add correct link before going live]_**
 
 ### 7 Confirm successful access
 
