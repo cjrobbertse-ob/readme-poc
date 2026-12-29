@@ -108,7 +108,7 @@ Tell the customer that their account provider received the request and that furt
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Help corporate customers find their account provider. See [corporate AIS roundel 1](/docs/ais-access-corporate-entities#1-cx-consideration).
+The AISP **should** ask the PSU to identify their ASPSP before requesting consent so that the consent request can be constructed in line with the ASPSP’s data capabilities (which the ASPSP **must** make available to all TPPs). ASPSP implementation guides, which are located on the Open Banking Developer Zone will have information about the ASPSP’s data capabilities. See [corporate AIS roundel 1](/docs/ais-access-corporate-entities#1-cx-consideration).
 
 ### 10 Identify the requester at the bank
 
