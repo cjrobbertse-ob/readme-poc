@@ -150,7 +150,12 @@ ASPSP **should** have an outbound redirection screen which indicates the status 
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 13a |
 
-Confirm that corporate access is complete only when the account information has been received. See [corporate AIS roundel 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement). The same source roundel covers the pending outcome (combined roundel 8), which does not confirm access.
+The AISP **must** confirm to the PSU:
+
+- The successful completion of the account information request
+- The request for access has been received by their ASPSP but is subject to further internal authorisation.
+
+See [corporate AIS roundel 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement). The same source roundel covers the pending outcome (combined roundel 8), which does not confirm access.
 
 ### 14 Confirm account selection and redirect to AISP
 
