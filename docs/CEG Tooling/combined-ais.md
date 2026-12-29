@@ -54,7 +54,11 @@ For examples of what names should be displayed, please refer to **_Consent Dashb
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 13b |
 
-Let the customer expand the data groups to review what the AISP is asking to access.
+The AISP **must** provide the PSU with a description of the data being requested using the structure and language recommended by OBL following customer research (see Data Cluster Structure & Language below) and ensure that this request is specific to only the information required for the provision of their account information service to the PSU.
+
+The AISP **must** present the data at a Data Cluster level and allow the PSU to expand the level of detail to show each Data Permission. The AISP **should** only present those data clusters relevant for the product type in question. Where the request is for multiple product types then the detail shown in the data cluster **should** explain to the customer the product types to which it applies or state that it is shared across multiple product types.
+
+Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to **_Effective use of redirection screens_** for relevant messaging.**_\[Note - need to add link before going live]_**.
 
 ### 4 Explain reconfirmation
 
