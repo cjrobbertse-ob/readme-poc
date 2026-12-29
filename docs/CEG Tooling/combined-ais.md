@@ -104,7 +104,12 @@ The AISP **should** confirm the successful completion of the account information
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 13a |
 
-Tell the customer that their account provider received the request and that further internal authorisation is needed. Do not say that the AISP has received the account information. This is [corporate AIS guidance item 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement), not the successful completion message.
+The AISP **must** confirm to the PSU:
+
+- The successful completion of the account information request
+- The request for access has been received by their ASPSP but is subject to further internal authorisation.
+
+&#x20;This is [corporate AIS guidance item 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement), not the successful completion message.
 
 ### 9 Find the account provider
 
