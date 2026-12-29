@@ -148,6 +148,16 @@ Tell the customer that they are returning to the account information service pro
 
 Confirm that corporate access is complete only when the account information has been received. See [corporate AIS roundel 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement). The same source roundel covers the pending outcome (combined roundel 8), which does not confirm access.
 
+### 14 Confirm account selection and redirect to AISP
+
+| Type                      | Classification | Checklist ref |
+| ------------------------- | -------------- | ------------- |
+| CEG Checklist Requirement | Required       | 2             |
+
+ASPSPs **must not** seek confirmation of the consent that has already been provided by the PSU to the AISP.
+
+Once the PSU has selected the account(s), refer to section **_Effective use of redirection screens_** for redirection messaging. **_\[Note - need to add link before going live]._**
+
 ## Source roundel coverage
 
 | Source | Published → Combined |
