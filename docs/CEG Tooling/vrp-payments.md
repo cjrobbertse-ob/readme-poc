@@ -167,7 +167,17 @@ Tell the customer that they are being transferred to the bank.
 | --- | --- | --- |
 | CEG Checklist Requirement | Conditional | 24 |
 
-Let the customer choose the debit account at the bank when the payment provider did not collect that choice.
+#### PSU payment Account Selection
+
+PISPs **must** provide PSUs at least one of the following options:
+
+- PISPs must allow PSUs to enter their payment Account Identification details in at least one of the ways specified in the OBL V3 Read/Write API Specifications (e.g. account number and sort code – with additional roll number if required, IBAN, PAN, Paym and other formats).Enter their Payer’s payment Account Identification details.
+- Select their Account Identification details (this assumes they have been saved previously).
+- Select their ASPSP in order to select their PSU payment Account from there later on in the journey.
+
+_Note 1: In some of the above cases, PISPs may also need PSUs to provide their ASPSP name so that PISPs can check whether ASPSPs will be able to match the account identifier to the underlying PSU payment account._
+
+_Note 2: The use of IBAN as an identification of the payer account for UK ASPSPs is not expected to be heavily used as account and sortcode are the main account identifiers used in the UK. IBAN however will be used by non UK ASPSPs implementing OBL standards and offering their services in the UK._
 
 ### 16 Allow review before biometrics
 
