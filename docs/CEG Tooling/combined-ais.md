@@ -106,7 +106,7 @@ The AISP **should** confirm the successful completion of the account information
 
 The AISP **must** confirm to the PSU:
 
-- The successful completion of the account information request
+- The successful completion of the account information request.
 - The request for access has been received by their ASPSP but is subject to further internal authorisation.
 
 &#x20;This is [corporate AIS guidance item 6](/docs/ais-access-corporate-entities#6-ceg-checklist-requirement), not the successful completion message.
