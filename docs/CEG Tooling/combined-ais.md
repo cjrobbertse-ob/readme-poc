@@ -116,7 +116,13 @@ Help corporate customers find their account provider. See [corporate AIS roundel
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 2 |
 
-Identify the AISP and any agent acting for it on the bank's authentication screen. Compare [standard AIS roundel 6](/docs/account-information-consent#6-ceg-checklist-requirement) and [corporate AIS roundel 5](/docs/ais-access-corporate-entities#5-ceg-checklist-requirement).
+ASPSPs **must** display the TPPs’ trading name/brand name (i.e. the Client Name in the software statement) to the PSU during authentication screens and on any Access Dashboards. They do not need to display the registered company name of the TPP even if it is different.
+
+If there is an Agent acting on behalf of the TPP, ASPSPs **must** also display the Agent company name (as captured in the ‘On behalf of’ field of the software statement) to the PSU. (Please note that ASPSPs can only show the Agency/On Behalf field only in cases where this information has been provided by AISPs).
+
+For examples of what names **should** be displayed, please refer to **_AIS Access Dashboard – Revocation (Examples)_**.**_\[Note - need to add link before going live]._**
+
+&#x20;Compare [standard AIS roundel 6](/docs/account-information-consent#6-ceg-checklist-requirement) and [corporate AIS roundel 5](/docs/ais-access-corporate-entities#5-ceg-checklist-requirement).
 
 ### 11 Keep the data summary collapsed
 
