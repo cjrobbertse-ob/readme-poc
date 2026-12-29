@@ -1737,7 +1737,7 @@ export const CEGJourneyExplorer = (props) => {
     CEGXh("p", { className: "cegx-sim" }, CEGXh("strong", null, "Illustrative journey with simulated data."), " Names, accounts and screens are examples only. They are not a real bank or provider and do not add to the requirements in the CEG."),
     CEGXh("div", { className: "cegx-toolbar", role: "group", "aria-label": "Choose a journey and scenario" },
       CEGXh("div", { className: "cegx-row" }, services.length ? serviceSelect : null, services.length ? journeySelect : null, deviceSwitch),
-      optionControls && optionControls.length ? CEGXh("div", { className: "cegx-row" }, optionControls) : null,
+      optionControls && optionControls.length ? CEGXh("div", { className: "cegx-options" }, optionControls) : null,
       journey ? CEGXh("div", { className: "cegx-row cegx-actions" },
         CEGXh("button", { type: "button", className: "cegx-btn is-secondary", onClick: goBack, disabled: !canBack, "aria-describedby": !canBack && screen && !screen.back ? uid + "-noback" : undefined }, "‹ Back"),
         CEGXh("button", { type: "button", className: "cegx-btn is-secondary", onClick: restart }, "Restart"),
@@ -1759,7 +1759,10 @@ export const CEGXStyles = `
 .cegx .cegx-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;}
 .cegx .cegx-field{display:flex;flex-direction:column;gap:3px;min-width:150px;}
 .cegx .cegx-field--wide{flex:1 1 300px;}
-.cegx .cegx-field--opt{flex:1 1 220px;max-width:420px;}
+.cegx .cegx-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 16px;min-width:0;}
+.cegx .cegx-options:not(:has(>:nth-child(3))){max-width:calc(2 * 420px + 16px);}
+.cegx .cegx-field--opt{display:grid;grid-template-columns:minmax(0,1fr);grid-row:span 3;grid-template-rows:subgrid;min-width:0;max-width:420px;overflow-wrap:anywhere;}
+.cegx .cegx-field--opt select{width:100%;min-width:0;}
 .cegx .cegx-field label,.cegx .cegx-seg legend{font-weight:600;font-size:13px;}
 .cegx select{font:inherit;font-size:14px;min-height:38px;padding:6px 8px;border:1px solid #767b8a;border-radius:6px;background:#fff;color:var(--ink);max-width:100%;}
 .cegx .cegx-hint{margin:2px 0 0;font-size:12.5px;color:var(--muted);}
@@ -1957,7 +1960,7 @@ export const CEGXStyles = `
 .cegx .cegx-matrix{margin:10px 0;}
 .cegx .cegx-matrix summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:32px;}
 @media (max-width:959px){.cegx .cegx-stagearea{grid-template-columns:1fr;}.cegx .cegx-panel{position:static;max-height:none;}.cegx .cegx-where{margin-left:0;width:100%;}}
-@media (max-width:520px){.cegx{font-size:14px;}.cegx .cegx-toolbar{padding:10px;}.cegx .cegx-field,.cegx .cegx-field--opt{min-width:100%;max-width:none;}.cegx .cegx-phone{border-width:6px;border-radius:22px;min-height:0;}.cegx .cegx-device{padding-left:30px;}.cegx .cegx-roundels{left:-40px;}.cegx .cegx-roundel{width:30px;height:30px;}.cegx .cegx-s-body{padding:12px 12px 18px;}.cegx .cegx-badge{margin-left:0;}.cegx .cegx-stages ol{min-width:0;}.cegx .cegx-stage{--stage-top:22px;font-size:10.5px;padding:var(--stage-top) 2px 6px;line-height:1.3;}.cegx .cegx-stage-party{font-size:9.5px;}}
+@media (max-width:520px){.cegx{font-size:14px;}.cegx .cegx-toolbar{padding:10px;grid-template-columns:minmax(0,1fr);}.cegx .cegx-options{grid-template-columns:minmax(0,1fr);}.cegx .cegx-field{min-width:100%;max-width:none;}.cegx .cegx-phone{border-width:6px;border-radius:22px;min-height:0;}.cegx .cegx-device{padding-left:30px;}.cegx .cegx-roundels{left:-40px;}.cegx .cegx-roundel{width:30px;height:30px;}.cegx .cegx-s-body{padding:12px 12px 18px;}.cegx .cegx-badge{margin-left:0;}.cegx .cegx-stages ol{min-width:0;}.cegx .cegx-stage{--stage-top:22px;font-size:10.5px;padding:var(--stage-top) 2px 6px;line-height:1.3;}.cegx .cegx-stage-party{font-size:9.5px;}}
 @media print{.cegx .cegx-toolbar,.cegx .cegx-panel{display:none;}}
 `;
 
