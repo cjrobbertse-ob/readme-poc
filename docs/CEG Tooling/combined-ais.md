@@ -130,7 +130,7 @@ For examples of what names **should** be displayed, please refer to **_AIS Acces
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-At standard account selection, keep the data summary collapsed by default and let customers expand it. See [standard AIS roundel 7](/docs/account-information-consent#7-cx-consideration).
+If the ASPSP provides an option for the PSU to view the data they have consented to share with the AISP as supplementary information, this **must** be done using the structure and language recommended by OBL following customer research (see Data Cluster Structure & Language below). Display of such information **must** not be provided to the PSU as a default. See [standard AIS roundel 7](/docs/account-information-consent#7-cx-consideration).
 
 ### 12 Explain the return to the provider
 
