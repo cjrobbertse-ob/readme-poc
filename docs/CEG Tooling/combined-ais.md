@@ -92,7 +92,7 @@ Ask which accounts the customer wants to share, not whether they want to give co
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Confirm successful access only when the AISP has received the information. See [standard AIS roundel 10](/docs/account-information-consent#10-cx-consideration).
+The AISP **should** confirm the successful completion of the account information request to the PSU.. See [standard AIS roundel 10](/docs/account-information-consent#10-cx-consideration).
 
 ### 8 Show pending corporate authorisation
 
