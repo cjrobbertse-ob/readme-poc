@@ -28,7 +28,7 @@ These markers are local to the combined simulator. The source coverage table bel
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8 |
 
-Let the customer identify their account provider before they give consent. This roundel marks the standard provider list; roundel 9 covers corporate provider search.
+AISPs must ask the PSU to identify their ASPSP before requesting consent so that the consent request can be constructed in line with the ASPSP’s data capabilities (which the ASPSP must make available to all TPPs). ASPSP Implementation guides, which are located on the Open Banking Developer Zone will have information about the ASPSP’s data capabilities. This roundel marks the standard provider list; roundel 9 covers corporate provider search.
 
 ### 2 Explain the request
 
