@@ -62,9 +62,9 @@ Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to
 
 ### 4 Explain reconfirmation
 
-| Type | Classification | Checklist ref |
-| --- | --- | --- |
-| CX Consideration | Recommended | — |
+| Type                      | Classification | Checklist ref |
+| ------------------------- | -------------- | ------------- |
+| CEG Checklist Requirement | Recommended    | —             |
 
 The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP in order to use their service.
 
@@ -76,7 +76,7 @@ The AISP **should** also inform the PSU that they no longer are required to re-a
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer where they are going to authenticate. Roundel 10 covers identifying the AISP and any agent on the bank screen.
+The AISP **should** make the PSU aware on the inbound redirection screen that they will be taken to their ASPSP for authentication for account access.
 
 ### 6 Select accounts at the bank
 
