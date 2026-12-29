@@ -138,7 +138,7 @@ If the ASPSP provides an option for the PSU to view the data they have consented
 | ---------------- | -------------- | ------------- |
 | CX Consideration | Recommended    | —             |
 
-Tell the customer that they are returning to the account information service provider. See [standard AIS roundel 9](/docs/account-information-consent#9-cx-consideration).
+ASPSP **should** have an outbound redirection screen which indicates the status of the request and informs the PSU that they will be automatically taken back to the AISP.. See [standard AIS roundel 9](/docs/account-information-consent#9-cx-consideration).
 
 ### 13 Confirm successful corporate access
 
