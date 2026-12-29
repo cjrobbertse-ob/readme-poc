@@ -28,7 +28,7 @@ These markers are local to the combined simulator. The source coverage table bel
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8 |
 
-AISPs must ask the PSU to identify their ASPSP before requesting consent so that the consent request can be constructed in line with the ASPSP’s data capabilities (which the ASPSP must make available to all TPPs). ASPSP Implementation guides, which are located on the Open Banking Developer Zone will have information about the ASPSP’s data capabilities. This roundel marks the standard provider list; roundel 9 covers corporate provider search.
+AISPs **must** ask the PSU to identify their ASPSP before requesting consent so that the consent request can be constructed in line with the ASPSP’s data capabilities (which the ASPSP must make available to all TPPs). ASPSP Implementation guides, which are located on the Open Banking Developer Zone will have information about the ASPSP’s data capabilities. This roundel marks the standard provider list; roundel 9 covers corporate provider search.
 
 ### 2 Explain the request
 
@@ -36,7 +36,17 @@ AISPs must ask the PSU to identify their ASPSP before requesting consent so that
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 12 (standard); 8, 12 (corporate) |
 
-Explain why the AISP wants access, the benefit to the customer and what they are agreeing to. Identify the AISP and any agent acting for it.
+AISPs **must** provide PSUs with sufficient information to enable PSUs to make an informed decision, for example, detail the purpose for which the data will be used (including whether any other parties will have access to the information) the period over which it has been requested and when the consent for the account information will expire (consent could be on-going or one-off).
+
+AISPs **must** display the company’s trading name/brand name (i.e. the Client Name) to the PSU during the setup and revocation of consent. If the AISP is only trading with its registered company name then it **must** display that name to the PSU.
+
+If the AISP is not the customer-facing entity and there is an Agent who is acting on behalf of the AISP, then the Agent **must** make the PSU aware that they are acting as an agent on behalf of the AISP and **must** also, display the AISP’s full trading name/brand name or registered company name whichever is the customer-facing brand of the AISP.
+
+AISPs **must** also populate the Agent company name in the ‘On behalf of’ field of the software statement, in order to inform the ASPSP about the agency relationship and allow the ASPSP to be able to display this information to the PSU (please refer to item #5). Only in instances where there is an Agent acting on behalf of the AISP, the ‘On Behalf of’ name **must** be displayed to the PSU. AISPs **must not** populate the ‘ On behalf of’ field with the details of their TSP.
+
+The customer-facing entity **must** provide PSUs with sufficient information to enable them to make an informed decision. For example, detail the purpose for which the data will be used (including whether any other parties will have access to the information), the period over which it has been requested and when the consent for the account information will expire (consent could be ongoing or one-off).
+
+For examples of what names should be displayed, please refer to **_Consent Dashboard & Revocation Examples \[Note - need to add link before going live]_**.
 
 ### 3 Show the requested data
 
