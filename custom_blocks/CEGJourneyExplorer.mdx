@@ -1089,24 +1089,12 @@ export const CEGXDiagramBlob = async (format, diagram, drawing) => {
   return CEGXPdfFromJpeg(bytes, canvas.width, canvas.height, pageW);
 };
 
-export const CEGXCanPreview = (format) => format !== "pdf" || navigator.pdfViewerEnabled === true;
-
 export const CEGXExport = (url, format, filename) => {
-  // Keep both clicks out of document-level link routing and inside the user's activation.
+  // A detached link keeps the download out of the host's document-level link routing.
   const download = document.createElement("a");
   download.href = url;
   download.download = filename + "." + format;
   download.click();
-  if (!CEGXCanPreview(format)) return;
-  try {
-    const preview = document.createElement("a");
-    preview.href = url;
-    preview.target = "_blank";
-    preview.rel = "noopener noreferrer";
-    preview.click();
-  } catch (error) {
-    console.warn("The browser could not open the diagram preview.", error);
-  }
 };
 
 export const CEGXDiagramFiles = (diagram, onChange) => {
@@ -1139,7 +1127,7 @@ export const CEGXDiagramFiles = (diagram, onChange) => {
   };
   const dispose = () => {
     disposed = true;
-    // At most one URL per selected format. Give native viewers time to load after dismissal.
+    // At most one URL per selected format. Give in-progress downloads time to read it after dismissal.
     const used = Object.values(urls);
     if (used.length) setTimeout(() => used.forEach((url) => URL.revokeObjectURL(url)), 5 * 60 * 1000);
   };
@@ -1481,7 +1469,7 @@ export const CEGXDiagramDialog = (props) => {
   const formatItem = (fmt) => {
     const pending = !status[fmt] || status[fmt] === "pending";
     const failed = status[fmt] === "failed";
-    const hint = pending ? "Preparing…" : failed ? "Failed. Retry" : CEGXCanPreview(fmt) ? "Opens in a new tab" : "Download only";
+    const hint = pending ? "Preparing…" : failed ? "Failed. Retry" : "";
     return CEGXh("button", { type: "button", key: fmt, role: "menuitem", tabIndex: -1, "aria-label": fmt.toUpperCase(), "aria-disabled": pending, "aria-describedby": hintId + fmt, "data-download": fmt, onClick: () => run(fmt) },
       fmt.toUpperCase(), CEGXh("span", { id: hintId + fmt, className: "cegx-hint" + (failed ? " is-error" : ""), "aria-live": "polite" }, hint));
   };
