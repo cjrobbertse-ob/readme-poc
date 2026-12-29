@@ -251,15 +251,15 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Outcome | Partial |
 | Outcome summary | The request is awaiting further corporate authorisation. No account information has been shared. |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Progress | Consent (done); Authenticate (done); Complete (current) | | |
-| Title | Request received | 8 | |
-| Pending icon | | | |
-| Text | [ASPSP] has received your request to share account information with [TPP name]. | | |
-| Notice | Your organisation needs to authorise this request before we can access your account information. We'll let you know when this is done. | | |
-| Logo | [ASPSP] | | |
-| Button | Start again | | Restart |
+| Element      | Text                                                                                                                                   | Roundel | Goes to | Show when                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------- | ------------------------------- |
+| Progress     | Consent (done); Authenticate (done); Complete (current)                                                                                |         |         |                                 |
+| Title        | Request received                                                                                                                       | 8       |         | Variant is Corporate AIS access |
+| Pending icon |                                                                                                                                        |         |         |                                 |
+| Text         | \[ASPSP] has received your request to share account information with \[TPP name].                                                      |         |         |                                 |
+| Notice       | Your organisation needs to authorise this request before we can access your account information. We'll let you know when this is done. |         |         |                                 |
+| Logo         | \[ASPSP]                                                                                                                               |         |         |                                 |
+| Button       | Start again                                                                                                                            |         | Restart |                                 |
 
 ## Screen: Authentication failed
 
