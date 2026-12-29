@@ -99,13 +99,13 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Button       | Review sweeping consent                                                                                                     |         | Review consent | Variant is Sweeping access                                    |
 | Button       | Review consent                                                                                                              |         | Review consent | Variant is Delegated SCA                                      |
 
-## Screen: Review consent
+## Screen: VRP Consent Setup Information with Consent Parameters & Confirm
 
-| Setting | Value |
-| --- | --- |
-| Party | PISP |
-| Stage | Set up consent |
-| Source | Illustrative variation |
+| Setting | Value                                                           |
+| ------- | --------------------------------------------------------------- |
+| Party   | PISP                                                            |
+| Stage   | VRP Consent Setup Information with Consent Parameters & Confirm |
+| Source  | Illustrative variation                                          |
 
 | Element  | Text                                                                                                                          | Roundel | Goes to          | Show when                                                     |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------- | ------------------------------------------------------------- |
