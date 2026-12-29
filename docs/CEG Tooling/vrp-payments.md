@@ -34,7 +34,28 @@ The following roundel numbers are local to the combined simulator. Use the origi
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 22, 22a |
 
-Let the customer set or edit the parameters that apply to the consent. The simulator uses fixed sample values to make the journeys comparable.
+PISPs **must either** allow PSUs to specify consent parameters **or** pre-populate them for the PSUs enabling the PSU to amend any of them as required.
+
+The PSU can be treated as having given explicit consent for each VRP Payment under a VRP Consent, provided that:
+
+- the payee is fixed;
+- although the amount cannot be fixed in advance, there are clear parameters around the permitted value, such as maximum individual payment amount, maximum total value in a month or year etc.
+
+**Standardised Set of Consent Parameters**\[1]
+
+- Payee Account Name.
+- Payee Account Identification details (e.g. account number and sort code or additionally roll number or full IBAN).
+- Maximum amount per payment and Currency (GBP for UK implementations).
+- Maximum amount per time window\*.
+- Expiry Date (Ongoing or a Specific Date).
+
+Any supplementary information required which the ASPSP has published as required and is specific to that ASPSP.
+
+\*time window – Day/Week/Fortnight/Month/Half Year/Year
+
+Note: Max amount per time window can be aligned to start from the date of consent creation or lined up with a calendar period.
+
+If the max amount per time window is aligned to the calendar period, the calculation of the limit is pro-rated in the first period to the remaining number of days. For example, refer to the link in the API specifications section below.
 
 ### 2 Debit account selection
 
