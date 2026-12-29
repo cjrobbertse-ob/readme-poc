@@ -167,7 +167,7 @@ Tell the customer that they are being transferred to the bank.
 | --- | --- | --- |
 | CEG Checklist Requirement | Conditional | 24 |
 
-#### PSU payment Account Selection
+PSU payment Account Selection
 
 PISPs **must** provide PSUs at least one of the following options:
 
