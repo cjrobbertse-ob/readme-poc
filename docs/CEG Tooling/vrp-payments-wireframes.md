@@ -109,7 +109,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Element  | Text                                                                                                                          | Roundel | Goes to          | Show when                                                     |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------- | ------------------------------------------------------------- |
-| Title    | Review your variable recurring payment consent                                                                                | 3       |                  | Variant is not Sweeping access                                |
+| Title    | Review your variable recurring payment consent                                                                                | 3       |                  | Variant is Delegated SCA                                      |
 | Title    | Review your sweeping consent                                                                                                  | 3       |                  | Variant is Sweeping access                                    |
 | Title    | Setup Variable Recurring Payment                                                                                              | 3       |                  | Variant is SCA exemption                                      |
 | Text     | We need your permission to setup a Variable Recurring Payment (VRP) with \[YOUR ASPSP] within  the payment rules below:       |         |                  | Variant is SCA exemption                                      |
