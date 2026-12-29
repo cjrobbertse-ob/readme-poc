@@ -19,12 +19,12 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 ## Stages
 
-| Stage | Party |
-| --- | --- |
-| Set up consent | PISP |
-| Authenticate consent | ASPSP |
-| Attempt payment | PISP |
-| Show result | PISP |
+| Stage                                                           | Party |
+| --------------------------------------------------------------- | ----- |
+| Enter Account Details                                           | PISP  |
+| VRP Consent Setup Information with Consent Parameters & Confirm | ASPSP |
+| Authentication                                                  | PISP  |
+| VRP Consent Setup Successful                                    | PISP  |
 
 ## Options
 
