@@ -66,7 +66,9 @@ Once PSU has consented, the PSU will be directed to their ASPSP. Please refer to
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Explain 90-day reconfirmation with the AISP separately from initial consent and routine bank re-authentication.
+The AISP **should** make the PSU aware that every 90 days the PSU need to reconfirm their consent to the AISP in order to use their service.
+
+The AISP **should** also inform the PSU that they no longer are required to re-authenticate with their bank unless there are permitted circumstances.
 
 ### 5 Explain the redirect to the bank
 
