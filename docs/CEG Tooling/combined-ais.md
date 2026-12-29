@@ -120,7 +120,7 @@ ASPSPs **must** display the TPPs’ trading name/brand name (i.e. the Client Nam
 
 If there is an Agent acting on behalf of the TPP, ASPSPs **must** also display the Agent company name (as captured in the ‘On behalf of’ field of the software statement) to the PSU. (Please note that ASPSPs can only show the Agency/On Behalf field only in cases where this information has been provided by AISPs).
 
-For examples of what names **should** be displayed, please refer to **_AIS Access Dashboard – Revocation (Examples)_**.**_\[Note - need to add link before going live]._**
+For examples of what names **should** be displayed, please refer to **_AIS Access Dashboard – Revocation (Examples).\[Note - need to add link before going live]._**
 
 &#x20;Compare [standard AIS roundel 6](/docs/account-information-consent#6-ceg-checklist-requirement) and [corporate AIS roundel 5](/docs/ais-access-corporate-entities#5-ceg-checklist-requirement).
 
