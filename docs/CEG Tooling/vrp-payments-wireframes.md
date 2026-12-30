@@ -96,8 +96,8 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row     | Debit account — choose at \[ASPSP]                                                                                          | 2       |                                                                 | Account selection is At bank and Variant is SCA exemption     |
 | Data row     | Debit account — Choose at \[ASPSP]                                                                                          | 2       |                                                                 | Account selection is At bank and Variant is not SCA exemption |
 | Button       | Review VRP consent                                                                                                          |         | VRP Consent Setup Information with Consent Parameters & Confirm | Variant is SCA exemption                                      |
-| Button       | Review sweeping consent                                                                                                     |         | Review consent                                                  | Variant is Sweeping access                                    |
-| Button       | Review consent                                                                                                              |         | Review consent                                                  | Variant is Delegated SCA                                      |
+| Button       | Review sweeping consent                                                                                                     |         | VRP Consent Setup Information with Consent Parameters & Confirm | Variant is Sweeping access                                    |
+| Button       | Review consent                                                                                                              |         | VRP Consent Setup Information with Consent Parameters & Confirm | Variant is Delegated SCA                                      |
 
 ## Screen: VRP Consent Setup Information with Consent Parameters & Confirm
 
