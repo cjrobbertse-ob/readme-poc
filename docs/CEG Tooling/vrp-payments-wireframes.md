@@ -137,7 +137,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row         | Debit account — Choose at \[ASPSP]                                                                                            |         |                  | Account selection is At bank and Variant is not SCA exemption |
 | Link             | Terms                                                                                                                         | 12      | Sample terms     |                                                               |
 | Text             | We will securely transfer you to \[YOUR ASPSP] to authenticate.                                                               | 13      |                  |                                                               |
-| Secondary button | Back                                                                                                                          |         |                  |                                                               |
+| Secondary button | Back                                                                                                                          |         | Back             |                                                               |
 | Button           | I Allow                                                                                                                       |         | Redirect to bank |                                                               |
 
 ## Screen: Sample terms
