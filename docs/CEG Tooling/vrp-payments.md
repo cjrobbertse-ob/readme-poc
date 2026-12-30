@@ -87,7 +87,11 @@ PISPs **must** also, populate the customer-facing service provider company name 
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 28a, 28b, 28e |
 
-Show the consent parameters at the bank, including the applicable periodic limits.
+Additional Parameters
+
+ASPSPs must allow PSUs to select the payment account to complete the VRP setup only if the PSU has not provided it to the PISP in item 1.
+
+It is up to ASPSP to consider relevant obligations relating to the FCA’s High Cost Credit Review: Overdrafts consultation paper and policy statement (CP18/42) & (PS19/16)”.
 
 ### 5 Setup authentication
 
