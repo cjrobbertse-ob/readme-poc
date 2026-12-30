@@ -151,7 +151,9 @@ Show the parameters that apply to the selected variant before asking the custome
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8f |
 
-Let the customer open the terms and return to the consent review before agreeing.
+Terms
+
+PISPs **must** enable the PSUs to view their Terms on the consent screen.
 
 ### 13 Explain the next step
 
