@@ -109,7 +109,11 @@ The ASPSP authentication **must** have no more than the number of steps that the
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 26a |
 
-Show the consent setup confirmation information returned by the bank. Do not imply that any payment has been initiated.
+PISP Confirmation
+
+PISPs **must** display the information received from the ASPSP. This information **may** include:
+
+- The unique identifier assigned to the VRP setup by ASPSPs.
 
 ### 7 Consent checks
 
