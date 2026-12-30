@@ -26,6 +26,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Authentication                                                  | ASPSP |
 | VRP Consent Setup Successful                                    | PISP  |
 | Attempt payment                                                 | PISP  |
+| Show result                                                     | PISP  |
 
 ## Options
 
