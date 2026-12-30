@@ -208,7 +208,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Account Number — 13578642                                                                                                     |         |                      | Variant is SCA exemption   |
 | Data row | Reference — DF134579012                                                                                                       |         |                      | Variant is SCA exemption   |
 | Data row | Debit account — ending 1234                                                                                                   |         |                      | Variant is Delegated SCA   |
-| Text     | Payment rules                                                                                                                 |         |                      | Variant is SCA exemption   |
+| Text     | Payment rules                                                                                                                 | 24      |                      | Variant is SCA exemption   |
 | Data row | Max per MONTH — £1,000                                                                                                        |         |                      | Variant is SCA exemption   |
 | Data row | Max per Payment — £200                                                                                                        |         |                      | Variant is SCA exemption   |
 | Data row | Expiry Date — 24 September 2028                                                                                               |         |                      | Variant is SCA exemption   |
