@@ -21,7 +21,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 | Stage                                                           | Party |
 | --------------------------------------------------------------- | ----- |
-| Setup Consent                                                   | PISP  |
+| Enter Account Details                                           | PISP  |
 | VRP Consent Setup Information with Consent Parameters & Confirm | PISP  |
 | Authentication                                                  | ASPSP |
 | VRP Consent Setup Successful                                    | PISP  |
@@ -58,12 +58,12 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 ## Screen: Configure consent
 
-| Setting | Value |
-| --- | --- |
-| Party | PISP |
-| Stage | Set up consent |
-| Source | Illustrative variation |
-| Back allowed | No |
+| Setting      | Value                  |
+| ------------ | ---------------------- |
+| Party        | PISP                   |
+| Stage        | Enter Account Details  |
+| Source       | Illustrative variation |
+| Back allowed | No                     |
 
 | Element      | Text                                                                                                                        | Roundel | Goes to        | Show when                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------- | -------------- | ------------------------------------------------------------- |
