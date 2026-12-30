@@ -251,7 +251,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Setting | Value |
 | --- | --- |
 | Party | Redirect |
-| Stage | Attempt payment |
+| Stage | VRP Consent Setup Successful |
 | Source | Illustrative variation |
 | Back allowed | No |
 
