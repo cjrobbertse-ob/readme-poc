@@ -7,13 +7,14 @@ Check that each scenario in the combined VRP simulator reaches the same outcome 
 
 1. Open the [combined simulator](/docs/interactive-vrp-payments) and the matching original in separate tabs: [SCA exemption](/docs/validate-vrp-payments-with-an-sca-exemption), [Sweeping access](/docs/validate-vrp-payments-under-sweeping-access), or [Delegated SCA](/docs/validate-vrp-payments-with-delegated-sca).
 2. Try both account-selection routes for SCA exemption and sweeping access. For delegated SCA, confirm that only **At bank** is available. For every route, check that the bank authenticates consent and that setup initiates no payment.
-3. Run each scenario below. Select **Restart** after changing options and repeat in both device views.
+3. For **SCA exemption**, check that **Review at bank** shows one debit account, a GBP 200.00 per-payment limit, a GBP 1,000.00 monthly limit and an expiry date of 24 September 2028.
+4. Run each scenario below. Select **Restart** after changing options and repeat in both device views.
 
 | Variant | Scenario | Expected result |
 | --- | --- | --- |
 | SCA exemption | Eligible payment | The bank applies an available exemption and accepts initiation of GBP 25.00. |
-| SCA exemption | Above per-payment limit | The bank rejects GBP 40.00 against a GBP 30.00 limit. |
-| SCA exemption | Above cumulative limit | The bank rejects a resulting GBP 110.00 monthly total against a GBP 100.00 limit. |
+| SCA exemption | Above per-payment limit | The bank rejects GBP 210.00 against a GBP 200.00 limit. |
+| SCA exemption | Above cumulative limit | GBP 985.00 already paid plus GBP 25.00 would total GBP 1,010.00. The bank rejects the payment because the total exceeds the GBP 1,000.00 monthly limit. |
 | SCA exemption | Consent revoked | The bank rejects the payment because consent was revoked. |
 | SCA exemption | Bank requires SCA | The unattended attempt does not initiate. |
 | Sweeping access | Within prorated limit | GBP 5.00 already swept plus GBP 8.00 totals GBP 13.00 against the GBP 17.00 October cap. The bank accepts initiation. |
