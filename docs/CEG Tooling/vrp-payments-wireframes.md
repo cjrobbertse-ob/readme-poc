@@ -155,7 +155,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Text | [TPP name] can initiate payments only to the fixed payee and within the agreed limits. You can revoke this consent. These terms are part of the simulation. | | | Variant is SCA exemption |
 | Text | [TPP name] can initiate transfers only to the agreed destination and within the consent limits. You can revoke consent at your bank. | | | Variant is Sweeping access |
 | Text | Each payment requires separate authentication and must be within the consent limits. You can revoke consent at your bank. | | | Variant is Delegated SCA |
-| Button | Return to consent | | Review consent | |
+| Button | Return to consent | | Back | |
 
 ## Screen: Redirect to bank
 
