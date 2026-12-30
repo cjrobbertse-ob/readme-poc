@@ -142,11 +142,17 @@ Explain why the customer needs to authenticate again and what will happen at the
 
 ### 16 Identify the payment account at the issuer
 
-| Type | Classification | Checklist ref |
-| --- | --- | --- |
-| CEG Checklist Requirement | Required | See source roundel 1 |
+| Type                      | Classification | Checklist ref |
+| ------------------------- | -------------- | ------------- |
+| CEG Checklist Requirement | Required       | 34            |
 
-Let the customer identify the payment account using at least one supported identifier format, such as sort code and account number. The simulator shows the published example's name, sort code and account number as read-only values. It does not collect or validate account details. See [published consent setup roundel 1](/docs/consent-for-confirmation-of-funds#1-ceg-checklist-requirement) for the requirement and its checklist cross-reference.
+**Minimum Set of Parameters** CBPIIs **must** allow PSUs to enter their payment Account Identification details in at least one of the ways specified in the OBL V3 Read/Write API Specifications (e.g. account number and sort code – with additional roll number if required, IBAN, PAN, and other formats).
+
+_Note 1: In some of the above cases, CBPIIs&#x20;_**_may_**_&#x20;also need PSUs to provide their ASPSP name so that CBPIIs can check whether ASPSPs will be able to match the account identifier to the underlying PSU payment account._
+
+CBPIIs **could** also choose to allow PSUs to enter their payment account name.
+
+_Note 2: The use of IBAN as an identification of the payer account for UK ASPSPs is not expected to be heavily used as account and sortcode are the main account identifiers used in the UK. IBAN however will be used by non UK ASPSPs implementing OBL standards and offering their services in the UK._
 
 ## Source roundel coverage
 
