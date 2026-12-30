@@ -201,8 +201,19 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Title    | Review your sweeping consent                                                                                                  | 4       |                      | Variant is Sweeping access     |
 | Title    | Review your consent                                                                                                           | 4       |                      | Variant is Delegated SCA       |
 | Text     | \[TPP NAME] needs your permission to make payment(s) from your account within the payment rules below:                        |         |                      | Variant is SCA exemption       |
-| Data row | Fixed payee — Example Energy                                                                                                  |         |                      | Variant is SCA exemption       |
+| Text     | **Who you're paying**                                                                                                         |         |                      | Variant is SCA exemption       |
+| Data row | Payee Name — Example Energy                                                                                                   |         |                      | Variant is SCA exemption       |
+| Data row | Payee Bank — ASPSP 2                                                                                                          |         |                      | Variant is SCA exemption       |
+| Data row | Sort Code — 98-76-54                                                                                                          |         |                      | Variant is SCA exemption       |
+| Data row | Account Number — 13578642                                                                                                     |         |                      | Variant is SCA exemption       |
+| Data row | Reference — DF134579012                                                                                                       |         |                      | Variant is SCA exemption       |
 | Data row | Debit account — ending 1234                                                                                                   |         |                      | Variant is not Sweeping access |
+| Text     | **Payment rules**                                                                                                             |         |                      | Variant is SCA exemption       |
+| Data row | Max per MONTH — £1,000                                                                                                        |         |                      | Variant is SCA exemption       |
+| Data row | Max per Payment — £200                                                                                                        |         |                      | Variant is SCA exemption       |
+| Data row | Expiry Date — 24 September 2028                                                                                               |         |                      | Variant is SCA exemption       |
+| Text     | **From account**                                                                                                              |         |                      | Variant is SCA exemption       |
+| Data Row | Debit account — \[ASPSP] current account ending 1234                                                                          |         |                      |                                |
 | Data row | Debit and destination accounts — Current account ending 1234 to savings account ending 5678                                   |         |                      | Variant is Sweeping access     |
 | Data row | Maximum per payment — GBP 30.00                                                                                               |         |                      | Variant is not Sweeping access |
 | Data row | Maximum per payment — GBP 15.00                                                                                               |         |                      | Variant is Sweeping access     |
@@ -213,10 +224,10 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Start and duration — From 15 October 2027 until revoked                                                                       |         |                      | Variant is Sweeping access     |
 | Data row | Duration — Until 31 December 2027                                                                                             |         |                      | Variant is Delegated SCA       |
 | Text     | In this example, we’ll add your savings account to Trusted Beneficiaries for eligible sweeps.                                 | 17      |                      | Variant is Sweeping access     |
-| Text     | Review the rules before starting authentication.                                                                              |         |                      | Variant is SCA exemption       |
+| Text     | We will add Example Energy to your list of payees                                                                             |         |                      | Variant is SCA exemption       |
 | Text     | Review these details before starting authentication.                                                                          |         |                      | Variant is Sweeping access     |
 | Text     | Review the details before starting authentication.                                                                            |         |                      | Variant is Delegated SCA       |
-| Button   | Continue to authentication                                                                                                    | 16      | Authenticate consent |                                |
+| Button   | Authenticate to setup                                                                                                         | 16      | Authenticate consent |                                |
 
 ## Screen: Authenticate consent
 
