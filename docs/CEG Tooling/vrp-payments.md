@@ -219,7 +219,7 @@ Explain when the bank adds the destination to Trusted Beneficiaries. This applie
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer that they are returning to the payment provider after authenticating consent.
+Generic ASPSP to PISP redirection screen and message. Please refer to section **_Effective use of redirection screens._**
 
 ### 19 Support Confirmation of Funds before initiation
 
