@@ -26,7 +26,14 @@ Markers below are local to this simulator. Use the original pages for the publis
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8, 32 |
 
-Explain who will request checks, why, for which account and for how long. Keep manually entered details visible for verification and mask an identifier if the customer selected a saved account. Explain how to revoke permission. For restoration, show the original masked account and applicable duration.
+**PSU Consent to CBPII** CBPIIs **must** provide PSUs sufficient information to enable them to make an informed decision about whether to consent to the CBPII making CoF requests to their ASPSP accounts. For example, the CBPII **should** provide details on the purpose for which the funds checks will be used (including whether any other parties will have access to the information) and clear and reassuring messages about what information will be made available from the ASPSPs. This **should** include information such as the following:
+
+- Prior to making Confirmation of funds requests to their ASPSPs, CBPIIs **must** have been given explicit consent by PSUs.
+- CBPIIs will only received a ‘yes/no’ answer about the availability of funds at PSUs’ account, sufficient to cover a specific amount of a CBPII transaction.
+- The Confirmation of Funds Response will not be stored by CBPIIs.
+- Confirmation received by CBPIIs cannot be used for any other purpose than the execution of the transaction for which the request is made.
+- The period over which CoF consent is requested and the reasons why.
+- How PSUs will be able to revoke their consent through the CBPII environment.
 
 ### 2 Authenticate at the account provider
 
