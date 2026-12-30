@@ -217,7 +217,6 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Debit and destination accounts — Current account ending 1234 to savings account ending 5678                                   |         |                      | Variant is Sweeping access     |
 | Data row | Maximum per payment — GBP 30.00                                                                                               |         |                      | Variant is not Sweeping access |
 | Data row | Maximum per payment — GBP 15.00                                                                                               |         |                      | Variant is Sweeping access     |
-| Data row | Cumulative limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year                                            |         |                      | Variant is SCA exemption       |
 | Data row | Cumulative limits — GBP 17.00 for the first partial month, then GBP 31.00 per full month; GBP 100.00 per consent-aligned year | 22      |                      | Variant is Sweeping access     |
 | Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year                                              |         |                      | Variant is Delegated SCA       |
 | Data row | Duration — Ongoing until revoked                                                                                              |         |                      | Variant is SCA exemption       |
