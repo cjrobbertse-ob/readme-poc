@@ -147,7 +147,13 @@ Require strong customer authentication (SCA) for the later payment while the cus
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 25, 26 |
 
-Show the bank's initiation result and the details of an accepted initiation. Do not imply execution or settlement.
+PISPs **must** provide messaging to inform PSUs that VRP payment has been successfully initiated with their ASPSP.
+
+PISPs **must** provide the PSU with all information related to the VRP payment after the payment has been successfully initiated.
+
+The PISP **should** provide the PSU with a notification for a failed payment initiation.
+
+Note: PISPs **may** notify the PSU before initiating each VRP payment.
 
 ### 11 Display consent parameters
 
