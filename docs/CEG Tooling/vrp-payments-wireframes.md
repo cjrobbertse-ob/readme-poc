@@ -288,24 +288,24 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Stage | Attempt payment |
 | Source | Illustrative variation |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Simulate the PISP’s later payment attempt | | | Variant is SCA exemption |
-| Title | Simulate a sweep during October | | | Variant is Sweeping access |
-| Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
-| Data row | Destination — Your savings account ending 5678 | | | Variant is Sweeping access |
-| Data row | Amount — GBP 25.00 | | | Variant is SCA exemption and Scenario is Eligible payment or Bank requires SCA |
-| Data row | Amount — GBP 210.00 | | | Variant is SCA exemption and Scenario is Above per-payment limit |
-| Data row | Amount — GBP 25.00; already paid this calendar month: GBP 985.00 | | | Variant is SCA exemption and Scenario is Above cumulative limit |
-| Data row | Amount — GBP 25.00; consent revoked since setup | | | Variant is SCA exemption and Scenario is Consent revoked |
-| Data row | Amount — GBP 8.00 | | | Variant is Sweeping access and Scenario is Within prorated limit or Bank requires SCA |
-| Data row | Amount — GBP 14.00 | | | Variant is Sweeping access and Scenario is Above prorated limit |
-| Data row | Amount — GBP 8.00; consent revoked at the bank | | | Variant is Sweeping access and Scenario is Consent revoked |
-| Data row | Already swept this calendar month — GBP 5.00 of GBP 17.00 | | | Variant is Sweeping access |
-| Text | The PISP can request a funds check before payment. This example does not perform one; availability never overrides consent limits or guarantees execution. | 19 | | Variant is SCA exemption |
-| Text | The PISP can request confirmation of funds before initiating a sweep. The simulator does not make this request. A Yes would not override the consent limits. | 19 | | Variant is Sweeping access |
-| Button | Simulate later attempt | | Payment initiated | Variant is SCA exemption |
-| Button | Simulate sweep | | Payment initiated | Variant is Sweeping access |
+| Element  | Text                                                                                                                                                         | Roundel | Goes to           | Show when                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ----------------- | ------------------------------------------------------------------------------------- |
+| Title    | Simulate the PISP’s later payment attempt                                                                                                                    | 7       |                   | Variant is SCA exemption                                                              |
+| Title    | Simulate a sweep during October                                                                                                                              |         |                   | Variant is Sweeping access                                                            |
+| Data row | Fixed payee — Example Energy                                                                                                                                 |         |                   | Variant is SCA exemption                                                              |
+| Data row | Destination — Your savings account ending 5678                                                                                                               |         |                   | Variant is Sweeping access                                                            |
+| Data row | Amount — GBP 25.00                                                                                                                                           |         |                   | Variant is SCA exemption and Scenario is Eligible payment or Bank requires SCA        |
+| Data row | Amount — GBP 210.00                                                                                                                                          |         |                   | Variant is SCA exemption and Scenario is Above per-payment limit                      |
+| Data row | Amount — GBP 25.00; already paid this calendar month: GBP 985.00                                                                                             |         |                   | Variant is SCA exemption and Scenario is Above cumulative limit                       |
+| Data row | Amount — GBP 25.00; consent revoked since setup                                                                                                              |         |                   | Variant is SCA exemption and Scenario is Consent revoked                              |
+| Data row | Amount — GBP 8.00                                                                                                                                            |         |                   | Variant is Sweeping access and Scenario is Within prorated limit or Bank requires SCA |
+| Data row | Amount — GBP 14.00                                                                                                                                           |         |                   | Variant is Sweeping access and Scenario is Above prorated limit                       |
+| Data row | Amount — GBP 8.00; consent revoked at the bank                                                                                                               |         |                   | Variant is Sweeping access and Scenario is Consent revoked                            |
+| Data row | Already swept this calendar month — GBP 5.00 of GBP 17.00                                                                                                    |         |                   | Variant is Sweeping access                                                            |
+| Text     | The PISP can request a funds check before payment. This example does not perform one; availability never overrides consent limits or guarantees execution.   | 19      |                   | Variant is SCA exemption                                                              |
+| Text     | The PISP can request confirmation of funds before initiating a sweep. The simulator does not make this request. A Yes would not override the consent limits. | 19      |                   | Variant is Sweeping access                                                            |
+| Button   | Simulate later attempt                                                                                                                                       |         | Payment initiated | Variant is SCA exemption                                                              |
+| Button   | Simulate sweep                                                                                                                                               |         | Payment initiated | Variant is Sweeping access                                                            |
 
 ## Screen: Choose payee
 
