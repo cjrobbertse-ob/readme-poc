@@ -99,7 +99,9 @@ It is up to ASPSP to consider relevant obligations relating to the FCA’s High 
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 19, 1 |
 
-Apply SCA at setup. Give the customer time to review before triggering recognition-based biometrics.
+SCA Authentication **must** be the only action required at the ASPSPs (unless supplementary information required, refer to section Single Domestic Payments – Supplementary info.
+
+The ASPSP authentication **must** have no more than the number of steps that the PSU would experience when directly accessing the ASPSP channel.
 
 ### 6 Consent confirmation
 
