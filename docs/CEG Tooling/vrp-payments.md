@@ -171,7 +171,7 @@ Example wording: "We will securely transfer to \[YOUR ASPSP] to authenticate“.
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer that they are being transferred to the bank.
+Generic PISP to ASPSP redirection screen and message. Please refer to sections **_Browser based redirection – PIS, App based redirection – PIS_** and **_Effective use of redirection screens_**. **_\[Note: need to add links when going live]_**
 
 ### 15 Select the debit account at the bank
 
