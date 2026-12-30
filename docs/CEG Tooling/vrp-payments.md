@@ -243,6 +243,20 @@ Show the payment details so the customer can verify them before authenticating. 
 
 Show the applicable periodic limits, including the prorated first period in this example. See [sweeping setup item 10](/docs/vrp-payments-under-sweeping-access#10-ceg-checklist-requirement).
 
+### 23 Payment rules
+
+| Type                      | Classification | Checklist ref |
+| ------------------------- | -------------- | ------------- |
+| CEG Checklist Requirement | Required       | 8b            |
+
+PSU Consent to PISP
+
+PISPs **must** display the following information in the consent screen:
+
+- Consent Parameters (as provided in item 1.)
+- Payer Information
+  - PSU payment Account Identification and/or the selected ASPSP (based on item 2 options).  Note: if PSU payment Account identification is provided by PSUs in item 2, PISPs **could** use this to identify and display the ASPSP without having to ask PSUs.
+
 ## Source roundel coverage
 
 Payment roundels are shown below by their guidance item IDs (101 and up) to distinguish them from setup roundels.
