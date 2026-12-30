@@ -129,7 +129,9 @@ Reject payments outside the consent parameters or after revocation. Check bank d
 | --- | --- | --- |
 | CEG Checklist Requirement | Conditional | 28c |
 
-The bank determines whether an available exemption applies. An unattended attempt does not proceed when the bank requires additional SCA in these examples.
+ASPSP **must** apply for the Trusted Beneficiary SCA exemption or **could** choose an alternative available SCA exemption when the PISP initiates a VRP payment within the VRP consent parameters.
+
+Note: There may be instances where an ASPSP **may** require SCA, even if the payment is made is to a trusted beneficiary, for example, suspicion of fraud. However, the ASPSP **must** only do so in exceptional circumstances with an objective approach and in line with the proportionality requirements of the PSRs.
 
 ### 9 Delegated payment authentication
 
