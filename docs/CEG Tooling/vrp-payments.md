@@ -201,7 +201,7 @@ _Note 2: The use of IBAN as an identification of the payer account for UK ASPSPs
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Let the customer review the consent parameters before triggering recognition-based biometrics.
+For recognition based biometrics (e.g. Face ID) which can be more immediate the biometric authentication **should** be invoked after a delay or through a call to action to allow the PSU the ability to view the details.
 
 ### 17 Explain the Trusted Beneficiary exemption
 
