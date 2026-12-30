@@ -162,7 +162,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Setting | Value |
 | --- | --- |
 | Party | Redirect |
-| Stage | Authenticate consent |
+| Stage | Authentication |
 | Source | Illustrative variation |
 | Back allowed | No |
 
