@@ -265,6 +265,21 @@ PISPs **must** display the following information in the consent screen:
 - Payer Information
   - PSU payment Account Identification and/or the selected ASPSP (based on item 2 options).  Note: if PSU payment Account identification is provided by PSUs in item 2, PISPs **could** use this to identify and display the ASPSP without having to ask PSUs.
 
+### 24 Display Consent parameters
+
+| Type                      | Classification | Checklist ref |
+| ------------------------- | -------------- | ------------- |
+| CEG Checklist Requirement | Required       | 28a, 28b      |
+
+ASPSPs **must** display all the consent parameter(s) provided by the PISP.
+
+These details **must** be displayed as part of the authentication journey on at least one of the following screens without introducing additional confirmation screens (unless supplementary information is required, refer to section **_Single Domestic Payments – Supplementary info._**
+
+- ASPSPs’ Authentication screen (recommended).
+- ASPSP to PISP redirection screen
+
+Note: The ASPSP **must** inform the PSU that the payee will be added to their Trusted Beneficiary list or **could** choose an alternative available SCA exemption for subsequent payments made by the PISP.
+
 ## Source roundel coverage
 
 Payment roundels are shown below by their guidance item IDs (101 and up) to distinguish them from setup roundels.
