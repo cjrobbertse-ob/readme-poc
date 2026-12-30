@@ -265,7 +265,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Setting | Value |
 | --- | --- |
 | Party | PISP |
-| Stage | Attempt payment |
+| Stage | VRP Consent Setup Successful |
 | Source | Illustrative variation |
 
 | Element | Text | Roundel | Goes to | Show when |
