@@ -71,7 +71,15 @@ Let the customer select the debit account where the journey calls for it. The de
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | 8b, 8c, 8f |
 
-Explain what the customer is agreeing to, show the consent parameters and make the terms available to view.
+Use of clear language to the PSU that they will be consenting to give the PISP the ability to initiate payment on a (sporadically or periodically) recurring basis.
+
+PISPs **must** display the company’s trading name/brand name (i.e. the Client Name) to the PSU during the setup and revocation of consent. If the PISP is only trading with its registered company name then it **must** display that name to the PSU.
+
+If there is a customer-facing service provider (e.g., Merchant) who is not a PISP but has a commercial relationship with a PISP and is providing the end service to the end-user, the PISP must ensure the software statement reflects this information correctly so that it can be displayed accurately to the PSU on the PIS-VRP ASPSP Dashboard.
+
+This could occur in Merchant journeys for example, where the Merchant contracts with a PISP to provide Variable Recurring Payment as a payment option on their platform.
+
+PISPs **must** also, populate the customer-facing service provider company name in the ‘On behalf of’’ field of the software statement, in order to inform the ASPSP about the relationship and allow the ASPSP to be able to display this information to the PSU (please refer to item #5). Only in instances where there is a customer-facing service provider acting on behalf of the PISP, the ‘On Behalf of’ name **must** be displayed to the PSU. PISPs **must not** populate the ‘ On behalf of’ field with the details of their TSP.
 
 ### 4 Bank review
 
