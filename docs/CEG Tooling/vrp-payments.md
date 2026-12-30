@@ -231,7 +231,7 @@ Generic ASPSP to PISP redirection screen and message. Please refer to section **
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | See source |
 
-Support the provider's ability to request Confirmation of Funds before initiation. The simulator shows this capability but does not send a funds check.
+The PISP **must** be able to submit a CoF request prior to making VRP payment and **must** receive a response back from the ASPSP.  Please refer to section **_Confirmation of Funds for PISP – Y/N Response – Requirements #5 to #9_**
 
 ### 20 Specify the delegated payment payee
 
