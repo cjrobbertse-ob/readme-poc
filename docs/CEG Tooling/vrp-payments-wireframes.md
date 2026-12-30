@@ -142,10 +142,10 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 ## Screen: Sample terms
 
-| Setting | Value                  |
-| ------- | ---------------------- |
-| Party   | PISP                   |
-| Stage   | Set up consent         |
+| Setting | Value |
+| ------- | ----- |
+| Party   | PISP |
+| Stage   | VRP Consent Setup Information with Consent Parameters & Confirm |
 | Source  | Illustrative variation |
 
 | Element | Text | Roundel | Goes to | Show when |
