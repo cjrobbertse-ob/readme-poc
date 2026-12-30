@@ -201,7 +201,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Title    | Review your sweeping consent                                                                                                  | 4       |                      | Variant is Sweeping access     |
 | Title    | Review your consent                                                                                                           | 4       |                      | Variant is Delegated SCA       |
 | Text     | \[TPP NAME] needs your permission to make payment(s) from your account within the payment rules below:                        |         |                      | Variant is SCA exemption       |
-| Text     | Who you're paying                                                                                                             |         |                      | Variant is SCA exemption       |
+| Data row | Who you're paying                                                                                                             |         |                      | Variant is SCA exemption       |
 | Data row | Payee Name — Example Energy                                                                                                   |         |                      | Variant is SCA exemption       |
 | Data row | Payee Bank — ASPSP 2                                                                                                          |         |                      | Variant is SCA exemption       |
 | Data row | Sort Code — 98-76-54                                                                                                          |         |                      | Variant is SCA exemption       |
