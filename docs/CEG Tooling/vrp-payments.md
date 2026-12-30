@@ -161,7 +161,9 @@ PISPs **must** enable the PSUs to view their Terms on the consent screen.
 | --- | --- | --- |
 | CX Consideration | Recommended | — |
 
-Tell the customer that they will authenticate with their bank before they leave the payment provider.
+PISPs **should** provide messaging to inform PSUs that they will be taken to their ASPSPs to complete the payment.
+
+Example wording: "We will securely transfer to \[YOUR ASPSP] to authenticate“.
 
 ### 14 Explain the redirect to the bank
 
