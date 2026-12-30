@@ -63,7 +63,18 @@ If the max amount per time window is aligned to the calendar period, the calcula
 | --- | --- | --- |
 | CEG Checklist Requirement | Conditional | 23, 24 |
 
-Let the customer select the debit account where the journey calls for it. The delegated SCA example selects it at the bank.
+PSU payment Account Selection
+
+PISPs **must** provide PSUs at least one of the following options:
+
+- Enter their Payer’s payment Account Identification details.
+  - PISPs **must** allow PSUs to enter their payment Account Identification details in at least one of the ways specified in the Open Banking Standard V3 Read/Write API Specifications (e.g. account number and sort code – with additional roll number if required, IBAN, PAN, and other formats).
+- Select their Account Identification details (this assumes they have been saved previously).
+- Select their ASPSP in order to select their PSU payment Account from there later on in the journey.
+
+_Note 1: In some of the above cases, PISPs may also need PSUs to provide their ASPSP name so that PISPs can check whether ASPSPs will be able to match the account identifier to the underlying PSU payment account._
+
+_Note 2: The use of IBAN as an identification of the payer account for UK ASPSPs is not expected to be heavily used as account and sortcode are the main account identifiers used in the UK. IBAN however will be used by non UK ASPSPs implementing Open Banking Standard and offering their services in the UK._
 
 ### 3 Review and terms
 
