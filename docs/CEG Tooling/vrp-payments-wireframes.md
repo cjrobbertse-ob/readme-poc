@@ -25,6 +25,7 @@ Use these screen definitions to simulate all three VRP variants without changing
 | VRP Consent Setup Information with Consent Parameters & Confirm | PISP  |
 | Authentication                                                  | ASPSP |
 | VRP Consent Setup Successful                                    | PISP  |
+| Attempt payment                                                 | PISP  |
 
 ## Options
 
