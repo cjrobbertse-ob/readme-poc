@@ -89,7 +89,12 @@ If the provider cannot respond, availability is unknown. Notify the customer and
 | --- | --- | --- |
 | CEG Checklist Requirement | Required | See source |
 
-Explain when the issuer checks funds, what it receives, how it uses the answer, and how the customer can withdraw permission. See [setup roundel 2](/docs/consent-for-confirmation-of-funds#2-ceg-checklist-requirement) and [restoration roundel 3](/docs/re-authentication-of-cof-access#3-ceg-checklist-requirement).
+**ASPSP Supplementary Information** ASPSPs **should** provide some supplementary information in relation to their obligations for CoF requests and how these will be handled. This **may** include but not limited to the following:&#x20;
+
+- ASPSPs will only respond with a ‘yes/no’ answer about the availability of funds at the PSUs’ account, sufficient to cover a specific amount of a CBPII transaction.
+- ASPSPs are not permitted to provide additional account information (such as the account balance) or block funds on the PSU’s account for the CBPII transaction.
+- PSUs may be able to view their history of Confirmation of Funds requests including the identity of CBPIIs which made CoF requests and the provided response, using their Access Dashboard at their ASPSPs.
+- How PSUs will be able to revoke their consent from the ASPSP Access Dashboard.
 
 ### 9 Explain the redirect to the bank
 
