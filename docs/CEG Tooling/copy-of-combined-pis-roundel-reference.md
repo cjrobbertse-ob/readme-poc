@@ -38,7 +38,7 @@ Compare nine Payment Initiation Services (PIS) journeys in one simulator while k
 
 Combined PIS uses its own roundel numbers because the same number can refer to different guidance in different source journeys. Each roundel describes an equivalent step in the combined simulator and links to the relevant source guidance. The combined numbers are not checklist references or a substitute for the published guidelines.
 
-### 1 Minimum Set of Parameters
+### 1. Minimum Set of Parameters
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ PISPs must either allow PSUs to specify the below minimum set of parameters or p
 • Payment Reference – This is optional but it is good practice to be populated for a payment.
 • Any supplementary information required which the ASPSP has published as required and is specific to that ASPSP.
 
-### 2 PSU payment Account Selection
+### 2. PSU payment Account Selection
 
 | Type                      | Classification | Checklist ref |
 | ------------------------- | -------------- | ------------- |
@@ -69,7 +69,7 @@ PISPs must provide PSUs at least one of the following options:
 
 **_Note 2:&#x20;_**_The use of IBAN as an identification of the payer account for UK ASPSPs is not expected to be heavily used as account and sortcode are the main account identifiers used in the UK. IBAN however will be used by non UK ASPSPs implementing Open Banking Standard and offering their services in the UK._
 
-### 3 PSU Consent to PISP
+### 3. PSU Consent to PISP
 
 | Type | Classification | Checklist ref |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ For Payee Account Identification details (e.g. account number and sort code or a
 - If this has been provided by PSUs in item 1, then PISPs must also display this in the consent screen to allow PSUs to check and verify correctness.
 - If this has been pre-populated by PISPs (e.g. in a eCommerce payment scenario) PISPs could choose whether to display this information or not.
 
-### 4 Inform PSU of redirection
+### 4. Inform PSU of redirection
 
 | Type | Classification |
 | --- | --- |
@@ -99,7 +99,7 @@ PISPs should provide messaging to inform PSUs that they will be taken to their A
 
 Example wording: "We will securely transfer to your ASPSP to authenticate and make the payment".
 
-### 5 Redirection Screen
+### 5. Redirection Screen
 
 | Type | Classification |
 | --- | --- |
@@ -107,7 +107,7 @@ Example wording: "We will securely transfer to your ASPSP to authenticate and ma
 
 Generic PISP to ASPSP redirection screen and message. Please refer to sections [Browser based redirection – PIS](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-browser-based-redirection-pis/latest/), [App based redirection – PIS ](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-app-based-redirection-pis/latest/)and [Effective use of redirection screens.](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/redirection-section-b/latest/#Effective-use-redirection-screens)
 
-### 6 Display payment amount
+### 6. Display payment amount
 
 | Type                      | Classification | Checklist ref |
 | ------------------------- | -------------- | ------------- |
@@ -118,7 +118,7 @@ ASPSPs must display as minimum the Payment Amount, Currency and the Payee Accoun
 - ASPSPs' Authentication screen (recommended)
 - ASPSP to PISP redirection screen
 
-### 7 Inform of point of no return
+### 7. Inform of point of no return prior to authentication
 
 | Type | Classification |
 | --- | --- |
@@ -183,37 +183,47 @@ If PSUs provide their payment account identification details (as per item #2 opt
 
 Further Payment Status Update PISPs should follow up with ASPSPs in order to check and update the PSUs with the most updated information that can be received by ASPSPs in relation to the execution of the payment. For more details on Payment Status, please also refer to section [Payment Status](https://standards.openbanking.org.uk/customer-experience-guidelines/appendices/info-flow-payment-status/latest/).
 
-~~Show the initiation and execution information the PISP receives from the bank. Do not present initiation as settlement. See~~ [~~PISP item 10~~](/docs/single-domestic-payments-acc-selection-pisp#10-ceg-checklist-requirement) ~~and~~ [~~ASPSP item 12~~](/docs/single-domestic-payments-acc-selection-aspsp#12-ceg-checklist-requirement)~~.~~
-
-### 13. Obtain consent before staging a funds-check payment
+### 13. Supplementary information
 
 | Type                      | Classification | Checklist ref |
 | ------------------------- | -------------- | ------------- |
-| CEG Checklist Requirement | Required       | 22            |
+| CEG Checklist Requirement | Required       | 20            |
 
-Collect the minimum payment details and obtain consent before staging the payment at the bank. Staging does not submit the payment. See [funds-check item 1](/docs/confirmation-of-funds-pisp#1-ceg-checklist-requirement).
+ASPSPs must be able to introduce a step as part of the authentication journey to display supplementary information associated with that payment if required.
 
-### 14. Send the customer to the bank for the staged payment
+If the supplementary information screen is displayed ASPSPs must display as minimum the Payment Amount, Currency and the Payee Account Name to make the PSU aware of these details.
+
+ASPSPs must allow PSUs to review as a part of the authentication process any supplementary Information.<br />The PSU can either proceed with the payment or cancel it on the same screen with items 7 & 8, using options with "equal prominence".
+
+### 14. Display additional payment information
 
 | Type | Classification |
 | --- | --- |
 | CX Consideration | Recommended |
 
-Use the standard redirect screen and message to send the customer to their bank. See [funds-check item 2](/docs/confirmation-of-funds-pisp#2-cx-consideration).
+ASPSPs should display to PSUs any additional payment instruction information received from PISPs together with the supplementary information. This information may include the following:
 
-### 15. Authenticate the staged payment
+- Payment Reference, if it has been entered by PSUs or pre-populated by PISPs in item.
+- 1PSU payment Account Identification and/or the selected ASPSP (based on item 2 options).
+- Payee Account Identification details (e.g. account number and sort code or additionally roll number or full IBAN).
 
-| Type | Classification | Checklist ref |
-| --- | --- | --- |
-| CEG Checklist Requirement | Conditional | 19, 1 |
+ASPSPs should display the balance of PSUs payment account (see section [Authentication methods](https://standards.openbanking.org.uk/customer-experience-guidelines/authentication-methods/latest/) for clarification on SCA requirements), provided that they are able to do so on the same authentication screen.
 
-Apply SCA, including dynamic linking, unless an exemption applies. Follow the supplementary-information guidance if the bank needs more information. See [funds-check item 3](/docs/confirmation-of-funds-pisp#3-ceg-checklist-requirement).
+- It is up to ASPSP to consider relevant obligations relating to the FCA's: [Overdrafts consultation paper and policy statement (CP18/42)](https://standards.openbanking.org.uk/wp-content/uploads/2022/04/cp18-42.pdf)<br />and [High-Cost Credit Review: Overdraft policy statement (PS19/16)..](https://standards.openbanking.org.uk/wp-content/uploads/2022/04/ps19-16.pdf)
+
+### 15. Inform of point of no return
+
+| Type | Classification |
+| --- | --- |
+| CX Consideration | Recommended |
+
+ASPSPs should inform PSUs about their "point of no return" for making the payment and that their payment will be made after pressing the Proceed button. Example wording: "Press Proceed to make payment".<br />_In principle, while the PSU has the ability to cancel an authentication journey the expectation is for the ASPSP to redirect the PSU to the domain of the TPP and send the appropriate error code and description to the TPP, as supported by the OIDC Redirect Model._
 
 ### 16. Return to the PISP before checking funds
 
-| Type | Classification |
-| --- | --- |
-| CX Consideration | Recommended |
+| Type             | Classification |
+| ---------------- | -------------- |
+| CX Consideration | Recommended    |
 
 Use the standard return screen and message to send the customer back to the PISP. See [funds-check item 4](/docs/confirmation-of-funds-pisp#4-cx-consideration).
 
