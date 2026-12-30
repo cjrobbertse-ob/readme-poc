@@ -189,11 +189,11 @@ Use these screen definitions to simulate all three VRP variants without changing
 
 ## Screen: Review at bank
 
-| Setting | Value |
-| --- | --- |
-| Party | ASPSP |
-| Stage | Authenticate consent |
-| Source | Illustrative variation |
+| Setting | Value                  |
+| ------- | ---------------------- |
+| Party   | ASPSP                  |
+| Stage   | Authentication         |
+| Source  | Illustrative variation |
 
 | Element  | Text                                                                                                                          | Roundel | Goes to              | Show when                      |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------- | ------------------------------ |
