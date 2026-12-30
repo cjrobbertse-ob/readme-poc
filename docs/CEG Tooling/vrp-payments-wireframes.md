@@ -36,8 +36,8 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Account selection | At PISP | Yes | Variant is not Delegated SCA | Select the debit account at the payment provider. |
 | Account selection | At bank | | | Select the debit account with the bank. |
 | Scenario | Eligible payment | Yes | Variant is SCA exemption | The bank applies an available exemption. |
-| Scenario | Above per-payment limit | | Variant is SCA exemption or Delegated SCA | GBP 40.00 exceeds the GBP 30.00 cap. |
-| Scenario | Above cumulative limit | | Variant is SCA exemption | The new monthly total would be GBP 110.00. |
+| Scenario | Above per-payment limit | | Variant is SCA exemption or Delegated SCA | The payment exceeds the per-payment limit for the selected variant. |
+| Scenario | Above cumulative limit | | Variant is SCA exemption | The new monthly total would be GBP 1,010.00, above the GBP 1,000.00 limit. |
 | Scenario | Consent revoked | | | Consent is revoked before the attempt. |
 | Scenario | Bank requires SCA | | Variant is not Delegated SCA | The unattended attempt does not initiate. |
 | Scenario | Within prorated limit | | Variant is Sweeping access | GBP 13.00 total is within the GBP 17.00 October cap. |
@@ -207,19 +207,19 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Sort Code — 98-76-54                                                                                                          |         |                      | Variant is SCA exemption       |
 | Data row | Account Number — 13578642                                                                                                     |         |                      | Variant is SCA exemption       |
 | Data row | Reference — DF134579012                                                                                                       |         |                      | Variant is SCA exemption       |
-| Data row | Debit account — ending 1234                                                                                                   |         |                      | Variant is not Sweeping access |
+| Data row | Debit account — ending 1234                                                                                                   |         |                      | Variant is Delegated SCA       |
 | Text     | Payment rules                                                                                                                 |         |                      | Variant is SCA exemption       |
 | Data row | Max per MONTH — £1,000                                                                                                        |         |                      | Variant is SCA exemption       |
 | Data row | Max per Payment — £200                                                                                                        |         |                      | Variant is SCA exemption       |
 | Data row | Expiry Date — 24 September 2028                                                                                               |         |                      | Variant is SCA exemption       |
 | Text     | **From account**                                                                                                              |         |                      | Variant is SCA exemption       |
-| Data Row | Debit account — \[ASPSP] current account ending 1234                                                                          |         |                      |                                |
+| Data Row | Debit account — \[ASPSP] current account ending 1234                                                                          |         |                      | Variant is SCA exemption       |
 | Data row | Debit and destination accounts — Current account ending 1234 to savings account ending 5678                                   |         |                      | Variant is Sweeping access     |
-| Data row | Maximum per payment — GBP 30.00                                                                                               |         |                      | Variant is not Sweeping access |
+| Data row | Maximum per payment — GBP 30.00                                                                                               |         |                      | Variant is Delegated SCA       |
 | Data row | Maximum per payment — GBP 15.00                                                                                               |         |                      | Variant is Sweeping access     |
 | Data row | Cumulative limits — GBP 17.00 for the first partial month, then GBP 31.00 per full month; GBP 100.00 per consent-aligned year | 22      |                      | Variant is Sweeping access     |
 | Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year                                              |         |                      | Variant is Delegated SCA       |
-| Data row | Duration — Ongoing until revoked                                                                                              |         |                      | Variant is SCA exemption       |
+
 | Data row | Start and duration — From 15 October 2027 until revoked                                                                       |         |                      | Variant is Sweeping access     |
 | Data row | Duration — Until 31 December 2027                                                                                             |         |                      | Variant is Delegated SCA       |
 | Text     | In this example, we’ll add your savings account to Trusted Beneficiaries for eligible sweeps.                                 | 17      |                      | Variant is Sweeping access     |
@@ -296,8 +296,8 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Fixed payee — Example Energy | | | Variant is SCA exemption |
 | Data row | Destination — Your savings account ending 5678 | | | Variant is Sweeping access |
 | Data row | Amount — GBP 25.00 | | | Variant is SCA exemption and Scenario is Eligible payment or Bank requires SCA |
-| Data row | Amount — GBP 40.00 | | | Variant is SCA exemption and Scenario is Above per-payment limit |
-| Data row | Amount — GBP 25.00; already paid this calendar month: GBP 85.00 | | | Variant is SCA exemption and Scenario is Above cumulative limit |
+| Data row | Amount — GBP 210.00 | | | Variant is SCA exemption and Scenario is Above per-payment limit |
+| Data row | Amount — GBP 25.00; already paid this calendar month: GBP 985.00 | | | Variant is SCA exemption and Scenario is Above cumulative limit |
 | Data row | Amount — GBP 25.00; consent revoked since setup | | | Variant is SCA exemption and Scenario is Consent revoked |
 | Data row | Amount — GBP 8.00 | | | Variant is Sweeping access and Scenario is Within prorated limit or Bank requires SCA |
 | Data row | Amount — GBP 14.00 | | | Variant is Sweeping access and Scenario is Above prorated limit |
@@ -384,9 +384,9 @@ Use these screen definitions to simulate all three VRP variants without changing
 | --- | --- | --- | --- | --- |
 | Title | Payment not initiated | 10 | | Variant is not Sweeping access |
 | Title | Sweep not initiated | 10 | | Variant is Sweeping access |
-| Text | The bank rejected GBP 40.00 because the maximum per payment is GBP 30.00. | 7 | | Variant is SCA exemption and Scenario is Above per-payment limit |
+| Text | The bank rejected GBP 210.00 because the maximum per payment is GBP 200.00. | 7 | | Variant is SCA exemption and Scenario is Above per-payment limit |
 | Text | The bank rejected GBP 40.00 because the consent caps each payment at GBP 30.00. | 7 | | Variant is Delegated SCA and Scenario is Above per-payment limit |
-| Text | The bank rejected GBP 25.00 because it would take the calendar-month total to GBP 110.00, above the GBP 100.00 limit. | 7 | | Scenario is Above cumulative limit |
+| Text | The bank rejected GBP 25.00 because it would take the calendar-month total to GBP 1,010.00, above the GBP 1,000.00 limit. | 7 | | Scenario is Above cumulative limit |
 | Text | This payment would take the October total to GBP 19.00, above the first-period limit of GBP 17.00. | 7 | | Scenario is Above prorated limit |
 | Text | The bank rejected the payment because the consent was revoked before the attempt. | 7 | | Variant is SCA exemption and Scenario is Consent revoked |
 | Text | The bank rejected the sweep because the consent was revoked. | 7 | | Variant is Sweeping access and Scenario is Consent revoked |
