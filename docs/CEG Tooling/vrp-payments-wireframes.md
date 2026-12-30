@@ -219,7 +219,6 @@ Use these screen definitions to simulate all three VRP variants without changing
 | Data row | Maximum per payment — GBP 15.00                                                                                               |         |                      | Variant is Sweeping access     |
 | Data row | Cumulative limits — GBP 17.00 for the first partial month, then GBP 31.00 per full month; GBP 100.00 per consent-aligned year | 22      |                      | Variant is Sweeping access     |
 | Data row | Periodic limits — GBP 100.00 per calendar month and GBP 900.00 per calendar year                                              |         |                      | Variant is Delegated SCA       |
-
 | Data row | Start and duration — From 15 October 2027 until revoked                                                                       |         |                      | Variant is Sweeping access     |
 | Data row | Duration — Until 31 December 2027                                                                                             |         |                      | Variant is Delegated SCA       |
 | Text     | In this example, we’ll add your savings account to Trusted Beneficiaries for eligible sweeps.                                 | 17      |                      | Variant is Sweeping access     |
