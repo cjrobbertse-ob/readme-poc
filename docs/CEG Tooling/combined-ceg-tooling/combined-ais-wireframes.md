@@ -301,7 +301,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Confirm outcome |
+| Stage | Select Accounts & Proceed |
 | Source | Illustrative variation |
 | Outcome | Rejected |
 | Outcome summary | Organisation policy blocks this request. No data was shared. |
