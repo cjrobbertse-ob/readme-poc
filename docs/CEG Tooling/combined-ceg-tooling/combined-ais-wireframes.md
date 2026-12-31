@@ -335,7 +335,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | AISP |
-| Stage | Confirm outcome |
+| Stage | Data Request Confirmation |
 | Source | Illustrative variation |
 | Outcome | Cancelled |
 | Outcome summary | You cancelled the request. No data was shared. |
