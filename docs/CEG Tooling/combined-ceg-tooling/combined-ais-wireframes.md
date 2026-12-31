@@ -145,7 +145,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Authenticate |
+| Stage | Authentication |
 | Source | Illustrative variation |
 | Back allowed | No |
 
