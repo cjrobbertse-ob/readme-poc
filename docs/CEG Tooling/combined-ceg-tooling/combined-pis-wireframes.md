@@ -177,11 +177,11 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Text             | You’ll choose the account to pay from at \[ASPSP].                                                                                        |         |                  | Variant is Payment Refunds                                                                                                  |
 | Text             | If you give permission, we’ll ask \[ASPSP] for the sort code and account number of the account you pay from.                              | 6       |                  | Scenario is Refund possible                                                                                                 |
 | Text             | If you request a refund later, we may use these details or share them with Example Supplies so the refund can be sent to that account.    |         |                  | Scenario is Refund possible                                                                                                 |
+| Secondary button | Cancel                                                                                                                                    |         | Cancelled        |                                                                                                                             |
 | Button           | Agree to pay and allow the refund-details request                                                                                         |         | Redirect to bank | Refund permission is Allow                                                                                                  |
 | Button           | Agree to pay without allowing the refund-details request                                                                                  |         | Redirect to bank | Refund permission is Decline                                                                                                |
 | Button           | Agree and go to \[ASPSP]                                                                                                                  |         | Redirect to bank | Variant is not Account Selection at ASPSP or Payment Refunds                                                                |
 | Button           | Agree and go to your bank                                                                                                                 |         | Redirect to bank | Variant is Account Selection at ASPSP                                                                                       |
-| Secondary button | Cancel                                                                                                                                    |         | Cancelled        |                                                                                                                             |
 | Button           | Agree to pay and go to \[ASPSP]                                                                                                           |         | Redirect to bank | Scenario is Refund not realistically possible                                                                               |
 
 ## Screen: Redirect to bank
@@ -224,13 +224,13 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Stage | Authenticate |
 | Source | Illustrative variation |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Add the beneficiary address | | |
-| Text | The bank needs the payee’s address to complete this example payment. Do not enter a real address. | | |
-| Data row | Sample address — 10 Example Street, Paris, France | | |
-| Button | Use the sample address | | Authenticate |
-| Secondary button | Cancel | | Cancelled |
+| Element          | Text                                                                                              | Roundel | Goes to      |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------- | ------------ |
+| Title            | Add the beneficiary address                                                                       |         |              |
+| Text             | The bank needs the payee’s address to complete this example payment. Do not enter a real address. |         |              |
+| Data row         | Sample address — 10 Example Street, Paris, France                                                 |         |              |
+| Secondary button | Cancel                                                                                            |         | Cancelled    |
+| Button           | Use the sample address                                                                            |         | Authenticate |
 
 ## Screen: Authenticate
 
@@ -276,27 +276,27 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Confirm payment account | 17 | | Variant is Account Selection at ASPSP |
-| Title | Choose the account for both bulk payments | | | Scenario is Bulk missing debit account |
-| Title | Choose the debit account | | | Variant is Multi-authorisation Payments |
-| Title | Choose the account to pay from | | | Variant is Payment Refunds |
-| Data row | Amount — GBP 24.50 | | | Variant is Account Selection at ASPSP |
-| Data row | Payee — Example Energy | | | Variant is Account Selection at ASPSP |
-| Data row | Payee account — Demo account ending 9876 | | | Variant is Account Selection at ASPSP |
-| Data row | Reference — BILL-1042 | | | Variant is Account Selection at ASPSP |
-| Data row | Payment — GBP 48.00 to Example Supplies | | | Variant is Payment Refunds |
-| Account list | Current account — ending 1234 | | | Variant is Account Selection at ASPSP |
-| Account list | [ASPSP] current account — ending 1234 | | | Variant is Payment Refunds |
-| Account list | [ASPSP] business account — ending 1234 | | | Variant is Bulk or Batch Payments |
-| Account list | [ASPSP] business account — ending 1234 | | | Variant is Multi-authorisation Payments |
-| Text | Select the account to pay from. Selecting Proceed will make the payment. | | | Variant is Account Selection at ASPSP |
-| Button | Proceed | | Return to provider | Variant is Account Selection at ASPSP |
-| Button | Confirm debit account | | Return to provider | Variant is Bulk or Batch Payments |
-| Button | Confirm debit account | | Return to provider | Variant is Multi-authorisation Payments |
-| Button | Continue to payment confirmation | | Return to provider | Variant is Payment Refunds |
-| Secondary button | Cancel | | Cancelled | |
+| Element          | Text                                                                     | Roundel | Goes to            | Show when                               |
+| ---------------- | ------------------------------------------------------------------------ | ------- | ------------------ | --------------------------------------- |
+| Title            | Confirm payment account                                                  | 17      |                    | Variant is Account Selection at ASPSP   |
+| Title            | Choose the account for both bulk payments                                |         |                    | Scenario is Bulk missing debit account  |
+| Title            | Choose the debit account                                                 |         |                    | Variant is Multi-authorisation Payments |
+| Title            | Choose the account to pay from                                           |         |                    | Variant is Payment Refunds              |
+| Data row         | Amount — GBP 24.50                                                       |         |                    | Variant is Account Selection at ASPSP   |
+| Data row         | Payee — Example Energy                                                   |         |                    | Variant is Account Selection at ASPSP   |
+| Data row         | Payee account — Demo account ending 9876                                 |         |                    | Variant is Account Selection at ASPSP   |
+| Data row         | Reference — BILL-1042                                                    |         |                    | Variant is Account Selection at ASPSP   |
+| Data row         | Payment — GBP 48.00 to Example Supplies                                  |         |                    | Variant is Payment Refunds              |
+| Account list     | Current account — ending 1234                                            |         |                    | Variant is Account Selection at ASPSP   |
+| Account list     | \[ASPSP] current account — ending 1234                                   |         |                    | Variant is Payment Refunds              |
+| Account list     | \[ASPSP] business account — ending 1234                                  |         |                    | Variant is Bulk or Batch Payments       |
+| Account list     | \[ASPSP] business account — ending 1234                                  |         |                    | Variant is Multi-authorisation Payments |
+| Text             | Select the account to pay from. Selecting Proceed will make the payment. |         |                    | Variant is Account Selection at ASPSP   |
+| Secondary button | Cancel                                                                   |         | Cancelled          |                                         |
+| Button           | Proceed                                                                  |         | Return to provider | Variant is Account Selection at ASPSP   |
+| Button           | Confirm debit account                                                    |         | Return to provider | Variant is Bulk or Batch Payments       |
+| Button           | Confirm debit account                                                    |         | Return to provider | Variant is Multi-authorisation Payments |
+| Button           | Continue to payment confirmation                                         |         | Return to provider | Variant is Payment Refunds              |
 
 ## Screen: Confirm payment at bank
 
@@ -306,13 +306,13 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Stage | Review at bank |
 | Source | Illustrative variation |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Confirm your payment | | |
-| Data row | Payment — GBP 48.00 to Example Supplies | | |
-| Data row | Pay from — [ASPSP] current account ending 1234 | | |
-| Button | Confirm payment | | Return to provider |
-| Button | Cancel | | Cancelled |
+| Element          | Text                                            | Roundel | Goes to            |
+| ---------------- | ----------------------------------------------- | ------- | ------------------ |
+| Title            | Confirm your payment                            |         |                    |
+| Data row         | Payment — GBP 48.00 to Example Supplies         |         |                    |
+| Data row         | Pay from — \[ASPSP] current account ending 1234 |         |                    |
+| Secondary Button | Cancel                                          |         | Cancelled          |
+| Button           | Confirm payment                                 |         | Return to provider |
 
 ## Screen: Review overdraft warning
 
@@ -323,16 +323,16 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Review your overdraft warning | 1 | |
-| Warning notice | This payment would take your account into overdraft. | | |
-| Data row | Amount — GBP 24.50 | | |
-| Data row | Payee — Example Energy | | |
-| Data row | Payment reference — BILL-1042 | | |
-| Text | Select Proceed to make this payment, or Cancel to return to [TPP name] without making it. | | |
-| Button | Proceed | | Return to provider |
-| Button | Cancel | | Cancelled |
+| Element          | Text                                                                                       | Roundel | Goes to            |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------- | ------------------ |
+| Title            | Review your overdraft warning                                                              | 1       |                    |
+| Warning notice   | This payment would take your account into overdraft.                                       |         |                    |
+| Data row         | Amount — GBP 24.50                                                                         |         |                    |
+| Data row         | Payee — Example Energy                                                                     |         |                    |
+| Data row         | Payment reference — BILL-1042                                                              |         |                    |
+| Text             | Select Proceed to make this payment, or Cancel to return to \[TPP name] without making it. |         |                    |
+| Secondary Button | Cancel                                                                                     |         | Cancelled          |
+| Button           | Proceed                                                                                    |         | Return to provider |
 
 ## Screen: Review changed date
 
@@ -343,29 +343,29 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Review a change to your execution date | 2 | | Variant is Scheduled Payments |
-| Title | Review the October execution date | 2 | | Variant is Standing Orders |
-| Data row | Amount — GBP 24.50 | | | Variant is Scheduled Payments |
-| Data row | Payee — Example Energy | | | Variant is Scheduled Payments |
-| Data row | Requested date — 15 June 2027 | | | Variant is Scheduled Payments |
-| Data row | Date the bank will use — 16 June 2027 | | | Variant is Scheduled Payments |
-| Notice | In this example, the bank cannot execute the payment on the requested date and offers the next available date instead. | | | Variant is Scheduled Payments |
-| Text | Select Proceed to commit the payment for 16 June 2027. Select Cancel to return without scheduling it. | | | Variant is Scheduled Payments |
-| Data row | Payee — Example Arts Club | | | Variant is Standing Orders |
-| Data row | Payment reference — CLUB-1042 | | | Variant is Standing Orders |
-| Data row | Pay from — [ASPSP] current account ending 1234 | | | Variant is Standing Orders |
-| Data row | First payment — GBP 25.00 on 15 September 2027 | | | Variant is Standing Orders |
-| Data row | Recurring payment — GBP 30.00 monthly on the 15th | | | Variant is Standing Orders |
-| Data row | Term — 3 payments | | | Term is Fixed term |
-| Data row | Term — No end date | | | Term is Ongoing |
-| Data row | Scheduled October date — 15 October 2027 | | | Variant is Standing Orders |
-| Data row | Date the bank will use — 18 October 2027 | | | Variant is Standing Orders |
-| Notice | The bank will use a different date for the October payment only. The recurring schedule does not change. | | | Variant is Standing Orders |
-| Text | Select Proceed to commit to setting up this standing order, or Cancel to return without setting it up. | | | Variant is Standing Orders |
-| Button | Proceed | | Return to provider | |
-| Button | Cancel | | Cancelled | |
+| Element          | Text                                                                                                                   | Roundel | Goes to            | Show when                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- | ------------------ | ----------------------------- |
+| Title            | Review a change to your execution date                                                                                 | 2       |                    | Variant is Scheduled Payments |
+| Title            | Review the October execution date                                                                                      | 2       |                    | Variant is Standing Orders    |
+| Data row         | Amount — GBP 24.50                                                                                                     |         |                    | Variant is Scheduled Payments |
+| Data row         | Payee — Example Energy                                                                                                 |         |                    | Variant is Scheduled Payments |
+| Data row         | Requested date — 15 June 2027                                                                                          |         |                    | Variant is Scheduled Payments |
+| Data row         | Date the bank will use — 16 June 2027                                                                                  |         |                    | Variant is Scheduled Payments |
+| Notice           | In this example, the bank cannot execute the payment on the requested date and offers the next available date instead. |         |                    | Variant is Scheduled Payments |
+| Text             | Select Proceed to commit the payment for 16 June 2027. Select Cancel to return without scheduling it.                  |         |                    | Variant is Scheduled Payments |
+| Data row         | Payee — Example Arts Club                                                                                              |         |                    | Variant is Standing Orders    |
+| Data row         | Payment reference — CLUB-1042                                                                                          |         |                    | Variant is Standing Orders    |
+| Data row         | Pay from — \[ASPSP] current account ending 1234                                                                        |         |                    | Variant is Standing Orders    |
+| Data row         | First payment — GBP 25.00 on 15 September 2027                                                                         |         |                    | Variant is Standing Orders    |
+| Data row         | Recurring payment — GBP 30.00 monthly on the 15th                                                                      |         |                    | Variant is Standing Orders    |
+| Data row         | Term — 3 payments                                                                                                      |         |                    | Term is Fixed term            |
+| Data row         | Term — No end date                                                                                                     |         |                    | Term is Ongoing               |
+| Data row         | Scheduled October date — 15 October 2027                                                                               |         |                    | Variant is Standing Orders    |
+| Data row         | Date the bank will use — 18 October 2027                                                                               |         |                    | Variant is Standing Orders    |
+| Notice           | The bank will use a different date for the October payment only. The recurring schedule does not change.               |         |                    | Variant is Standing Orders    |
+| Text             | Select Proceed to commit to setting up this standing order, or Cancel to return without setting it up.                 |         |                    | Variant is Standing Orders    |
+| Secondary Button | Cancel                                                                                                                 |         | Cancelled          |                               |
+| Button           | Proceed                                                                                                                |         | Return to provider |                               |
 
 ## Screen: Review bank quote
 
@@ -376,19 +376,19 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Check the exchange rate and charges | 3 | | |
-| Data row | Payment — EUR 100.00 to Example Atelier, France | | | |
-| Data row | Beneficiary address — 10 Example Street, Paris, France | | | Payment details is Missing beneficiary address |
-| Data row | Indicative exchange rate — GBP 1 = EUR 1.20; final rate may differ | | | Bank quote is Indicative rate |
-| Data row | Firm exchange rate — GBP 1 = EUR 1.25; valid for 60 seconds from quote display (illustrative, no live timer) | | | Bank quote is Firm quote |
-| Data row | Bank charge — GBP 2.00 | | | |
-| Data row | Estimated total debit including charge — GBP 85.33 | | | Bank quote is Indicative rate |
-| Data row | Total debit including charge — GBP 82.00 | | | Bank quote is Firm quote |
-| Text | Select Proceed to commit to the payment. Select Cancel to return without submitting it. | | | |
-| Button | Proceed | | Return to provider | |
-| Button | Cancel | | Cancelled | |
+| Element          | Text                                                                                                         | Roundel | Goes to            | Show when                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------- | ------------------ | ---------------------------------------------- |
+| Title            | Check the exchange rate and charges                                                                          | 3       |                    |                                                |
+| Data row         | Payment — EUR 100.00 to Example Atelier, France                                                              |         |                    |                                                |
+| Data row         | Beneficiary address — 10 Example Street, Paris, France                                                       |         |                    | Payment details is Missing beneficiary address |
+| Data row         | Indicative exchange rate — GBP 1 = EUR 1.20; final rate may differ                                           |         |                    | Bank quote is Indicative rate                  |
+| Data row         | Firm exchange rate — GBP 1 = EUR 1.25; valid for 60 seconds from quote display (illustrative, no live timer) |         |                    | Bank quote is Firm quote                       |
+| Data row         | Bank charge — GBP 2.00                                                                                       |         |                    |                                                |
+| Data row         | Estimated total debit including charge — GBP 85.33                                                           |         |                    | Bank quote is Indicative rate                  |
+| Data row         | Total debit including charge — GBP 82.00                                                                     |         |                    | Bank quote is Firm quote                       |
+| Text             | Select Proceed to commit to the payment. Select Cancel to return without submitting it.                      |         |                    |                                                |
+| Secondary Button | Cancel                                                                                                       |         | Cancelled          |                                                |
+| Button           | Proceed                                                                                                      |         | Return to provider |                                                |
 
 ## Screen: Complete batch details
 
@@ -398,14 +398,14 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Stage | Review at bank |
 | Source | Illustrative variation |
 
-| Element | Text | Roundel | Goes to |
-| --- | --- | --- | --- |
-| Title | Supply one scheme and date for all batch payments | | |
-| Data row | Sample scheme — Faster Payments | | |
-| Data row | Sample requested date — 15 June 2027 | | |
-| Text | These values apply to both payments. The debit accounts are already in the file. | | |
-| Button | Use these shared details | | Review bank instruction |
-| Secondary button | Cancel | | Cancelled |
+| Element          | Text                                                                             | Roundel | Goes to                 |
+| ---------------- | -------------------------------------------------------------------------------- | ------- | ----------------------- |
+| Title            | Supply one scheme and date for all batch payments                                |         |                         |
+| Data row         | Sample scheme — Faster Payments                                                  |         |                         |
+| Data row         | Sample requested date — 15 June 2027                                             |         |                         |
+| Text             | These values apply to both payments. The debit accounts are already in the file. |         |                         |
+| Secondary button | Cancel                                                                           |         | Cancelled               |
+| Button           | Use these shared details                                                         |         | Review bank instruction |
 
 ## Screen: Review bank instruction
 
@@ -416,30 +416,30 @@ Use these screen definitions to run nine Payment Initiation Services (PIS) varia
 | Source | Illustrative variation |
 | Back allowed | No |
 
-| Element | Text | Roundel | Goes to | Show when |
-| --- | --- | --- | --- | --- |
-| Title | Review the payment instructions | 4 | | Variant is Bulk or Batch Payments |
-| Title | Review the payment before you proceed | 4 | | Variant is Multi-authorisation Payments |
-| Data row | File reference — SUPPLIERS-1042 | | | Variant is Bulk or Batch Payments |
-| Data row | Total and count — GBP 300.00 across 2 payments | | | Variant is Bulk or Batch Payments |
-| Data row | Debit account — ending 1234; from the file | | | Scenario is Complete bulk |
-| Data row | Debit account — ending 1234; selected at the bank | | | Scenario is Bulk missing debit account |
-| Data row | Debit accounts — ending 1234 and 5678; from the file | | | Scenario is Complete batch or Batch missing shared scheme and date |
-| Data row | Payment 1 — GBP 100.00 to Example Supplies; Faster Payments; 15 June 2027; account ending 1234 | | | Variant is Bulk or Batch Payments |
-| Data row | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 15 June 2027; account ending 1234 | | | Scenario is Complete bulk or Bulk missing debit account |
-| Data row | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 16 June 2027; account ending 5678 | | | Scenario is Complete batch |
-| Data row | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 15 June 2027; account ending 5678 | | | Scenario is Batch missing shared scheme and date |
-| Text | In this example, expected execution dates match the requested dates for each payment. | | | Variant is Bulk or Batch Payments |
-| Text | Select Proceed to commit to both payments. Select Cancel to return without submitting either. | | | Variant is Bulk or Batch Payments |
-| Notice | This payment needs two approvals before it can execute. | | | Variant is Multi-authorisation Payments |
-| Data row | Payment — GBP 480.00 to Example Supplies | | | Variant is Multi-authorisation Payments |
-| Data row | Debit account — business account ending 1234 | | | Variant is Multi-authorisation Payments |
-| Data row | Payee account — 00-00-00 / 00000000 (demo only) | | | Variant is Multi-authorisation Payments |
-| Data row | Reference — INV-1042 | | | Variant is Multi-authorisation Payments |
-| Data row | Required signatories — Alex Morgan and Sam Patel (sample signatories) | | | Variant is Multi-authorisation Payments |
-| Text | Select Proceed to submit the instruction for further approval. Select Cancel to leave without submitting it. | | | Variant is Multi-authorisation Payments |
-| Button | Proceed | | Return to provider | |
-| Button | Cancel | | Cancelled | |
+| Element          | Text                                                                                                         | Roundel | Goes to            | Show when                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------- | ------------------ | ------------------------------------------------------------------ |
+| Title            | Review the payment instructions                                                                              | 4       |                    | Variant is Bulk or Batch Payments                                  |
+| Title            | Review the payment before you proceed                                                                        | 4       |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | File reference — SUPPLIERS-1042                                                                              |         |                    | Variant is Bulk or Batch Payments                                  |
+| Data row         | Total and count — GBP 300.00 across 2 payments                                                               |         |                    | Variant is Bulk or Batch Payments                                  |
+| Data row         | Debit account — ending 1234; from the file                                                                   |         |                    | Scenario is Complete bulk                                          |
+| Data row         | Debit account — ending 1234; selected at the bank                                                            |         |                    | Scenario is Bulk missing debit account                             |
+| Data row         | Debit accounts — ending 1234 and 5678; from the file                                                         |         |                    | Scenario is Complete batch or Batch missing shared scheme and date |
+| Data row         | Payment 1 — GBP 100.00 to Example Supplies; Faster Payments; 15 June 2027; account ending 1234               |         |                    | Variant is Bulk or Batch Payments                                  |
+| Data row         | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 15 June 2027; account ending 1234                 |         |                    | Scenario is Complete bulk or Bulk missing debit account            |
+| Data row         | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 16 June 2027; account ending 5678                 |         |                    | Scenario is Complete batch                                         |
+| Data row         | Payment 2 — GBP 200.00 to Example Studio; Faster Payments; 15 June 2027; account ending 5678                 |         |                    | Scenario is Batch missing shared scheme and date                   |
+| Text             | In this example, expected execution dates match the requested dates for each payment.                        |         |                    | Variant is Bulk or Batch Payments                                  |
+| Text             | Select Proceed to commit to both payments. Select Cancel to return without submitting either.                |         |                    | Variant is Bulk or Batch Payments                                  |
+| Notice           | This payment needs two approvals before it can execute.                                                      |         |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | Payment — GBP 480.00 to Example Supplies                                                                     |         |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | Debit account — business account ending 1234                                                                 |         |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | Payee account — 00-00-00 / 00000000 (demo only)                                                              |         |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | Reference — INV-1042                                                                                         |         |                    | Variant is Multi-authorisation Payments                            |
+| Data row         | Required signatories — Alex Morgan and Sam Patel (sample signatories)                                        |         |                    | Variant is Multi-authorisation Payments                            |
+| Text             | Select Proceed to submit the instruction for further approval. Select Cancel to leave without submitting it. |         |                    | Variant is Multi-authorisation Payments                            |
+| Secondary Button | Cancel                                                                                                       |         | Cancelled          |                                                                    |
+| Button           | Proceed                                                                                                      |         | Return to provider |                                                                    |
 
 ## Screen: Return to provider
 
