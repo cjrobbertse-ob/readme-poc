@@ -266,7 +266,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Confirm outcome |
+| Stage | Authentication |
 | Source | Illustrative variation |
 | Outcome | Failed |
 | Outcome summary | The bank could not authenticate you. No data was shared. |
