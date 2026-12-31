@@ -67,7 +67,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | AISP |
-| Stage | Select provider |
+| Stage | Select ASPSP |
 | Source | Illustrative variation |
 | Back allowed | No |
 
