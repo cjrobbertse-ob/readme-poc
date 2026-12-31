@@ -714,7 +714,7 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                 },
                 {
                   "id": "authentication",
-                  "label": "Authentication",
+                  "label": "Authentication (draft check)",
                   "party": "ASPSP",
                   "lock": true
                 },
