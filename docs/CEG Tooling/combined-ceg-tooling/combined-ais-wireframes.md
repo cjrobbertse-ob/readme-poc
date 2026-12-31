@@ -318,7 +318,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | AISP |
-| Stage | Confirm outcome |
+| Stage | Authentication |
 | Source | Illustrative variation |
 | Outcome | Error |
 | Outcome summary | The AISP could not reach the account provider. No data was shared. |
