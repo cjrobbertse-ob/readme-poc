@@ -27,7 +27,7 @@ export const cdEntry = (library, settings) => {
 export const cdItems = screen => screen.groups.flatMap(group => group.items);
 
 export const cdTypes = {
-  field: "value", text: "", heading: "", success: "", context: "",
+  field: "value icon", text: "", heading: "", success: "", context: "",
   radio: "set checked", switch: "checked", select: "options value",
   button: "to finish", back: "to finish", fingerprint: "to finish"
 };
@@ -123,10 +123,11 @@ export const cdValidate = (data, slug) => {
         if (group.style === "disclosure" || "label" in group) text(group.label, "group name");
         if (group.style === "disclosure") bool(group.expanded, "expanded state");
         else check(!("expanded" in group), "only disclosures can expand");
-        records(group.items, "row", "label type value options set checked to finish", item => {
+        records(group.items, "row", "label type value icon options set checked to finish", item => {
           check(typeof item.type === "string" && Object.hasOwn(cdTypes, item.type), "unknown control");
           shape(item, "id type label " + cdTypes[item.type]);
           if (item.type === "field") text(item.value, "sample value");
+          if ("icon" in item) check(item.icon === "grid", "unknown field symbol");
           if (item.type === "radio" || item.type === "switch") bool(item.checked, "default selection");
           if (item.type === "radio") {
             id(item.set);
@@ -191,7 +192,7 @@ export const cdParse = (markdown, slug) => {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const fences = lines.flatMap((line, i) => /^\s*(`{3,}|~{3,})/.test(line) ? [i] : []);
   const [start, end] = fences;
-  cdRequire(fences.length === 2 && /^```json\s*$/i.test(lines[start].trim()) && lines[end].trim() === "```",
+  cdRequire(fences.length === 2 && /^```json(?:[ \t]+[^`]+)?$/i.test(lines[start].trim()) && lines[end].trim() === "```",
     "Expected exactly one complete JSON code block on " + slug + ". Check the language and block boundaries.");
   const raw = lines.slice(start + 1, end).join("\n");
   let data;
@@ -217,14 +218,40 @@ export const cdSame = (a, b) => {
   return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => Object.hasOwn(b, k) && cdSame(a[k], b[k]));
 };
 
-export const cdTarget = (href, slug) => {
+export const cdVersion = value => value.replace(/^v(?=\d)/, "");
+
+export const cdTarget = (href, slug, version = "", branch = "") => {
   const url = new URL(href);
-  const match = url.pathname.match(/^\/([\w.-]+)\/docs\/[\w-]+\/?$/);
+  const match = url.pathname.match(/^\/(?:([\w.-]+)\/)?docs\/[\w-]+\/?$/);
   cdRequire(/^[a-z0-9][a-z0-9-]*$/.test(slug || ""), "Specify a valid CEG data page slug.");
   cdRequire(match && ![...url.searchParams.keys()].some(key => /branch|version/i.test(key)),
     "Cannot verify the branch. Open the branch-specific Hub page with its version and branch in the URL.");
-  const page = url.origin + "/" + match[1] + "/docs/" + slug;
-  return { page, branch: match[1], slug };
+  const prefix = match[1];
+  const base = prefix?.split("_")[0];
+  if (!prefix) {
+    cdRequire(/^[a-z0-9][a-z0-9.-]*$/i.test(version) && !branch, "Cannot verify the default Hub version. Open the branch-specific page.");
+  } else {
+    cdRequire(!version || [base, prefix].some(name => cdVersion(name) === cdVersion(version)), "Hub version and page branch do not match.");
+    cdRequire(!branch || cdVersion(branch) === cdVersion(prefix), "Hub branch and page address do not match.");
+  }
+  const page = url.origin + (prefix ? "/" + prefix : "") + "/docs/" + slug;
+  return { page, branch: prefix || version, draft: !!prefix && /^[^_]+_.+/.test(prefix), slug };
+};
+
+export const cdHubTarget = (slug, frame = window) => {
+  const meta = name => {
+    const tags = frame.document.querySelectorAll('meta[name="' + name + '"]');
+    cdRequire(tags.length <= 1, "The Hub reports conflicting branch information.");
+    return tags[0]?.content || "";
+  };
+  const target = cdTarget(frame.location.href, slug, meta("readme-version"), meta("readme-branch"));
+  if (frame !== frame.parent && new URL(frame.location.href).searchParams.has("isFramePreview")) {
+    let parent;
+    try { parent = cdHubTarget(slug, frame.parent); }
+    catch (error) { throw Error("Cannot verify the Hub Preview parent. Open the branch page directly. " + error.message); }
+    cdRequire(parent.page === target.page && parent.branch === target.branch, "The Hub and preview frame are on different branches.");
+  }
+  return target;
 };
 
 export const cdLoad = async (target, request = fetch) => {
@@ -235,8 +262,10 @@ export const cdLoad = async (target, request = fetch) => {
   const markdown = await response.text();
   const metadata = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const index = metadata?.[1].match(/^\s*projectIndex:\s*['"]?(https?:\/\/[^\s'"]+)/m);
-  if (index) cdRequire(new URL(index[1]).pathname === "/" + target.branch + "/llms.txt",
-    "The Markdown metadata identifies a different branch. Check the branch preview.");
+  if (index) {
+    const prefix = new URL(index[1]).pathname.match(/^\/([\w.-]+)\/llms\.txt$/);
+    cdRequire(prefix && cdVersion(prefix[1]) === cdVersion(target.branch), "The Markdown metadata identifies a different branch. Check the branch preview.");
+  }
   return cdParse(markdown, target.slug);
 };
 
@@ -252,6 +281,7 @@ export const cdCheckScope = (baseline, draft) => {
 };
 
 export const cdTransfer = async (target, baseline, draft, load, clipboard) => {
+  cdRequire(target.draft, "Copy requires an explicit ReadMe draft branch.");
   cdValidate(draft, target.slug);
   cdCheckScope(baseline, draft);
   const saved = await load(target);
@@ -386,7 +416,7 @@ export const cdRich = (blocks, edit) => {
   });
 };
 
-export const cdGuidance = (library, use, edit) => {
+export const cdGuidance = (library, use, edit, print) => {
   const master = cdFind(library.guidance, use.master);
   return <div className="cd-guidance">
     <div className="cd-line">
@@ -400,7 +430,9 @@ export const cdGuidance = (library, use, edit) => {
     {cdRich(master.body, edit)}
     <a href={master.url}>{use.reference ? "Master guidance" : "Original guidance"} · {master.version} {use.reference && (master.title || master.url.split("#").pop())}</a>
     {master.derivedFrom && <span> · <a href={master.derivedFrom}>Historical source</a></span>}
-    {master.popup && <details><summary>Original hotspot wording</summary>{cdRich(master.popup)}</details>}
+    {master.popup && (print
+      ? <div className="cd-original"><h5>Original hotspot wording</h5>{cdRich(master.popup)}</div>
+      : <details><summary>Original hotspot wording</summary>{cdRich(master.popup)}</details>)}
   </div>;
 };
 
@@ -410,14 +442,15 @@ export const cdChecklist = ({ library, variant, select, editing, print }) => <se
     <a key={i} href={book.url}>{book.label} · Excel{print && " — " + book.url}</a>)}</div>
   <div className="cd-guides">{variant.occurrences.map(use =>
     <article key={use.id}>
-      {cdGuidance(library, use, editing ? index => select({ use: use.id, index }) : null)}
+      {cdGuidance(library, use, editing ? index => select({ use: use.id, index }) : null, print)}
       {editing && <button type="button" onClick={() => select({ use: use.id })}>Edit item {use.number} · Used in</button>}
     </article>)}</div>
 </section>;
 
 export const cdIcon = name => <svg width={name === "fingerprint" ? 62 : 22} height={name === "fingerprint" ? 62 : 22}
   viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-  {name === "fingerprint" ? <path d="M10 7 Q24 -2 38 7 M4 18 C11 3 36 3 44 18 M9 36 C-1 13 30 4 38 23 C44 37 24 39 24 24 M19 44 C2 27 20 10 30 21 C33 25 29 31 27 25 M32 44 Q17 39 19 25 M42 37 Q30 46 23 32"/>
+  {name === "grid" ? <path d="M4 4h15v15H4zM29 4h15v15H29zM4 29h15v15H4zM29 29h15v15H29z"/>
+    : name === "fingerprint" ? <path d="M10 7 Q24 -2 38 7 M4 18 C11 3 36 3 44 18 M9 36 C-1 13 30 4 38 23 C44 37 24 39 24 24 M19 44 C2 27 20 10 30 21 C33 25 29 31 27 25 M32 44 Q17 39 19 25 M42 37 Q30 46 23 32"/>
     : <path d="M13 20 V14 A11 11 0 0 1 35 14 V20 M7 20 H41 V44 H7 Z M24 29 V35"/>}
 </svg>;
 
@@ -472,7 +505,7 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
     const { type, label, id } = row;
     let node = label;
     let live = null;
-    if (type === "field") node = <span className="cd-field"><span>{label}</span><b>{row.value}</b></span>;
+    if (type === "field") node = <span className={"cd-field" + (row.icon ? " cd-total" : "")}>{row.icon && cdIcon(row.icon)}<span>{label}</span><b>{row.value}</b></span>;
     if (type === "success") node = <span>{label}<span className="cd-tick">✓</span></span>;
     if (type === "context") node = <span className="cd-field">{label}<span aria-hidden="true">‹</span></span>;
     if (type === "select") {
@@ -485,7 +518,8 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
       const radio = type === "radio";
       const key = radio ? screen.id + ":" + row.set : id;
       const checked = !values.has(key) ? row.checked : radio ? values.get(key) === id : values.get(key);
-      node = <span>{radio ? (checked ? "◉ " : "○ ") : (checked ? "☑ " : "☐ ")}{label}</span>;
+      node = <span className="cd-choice">{radio ? (checked ? "◉ " : "○ ") :
+        <span role="img" aria-label={checked ? "On" : "Off"} className={"cd-slider" + (checked ? " cd-selected" : "")}><span/></span>}{label}</span>;
       live = <label className="cd-choice"><input type={radio ? "radio" : "checkbox"} role={radio ? undefined : "switch"}
         name={groupName + key} checked={checked} onChange={event => change(key, radio ? id : event.target.checked)}/>{label}</label>;
     }
@@ -497,7 +531,7 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
   const groupView = (group, screen) => {
     const disclosure = group.style === "disclosure";
     const expanded = !disclosure || (interactive ? values.get(group.id) ?? group.expanded : group.expanded);
-    const title = <span className="cd-field">{group.label || (editing && group.style)}
+    const title = <span className="cd-field">{group.label || (editing && ({ summary: "Summary", actions: "Actions", plain: "Content group" })[group.style])}
       {disclosure && <span aria-hidden="true">{expanded ? "⌄" : "‹"}</span>}</span>;
     return <div key={group.id} className={"cd-group cd-" + group.style}>
       {mark(group, interactive && disclosure && group.items.length && !finished
@@ -597,6 +631,10 @@ export const cdUseEditor = ({ library, variant, selection, editing, close, commi
   const [refs, setRefs] = React.useState(use.checklist.join(", "));
   const [confirm, setConfirm] = React.useState(false);
   const [error, setError] = React.useState("");
+  const paragraph = React.useRef(null);
+  React.useEffect(() => {
+    if (index !== undefined) paragraph.current?.querySelector("textarea")?.focus();
+  }, [index]);
   const changed = !cdSame(master, wording);
   const locations = <div><h4>Used in ({uses.length})</h4><ul>{uses.map((name, i) => <li key={i}>{name}</li>)}</ul></div>;
   const apply = () => {
@@ -630,7 +668,7 @@ export const cdUseEditor = ({ library, variant, selection, editing, close, commi
     {cdGuidance({ guidance: [wording] }, use, editing ? i => setIndex(i) : null)}
     {editing && <div>
       <p>Select a paragraph above to edit its wording. Emphasis and link destinations are preserved.</p>
-      {index !== undefined && <div className="cd-panel">
+      {index !== undefined && <div className="cd-panel" ref={paragraph}>
         <strong>Original paragraph</strong>{cdRich([master.body[index]])}
         {wording.body[index].runs.map((run, i) => <div key={i}>
           {cdInput(run.href ? "Linked words" : run.bold ? "Bold wording" : run.italic ? "Italic wording" : "Wording",
@@ -719,6 +757,12 @@ export const cdObjectEditor = ({ variant, selection, close, commit }) => {
         type => update({ ...newItem(type), label: item.label, ...(item.id ? { id: item.id } : {}) }))}
       {cdInput("Label", item.label, label => change({ label }), item.type === "text")}
       {item.type === "field" && cdInput("Example value", item.value, value => change({ value }))}
+      {item.type === "field" && cdToggle("Show grid symbol", item.icon, shown => {
+        const next = { ...item };
+        if (shown) next.icon = "grid";
+        else delete next.icon;
+        update(next);
+      })}
       {item.type === "radio" && cdChoice("Radio choices", item.set, [...choices, { id: setId, label: "New set" }], set => change({ set }))}
       {["radio", "switch"].includes(item.type) && cdToggle("Selected by default", item.checked, checked => change({ checked }))}
       {item.type === "select" && <div>
@@ -776,7 +820,7 @@ export const cdObjectEditor = ({ variant, selection, close, commit }) => {
 };
 
 export const cdReadCurrent = async target => {
-  const verify = () => cdRequire(cdTarget(window.location.href, target.slug).page === target.page,
+  const verify = () => cdRequire(cdSame(cdHubTarget(target.slug), target),
     "The active branch changed. Return to the original branch to check your draft.");
   verify();
   const saved = await cdLoad(target);
@@ -855,7 +899,7 @@ export const cdWorkspace = ({ initial, target, settings }) => {
   return <div>
     <fieldset disabled={busy} className="cd-work">
       <div className="cd-panel">
-        <div className="cd-line"><b>{designer ? "CEG designer · Local changes only" : "CEG journey"}</b><span>Branch: {target.branch}</span></div>
+        <div className="cd-line"><b>{designer ? "CEG designer · Local changes only" : "CEG journey"}</b><span>{target.draft ? "Branch" : "Hub version"}: {target.branch}</span></div>
         <div className="cd-options">
           {(designer || !settings.service) && cdChoice("Service", service.id, library.services, service => setIds({ service }))}
           {cdChoice("Journey", journey.id, service.journeys, journey => setIds({ service: service.id, journey }))}
@@ -869,14 +913,18 @@ export const cdWorkspace = ({ initial, target, settings }) => {
           <button type="button" onClick={() => compare(false)}>{changes.length ? "Reload and compare" : "Reload saved data"}</button>
         </div>
         {designer && <div>
-          {variant.source.notes?.map((note, i) => <div className="cd-warn" key={i}>{note}</div>)}
+          {!!variant.source.notes?.length && <details className="cd-warn" key={key}>
+            <summary>Standards review · Source notes and differences ({variant.source.notes.length})</summary>
+            <ul>{variant.source.notes.map((note, i) => <li key={i}>{note}</li>)}</ul>
+          </details>}
           <div className="cd-line">
             <button type="button" disabled={!history.length} onClick={() => { setHistory(history.slice(0, -1)); setNotice({}); }}>Undo</button>
             <button type="button" disabled={!history.length} onClick={() => setDiscard(true)}>Discard draft</button>
-            <button type="button" className="cd-primary" onClick={() => compare(true)}>Copy updated CEG data</button>
+            <button type="button" className="cd-primary" disabled={!target.draft} onClick={() => compare(true)}>Copy updated CEG data</button>
           </div>
           {summary("Changes across the library", changes)}
-          <p>Copy the whole library to <a href={target.page} target="_blank" rel="noopener noreferrer">{target.page}</a>. Save there on the draft branch only. Refreshing this page loses local changes.</p>
+          {target.draft ? <p>Copy the whole library to <a href={target.page} target="_blank" rel="noopener noreferrer">{target.page}</a>. Save there on the draft branch only. Refreshing this page loses local changes.</p>
+            : <p>Open a draft branch before editing for transfer. This is a version preview; copying is unavailable and refreshing loses local changes.</p>}
         </div>}
         <div role="status">{busy ? "Working…" : notice.message}</div>
         {notice.error && <div role="alert">{notice.error}</div>}
@@ -916,7 +964,7 @@ export const cdLoader = ({ settings }) => {
     const load = async () => {
       try {
         cdRequire(["view", "design"].includes(settings.mode), "Choose view or design mode.");
-        const target = cdTarget(window.location.href, settings.dataPage);
+        const target = cdHubTarget(settings.dataPage);
         const initial = await cdReadCurrent(target);
         cdEntry(initial, settings);
         if (!disposed) setState({ target, initial });
@@ -1137,6 +1185,12 @@ export const cdStyles = `
 .cegd .cd-disclosure .cd-group-title{background:none;border:0;color:var(--blue);font-size:14px}
 .cegd .cd-field{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cegd .cd-field b{margin-left:auto;text-align:right}
+.cegd .cd-field.cd-total{align-items:center;font-size:16px;padding-bottom:6px}
+.cegd .cd-total svg{color:#555eb0}
+.cegd .cd-slider{display:flex;align-items:center;background:#b4c0d1;width:33px;height:12px;border-radius:10px;flex:none}
+.cegd .cd-slider.cd-selected{justify-content:flex-end;background:#75c2dd}
+.cegd .cd-slider>span{width:18px;height:18px;background:var(--blue);border-radius:50%}
+.cegd .cd-original{margin-top:10px;padding:12px;background:var(--wash)}
 .cegd .cd-row{padding:5px 0;width:100%;white-space:pre-wrap}
 .cegd .cd-context{border-top:1px solid var(--line);padding:10px 0}
 .cegd .cd-select{border:1px solid var(--line);padding:9px}
@@ -1148,6 +1202,8 @@ export const cdStyles = `
 .cegd .cd-fingerprint svg{display:block;margin:28px auto}
 .cegd .cd-tick{background:#328135;color:white;width:44px;height:44px;font-size:24px;margin:12px auto}
 .cegd .cd-strip,.cegd .cd-stage{display:flex;align-items:flex-start}.cegd .cd-stage{flex:1}
+.cegd .cd-stage:has(.cd-links){flex-basis:105px}
+.cegd .cd-stage:has(>.cd-arrow){flex-basis:32px}
 .cegd .cd-links{flex:0 0 105px}.cegd .cd-links,.cegd .cd-stage>.cd-arrow{margin-top:160px}
 .cegd .cd-edge{font-size:13px;text-align:center;flex-direction:column;padding:8px 2px;font-weight:600}
 .cegd .cd-arrow{display:block;text-align:center;color:var(--blue);font-size:28px}
@@ -1165,7 +1221,7 @@ export const cdStyles = `
 .cegd .cd-print{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;width:100%;height:0;overflow:hidden}
 .cegd .cd-sheet{font-family:Arial,sans-serif;background:white;padding:25px}
 .cegd .cd-sheet .cd-guides{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
-@container designer (max-width:1430px){
+@container designer (max-width:1200px){
   .cegd .cd-diagram:not(.cd-sheet *) :is(.cd-strip,.cd-stage){display:block;max-width:480px;margin:auto}
   .cegd .cd-diagram:not(.cd-sheet *) :is(.cd-links,.cd-stage>.cd-arrow){margin:8px auto}
   .cegd .cd-diagram:not(.cd-sheet *) .cd-arrow{transform:rotate(90deg);width:36px;margin:auto}
