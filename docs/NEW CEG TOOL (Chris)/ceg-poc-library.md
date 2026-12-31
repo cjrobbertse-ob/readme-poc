@@ -686,7 +686,7 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                   "The handoff arrows have no printed labels. Their labels here use the wording of items 5, 6 and 9 (PISP to ASPSP redirection, ASPSP to PISP redirection).",
                   "Both Back buttons have no documented destination and are kept without one.",
                   "The Save these payment details switch is drawn with a blue knob at the left on a light grey track. Recorded as off; confirm the intended state.",
-                  "On the first two PISP screens the Payment Total row is drawn with a square grid icon and larger text; schema 1 has no icon or emphasis attribute, so the icon is not represented.",
+                  "On the first two PISP screens the Payment Total row is drawn with a square grid icon and larger text. The icon is recorded as icon grid on both rows; the larger text is treated as styling.",
                   "On the consent screen the Payer information values are drawn about half a row below their labels; the pairing Sort Code 49-59-60, Account Number 72346879 is inferred from order.",
                   "The List of Saved Accounts dropdown shows no options in the source; options are left empty.",
                   "Hotspot pop-ups differ from the full text for items 2, 3, 4, 5, 6, 7, 8, 9, 11 and are kept separately; the full text is canonical. Pop-ups carry no links or emphasis. Item 2 pop-up: Open Banking V3, Note 1:, sort code, OBL standards (full text: Open Banking Standard V3, Note:, sortcode, Open Banking Standard). Item 3: item #1 and item #2 (full text: item 1, item 2). Items 4 and 7: a literal %22 where the full text has ‘. Items 5 and 9: Sections/Section (full text: sections/section). Item 6 repeats its second sentence, ending refer to section 4.1.2). Item 7: not shown on user journey (full text: on the user journey) and omits the CP18/42 must bullet. Item 8: Supplementary info) (full text: Supplementary info.). Item 11: contemplated in Using... (full text: contemplated in section Using...). Pop-ups 1, 10 and 12 match the full text apart from layout.",
@@ -746,7 +746,8 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                           "id": "s1-payment-total",
                           "type": "field",
                           "label": "Payment Total",
-                          "value": "£ 31.94"
+                          "value": "£ 31.94",
+                          "icon": "grid"
                         },
                         {
                           "id": "s1-payee-name",
@@ -882,7 +883,8 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                           "id": "s2-payment-total",
                           "type": "field",
                           "label": "Payment Total",
-                          "value": "£ 31.94"
+                          "value": "£ 31.94",
+                          "icon": "grid"
                         },
                         {
                           "id": "s2-payment-reference",
