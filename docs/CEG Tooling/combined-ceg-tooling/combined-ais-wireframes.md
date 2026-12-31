@@ -246,7 +246,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | AISP |
-| Stage | Confirm outcome |
+| Stage | Data Request Confirmation |
 | Source | Illustrative variation |
 | Outcome | Partial |
 | Outcome summary | The request is awaiting further corporate authorisation. No account information has been shared. |
