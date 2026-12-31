@@ -281,15 +281,17 @@ export const cdCheckScope = (baseline, draft) => {
 };
 
 export const cdTransfer = async (target, baseline, draft, load, clipboard) => {
-  cdRequire(target.draft, "Copy requires an explicit ReadMe draft branch.");
+  cdRequire(target?.branch && target.page && typeof target.draft === "boolean", "Cannot verify the Hub version or branch.");
   cdValidate(draft, target.slug);
   cdCheckScope(baseline, draft);
   const saved = await load(target);
-  cdRequire(cdSame(saved, baseline), "The saved library changed. Compare the saved branch with your draft and reconcile before copying.");
+  cdRequire(cdSame(saved, baseline), "The saved library changed. Compare the latest data with your draft and reconcile before copying.");
   const json = JSON.stringify(draft, null, 2);
   try { await clipboard.writeText(json); }
   catch (error) { return { manual: json, message: "Clipboard unavailable. Copy the selected text manually. Not saved." }; }
-  return { message: "Copied, not saved. Replace only the contents of the JSON block, save on the branch, then compare." };
+  return { message: target.draft
+    ? "Copied, not saved. Replace only the contents of the JSON block, save on the branch, then compare."
+    : "Copied, not saved. Share this local copy with a maintainer for review on a new branch." };
 };
 
 export const cdObjects = variant => {
@@ -821,7 +823,7 @@ export const cdObjectEditor = ({ variant, selection, close, commit }) => {
 
 export const cdReadCurrent = async target => {
   const verify = () => cdRequire(cdSame(cdHubTarget(target.slug), target),
-    "The active branch changed. Return to the original branch to check your draft.");
+    "The active version or branch changed. Return to the original page to check your draft.");
   verify();
   const saved = await cdLoad(target);
   verify();
@@ -875,12 +877,12 @@ export const cdWorkspace = ({ initial, target, settings }) => {
           setNotice({ message: changes.length ? "The entire saved library matches your intended changes." : "Reloaded from " + target.branch + "." });
         } else {
           setNotice({
-            message: cdSame(saved, baseline) ? "The saved branch is unchanged. Your draft is still local." : "The saved branch differs. Your draft is retained. Review differences before reconciling.",
+            message: cdSame(saved, baseline) ? "The saved library is unchanged. Your draft is still local." : "The saved library differs. Your draft is retained. Review differences before reconciling.",
             comparison: cdDiff(saved, library)
           });
         }
       }
-    } catch (error) { setNotice({ error: "Could not verify the saved branch. " + error.message + " Local changes are retained." }); }
+    } catch (error) { setNotice({ error: "Could not verify the saved library. " + error.message + " Local changes are retained." }); }
     finally { setBusy(false); }
   };
   const download = async format => {
@@ -920,11 +922,11 @@ export const cdWorkspace = ({ initial, target, settings }) => {
           <div className="cd-line">
             <button type="button" disabled={!history.length} onClick={() => { setHistory(history.slice(0, -1)); setNotice({}); }}>Undo</button>
             <button type="button" disabled={!history.length} onClick={() => setDiscard(true)}>Discard draft</button>
-            <button type="button" className="cd-primary" disabled={!target.draft} onClick={() => compare(true)}>Copy updated CEG data</button>
+            <button type="button" className="cd-primary" onClick={() => compare(true)}>Copy updated CEG data</button>
           </div>
           {summary("Changes across the library", changes)}
           {target.draft ? <p>Copy the whole library to <a href={target.page} target="_blank" rel="noopener noreferrer">{target.page}</a>. Save there on the draft branch only. Refreshing this page loses local changes.</p>
-            : <p>Open a draft branch before editing for transfer. This is a version preview; copying is unavailable and refreshing loses local changes.</p>}
+            : <p>Copy the whole library for local sharing. Maintainers should create a new branch and review the changes against the latest data. Refreshing this page loses local changes.</p>}
         </div>}
         <div role="status">{busy ? "Working…" : notice.message}</div>
         {notice.error && <div role="alert">{notice.error}</div>}
