@@ -103,6 +103,7 @@ export const cdValidate = (data, slug) => {
       text(book.label, "workbook label");
       url(book.url);
     });
+    for (const part of ["introduction", "closing"]) if (part in variant) rich(variant[part]);
     const anchors = records(stations, "station", "label party lock", station => {
       text(station.party, "party");
       if ("lock" in station) bool(station.lock, "lock");
@@ -158,8 +159,9 @@ export const cdValidate = (data, slug) => {
     for (const screen of screens) check(reached.has(screen.id), "unreachable screen " + screen.label);
     for (const station of stations) check(screens.some(s => s.station === station.id), "no screen for " + station.label);
     const edges = new Set();
-    records(transitions, "handoff", "label from to", edge => {
+    records(transitions, "handoff", "label from to showLabel", edge => {
       check(routes.get(edge.from)?.includes(edge.to), "handoff does not match a forward control");
+      if ("showLabel" in edge) bool(edge.showLabel, "label visibility");
       const key = edge.from + ":" + edge.to;
       check(!edges.has(key), "duplicate handoff");
       edges.add(key);
@@ -183,7 +185,7 @@ export const cdValidate = (data, slug) => {
   };
   records(data.services, "service", "label journeys", service =>
     records(service.journeys, "journey", "label variants", journey =>
-      records(journey.variants, "variant", "label source workbooks stations screens transitions occurrences", validateVariant)));
+      records(journey.variants, "variant", "label source workbooks introduction stations screens transitions occurrences closing", validateVariant)));
   for (const master of masters) check(used.has(master), "unreferenced guidance " + master + "; check for missing journeys");
   return data;
 };
@@ -294,6 +296,8 @@ export const cdTransfer = async (target, baseline, draft, load, clipboard) => {
     : "Copied, not saved. Share this local copy with a maintainer for review on a new branch." };
 };
 
+export const cdGroupName = (group, index) => group.label || cdStyleNames[group.style] + " group " + (index + 1);
+
 export const cdObjects = variant => {
   const all = [];
   const add = (kind, row, name, screen, group) => all.push({ kind, row, name, screen, group });
@@ -302,7 +306,7 @@ export const cdObjects = variant => {
     const title = (i + 1) + ". " + cdFind(variant.stations, screen.station).label;
     add("screen", screen, title, screen);
     screen.groups.forEach((group, j) => {
-      const name = title + " / " + (group.label || group.style + " " + (j + 1));
+      const name = title + " / " + cdGroupName(group, j);
       add("group", group, name, screen, group);
       group.items.forEach(row => add("item", row, name + " / " + row.label, screen, group));
     });
@@ -354,46 +358,101 @@ export const cdSetRow = (object, replacement) => {
   Object.assign(row, replacement);
 };
 
+export const cdPlain = block => block.runs.map(run => typeof run === "string" ? run : run.text).join("");
+
+export const cdExcerpt = (a, b) => {
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  const show = text => {
+    const from = Math.max(0, start - 25);
+    const to = Math.min(text.length, text.length - end + 25);
+    return "“" + (from ? "…" : "") + text.slice(from, to) + (to < text.length ? "…" : "") + "”";
+  };
+  return show(a) + " → " + show(b);
+};
+
 export const cdDiff = (before, after) => {
   const changes = [];
-  const labels = { body: "description", runs: "wording", anchor: "position", checked: "selected by default", to: "destination", value: "example", expanded: "open by default", current: "active step", href: "link", occurrences: "guidance", items: "rows", set: "radio choices" };
-  const name = obj => obj?.title || obj?.label || (obj?.number ? "Item " + obj.number : obj?.style || obj?.type);
-  const value = obj => obj === undefined ? "none" : typeof obj === "boolean" ? (obj ? "yes" : "no") : typeof obj === "object" ? name(obj) || obj.text || "content" : String(obj);
-  const walk = (a, b, path) => {
-    if (a === b) return;
-    if (Array.isArray(a) && Array.isArray(b)) {
-      if ([...a, ...b].every(row => row?.id)) {
-        a.forEach((row, i) => {
-          const other = cdFind(b, row.id);
-          const location = path + " / " + (name(row) || row.url || i + 1);
-          if (!other) changes.push(location + ": removed");
-          else {
-            if (b.indexOf(other) !== i) changes.push(location + ": position " + (i + 1) + " → " + (b.indexOf(other) + 1));
-            walk(row, other, location);
-          }
-        });
-        b.forEach(row => {
-          if (cdFind(a, row.id)) return;
-          const detail = row.items?.map(item => item.label + (item.value ? " — " + item.value : "")).join(", ");
-          changes.push(path + ": added " + value(row) + (row.value ? " — " + row.value : "") + (detail ? " (" + detail + ")" : ""));
-        });
-      } else {
-        for (let i = 0; i < Math.max(a.length, b.length); i++) walk(a[i], b[i], path + " " + (i + 1));
-      }
-    } else if (a && b && typeof a === "object" && typeof b === "object") {
-      for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
-        const label = Object.hasOwn(labels, key) ? labels[key] : key;
-        if (key === "anchor" && a[key] !== b[key]) {
+  const words = {
+    body: "description", popup: "hotspot wording", introduction: "introduction", closing: "closing notes", anchor: "position",
+    checked: "selected by default", to: "destination", value: "example", expanded: "open by default", current: "active step",
+    steps: "progress steps", set: "radio choices", showLabel: "label shown on diagram", icon: "symbol", checklist: "checklist references",
+    options: "choices", kind: "classification", side: "marker side", lock: "authentication lock", url: "link", source: "source"
+  };
+  const kinds = { stations: "Station", transitions: "Handoff", workbooks: "Workbook" };
+  const join = (path, part) => path ? path + " / " + part : part;
+  const value = (key, x) => {
+    if (key === "showLabel" && x === undefined) x = true;
+    if (x === undefined) return "none";
+    if (typeof x === "boolean") return x ? "yes" : "no";
+    return Array.isArray(x) ? x.join(", ") || "none" : String(x);
+  };
+  // Name guidance by its local item numbers, never by the source URL.
+  const guidanceName = master => {
+    const uses = [after, before].flatMap(data => cdEntries(data).flatMap(({ journey, variant }) =>
+      variant.occurrences.filter(use => use.master === master.id).map(use => "item " + use.number + " (" + journey.label + ")")));
+    const places = [...new Set(uses)].join(", ");
+    return "Guidance " + [master.title, places].filter(Boolean).join(" · ") || master.id;
+  };
+  const nameOf = (key, row, index, variant) => {
+    if (key === "guidance") return guidanceName(row);
+    if (key === "occurrences") return "Item " + row.number;
+    if (key === "screens") return "Screen " + (index + 1) + " (" + (cdFind(variant?.stations || [], row.station)?.label || row.label) + ")";
+    if (key === "groups") return cdGroupName(row, index);
+    return (kinds[key] ? kinds[key] + " " : "") + (row.label || row.title || row.id);
+  };
+  const paragraphs = (a = [], b = [], path) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if (cdSame(a[i], b[i])) continue;
+      const where = path + " paragraph " + (i + 1);
+      if (!a[i]) changes.push(where + ": added “" + cdPlain(b[i]) + "”");
+      else if (!b[i]) changes.push(where + ": removed");
+      else if (cdPlain(a[i]) !== cdPlain(b[i])) changes.push(where + ": " + cdExcerpt(cdPlain(a[i]), cdPlain(b[i])));
+      else changes.push(where + ": formatting or link changed");
+    }
+  };
+  const walk = (a, b, path, key, variant) => {
+    if (cdSame(a, b)) return;
+    if (["body", "popup", "introduction", "closing"].includes(key)) return paragraphs(a, b, join(path, words[key]));
+    if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].every(row => row?.id)) {
+      a.forEach((row, i) => {
+        const other = cdFind(b, row.id);
+        const where = join(path, nameOf(key, row, i, variant));
+        if (!other) return changes.push(where + ": removed");
+        const j = b.indexOf(other);
+        if (j !== i) changes.push(where + ": position " + (i + 1) + " → " + (j + 1));
+        walk(row, other, where, null, variant);
+      });
+      b.forEach((row, j) => {
+        if (cdFind(a, row.id)) return;
+        const detail = row.items?.map(item => item.label + (item.value ? " — " + item.value : "")).join(", ");
+        changes.push(join(path, "added " + nameOf(key, row, j, variant)) + (row.value ? " — " + row.value : "") + (detail ? " (" + detail + ")" : ""));
+      });
+      return;
+    }
+    if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+      const context = b.stations ? b : variant;
+      for (const field of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        if (field === "anchor") {
+          if (a.anchor === b.anchor) continue;
           const place = (data, use) => {
             const owner = cdEntries(data).find(entry => entry.variant.occurrences.includes(use));
-            return cdObjects(owner.variant).find(o => o.row.id === use.anchor)?.name || "Text only";
+            return use.anchor && cdObjects(owner.variant).find(o => o.row.id === use.anchor)?.name || "Text only";
           };
           changes.push(path + " position: " + place(before, a) + " → " + place(after, b));
-        } else walk(a[key], b[key], (path + " " + label).trim());
+        } else if (field === "progress" && a.progress && b.progress) {
+          walk(a.progress.steps, b.progress.steps, path, "steps", context);
+          walk(a.progress.current, b.progress.current, path, "current", context);
+        } else walk(a[field], b[field], path, field, context);
       }
-    } else changes.push(path + ": " + value(a) + " → " + value(b));
+      return;
+    }
+    const label = words[key] || key;
+    changes.push((path ? path + " " : "") + label + ": " + value(key, a) + " → " + value(key, b));
   };
-  walk(before, after, "");
+  walk(before, after, "", null, null);
   return changes;
 };
 
@@ -401,7 +460,7 @@ export const cdH = React.createElement;
 
 export const cdKind = use => use.kind === "cx" ? "CX consideration" : "CEG checklist requirement";
 
-export const cdRich = (blocks, edit) => {
+export const cdRich = (blocks, edit, focus = "") => {
   let number = 0;
   return blocks.map((block, index) => {
     if (block.type !== "number") number = 0;
@@ -412,8 +471,10 @@ export const cdRich = (blocks, edit) => {
       if (run.italic) text = <em>{text}</em>;
       return run.href && !edit ? <a key={i} href={run.href}>{text}</a> : <span key={i}>{text}</span>;
     });
-    return cdH(edit ? "button" : block.type === "heading" ? "h5" : "p",
-      { key: index, className: "cd-copyline", ...(edit ? { type: "button", onClick: () => edit(index), title: "Edit wording" } : {}) },
+    const heading = block.type === "heading";
+    return cdH(edit ? "button" : heading ? "h5" : "p",
+      { key: index, className: "cd-copyline" + (heading ? " cd-subhead" : ""),
+        ...(edit ? { type: "button", onClick: () => edit(index), title: "Edit wording", "data-cd-focus": focus + ":" + index } : {}) },
       prefix, content);
   });
 };
@@ -429,7 +490,7 @@ export const cdGuidance = (library, use, edit, print) => {
     </div>
     {use.reference && <p><a href={use.url}>Item {use.number}</a> · {use.reference}</p>}
     {master.title && <h4>{master.title}</h4>}
-    {cdRich(master.body, edit)}
+    {cdRich(master.body, edit, "use:" + use.id)}
     <a href={master.url}>{use.reference ? "Master guidance" : "Original guidance"} · {master.version} {use.reference && (master.title || master.url.split("#").pop())}</a>
     {master.derivedFrom && <span> · <a href={master.derivedFrom}>Historical source</a></span>}
     {master.popup && (print
@@ -445,7 +506,7 @@ export const cdChecklist = ({ library, variant, select, editing, print }) => <se
   <div className="cd-guides">{variant.occurrences.map(use =>
     <article key={use.id}>
       {cdGuidance(library, use, editing ? index => select({ use: use.id, index }) : null, print)}
-      {editing && <button type="button" onClick={() => select({ use: use.id })}>Edit item {use.number} · Used in</button>}
+      {editing && <button type="button" data-cd-focus={"edit:" + use.id} onClick={() => select({ use: use.id })}>Edit item {use.number} · Used in</button>}
     </article>)}</div>
 </section>;
 
@@ -455,6 +516,26 @@ export const cdIcon = name => <svg width={name === "fingerprint" ? 62 : 22} heig
     : name === "fingerprint" ? <path d="M10 7 Q24 -2 38 7 M4 18 C11 3 36 3 44 18 M9 36 C-1 13 30 4 38 23 C44 37 24 39 24 24 M19 44 C2 27 20 10 30 21 C33 25 29 31 27 25 M32 44 Q17 39 19 25 M42 37 Q30 46 23 32"/>
     : <path d="M13 20 V14 A11 11 0 0 1 35 14 V20 M7 20 H41 V44 H7 Z M24 29 V35"/>}
 </svg>;
+
+export const cdTone = station => station.party === "ASPSP" ? "cd-bank" : "";
+
+export const cdArrowHead = () => <svg className="cd-head-arrow" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+  <path d="M4 4 L46 24 L4 44 Z" fill="currentColor" stroke="none"/>
+</svg>;
+
+export const cdDashes = () => <span className="cd-dashes">{[0, 1, 2, 3, 4, 5].map(i => <span key={i}/>)}</span>;
+
+export const cdFlow = (from, to) => <span className="cd-flow" aria-hidden="true">
+  <span className={"cd-flow-rail " + cdTone(from)}>{cdArrowHead()}</span>
+  {from.party !== to.party && <span className={"cd-ring " + cdTone(to)}/>}
+</span>;
+
+export const cdStyleNames = { summary: "Summary", actions: "Actions", plain: "Content", disclosure: "Section" };
+
+export const cdProse = ({ variant, part, editing, select }) => variant[part]
+  ? <section className={"cd-prose cd-" + part} aria-label={part === "introduction" ? "Introduction" : "Closing notes"}>
+    {cdRich(variant[part], editing ? index => select({ prose: part, index }) : null, "prose:" + part)}
+  </section> : null;
 
 export const cdDiagram = ({ variant, editing, interactive, select, move, print }) => {
   const { screens, transitions, stations, occurrences } = variant;
@@ -481,7 +562,7 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
     const badges = occurrences.filter(use => use.anchor === row.id);
     const side = position => badges.filter(use => (use.side || "right") === position).map(use => cdH(print ? "b" : "button", {
       className: "cd-badge " + use.kind, key: use.id, title: cdKind(use) + " " + use.number,
-      ...(print ? {} : { type: "button", "aria-label": cdKind(use) + " " + use.number, onClick: () => select({ use: use.id }) })
+      ...(print ? {} : { type: "button", "aria-label": cdKind(use) + " " + use.number, "data-cd-focus": "badge:" + use.id, onClick: () => select({ use: use.id }) })
     }, use.number));
     return <div className={"cd-mark " + cls} key={row.id}>
       {side("left")}<div className="cd-fill">{content}</div>{side("right")}
@@ -489,7 +570,7 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
   };
   const edit = (row, content, cls = "", movable = false) => {
     if (!editing) return <div className={cls}>{content}</div>;
-    return <button type="button" className={"cd-pick " + cls} onClick={() => select({ id: row.id })}
+    return <button type="button" className={"cd-pick " + cls} data-cd-focus={"pick:" + row.id} onClick={() => select({ id: row.id })}
       draggable={movable} onDragStart={event => {
         drag.current = row.id;
         event.dataTransfer.setData("text/plain", row.label || row.style);
@@ -533,7 +614,7 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
   const groupView = (group, screen) => {
     const disclosure = group.style === "disclosure";
     const expanded = !disclosure || (interactive ? values.get(group.id) ?? group.expanded : group.expanded);
-    const title = <span className="cd-field">{group.label || (editing && ({ summary: "Summary", actions: "Actions", plain: "Content group" })[group.style])}
+    const title = <span className="cd-field">{group.label || (editing && cdStyleNames[group.style] + " group")}
       {disclosure && <span aria-hidden="true">{expanded ? "⌄" : "‹"}</span>}</span>;
     return <div key={group.id} className={"cd-group cd-" + group.style}>
       {mark(group, interactive && disclosure && group.items.length && !finished
@@ -543,8 +624,15 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
     </div>;
   };
   const stationFor = screen => cdFind(stations, screen.station);
-  const tone = station => station.party === "ASPSP" ? "cd-bank" : "";
-  const handoff = edge => mark(edge, edit(edge, <span><span className="cd-arrow" aria-hidden="true">➜</span>{edge.label}</span>), "cd-edge");
+  const tone = cdTone;
+  const handoff = edge => {
+    const hidden = edge.showLabel === false;
+    const label = hidden && !editing ? <span className="cd-sr">{edge.label}</span>
+      : <span className="cd-edge-label">{edge.label}{hidden && <small> (not shown to readers)</small>}</span>;
+    return mark(edge, edit(edge, <span className="cd-edge-in">
+      {cdFlow(stationFor(cdFind(screens, edge.from)), stationFor(cdFind(screens, edge.to)))}{label}
+    </span>), "cd-edge");
+  };
   const screenView = screen => {
     const { progress } = screen;
     const station = stationFor(screen);
@@ -558,24 +646,39 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
           </span>)}</span>)}
         {screen.groups.map(group => groupView(group, screen))}
       </div>
-      {editing && <button type="button" onClick={() => select({ id: screen.id, add: "group" })}>+ Add group</button>}
+      {editing && <button type="button" data-cd-focus={"add:" + screen.id} onClick={() => select({ id: screen.id, add: "group" })}>+ Add group</button>}
     </div>;
   };
   return <div className="cd-diagram">
-    <ol className="cd-map" aria-label="User journey">
-      {stations.map((station, i) => <li key={station.id} className={tone(station)}
-        aria-current={interactive && current.station === station.id ? "step" : undefined}>
-        {mark(station, edit(station, <span className="cd-stop">
-          <span>{station.party}</span><span className="cd-track">
-            <span className="cd-rail">{i === 0 ? "➜" : ""}</span>
-            <b className={"cd-dot" + (station.lock ? " cd-locked" : "")}>{station.lock && <span aria-label="Authentication lock" role="img">{cdIcon("lock")}</span>}</b>
-            <span className="cd-rail">➜</span>
-          </span><strong>{station.label}</strong>
-        </span>))}
-      </li>)}
+    <ol className="cd-map" aria-label={"User journey map, " + stations.length + " stations"}>
+      {stations.map((station, i) => {
+        const prev = stations[i - 1];
+        const next = stations[i + 1];
+        const runStart = !prev || prev.party !== station.party;
+        const out = next && next.party !== station.party;
+        return <li key={station.id} className={"cd-station " + tone(station)}
+          aria-current={interactive && current.station === station.id ? "step" : undefined}>
+          <span className="cd-partyname" aria-hidden="true">{runStart ? station.party : ""}</span>
+          <span className="cd-track" aria-hidden="true">
+            <span className={"cd-rail cd-in" + (prev ? "" : " cd-open")}>
+              {!prev && cdDashes()}{!prev && cdArrowHead()}{prev && runStart && <span className="cd-ring"/>}
+            </span>
+            <span className={"cd-dot" + (station.lock ? " cd-locked" : "")}>{station.lock && cdIcon("lock")}</span>
+            <span className={"cd-rail cd-out" + (next ? "" : " cd-open")}>{!next && cdDashes()}{out && cdArrowHead()}</span>
+          </span>
+          {mark(station, edit(station, <span className="cd-name">
+            <span className="cd-sr">{station.party}: </span>{station.label}
+            {station.lock && <span className="cd-sr"> (authentication)</span>}
+            {!prev && <span className="cd-sr">. Journey starts here.</span>}
+            {out && <span className="cd-sr">. Hands off to {next.party}.</span>}
+            {!next && <span className="cd-sr">. Journey continues outside this map.</span>}
+          </span>), "cd-stopmark")}
+        </li>;
+      })}
     </ol>
     <div className="cd-line cd-key"><span><b className="cd-badge requirement">R</b> Checklist requirement</span>
       <span><b className="cd-badge cx">C</b> CX consideration</span></div>
+    {cdProse({ variant, part: "introduction", editing, select })}
     {interactive ? <div className="cd-play">
       <div className="cd-line"><strong tabIndex={-1} ref={heading} aria-live="polite">{finished ? "Journey finished" : stationFor(current).label}</strong>
         <button type="button" onClick={restart}>Restart</button></div>
@@ -583,10 +686,11 @@ export const cdDiagram = ({ variant, editing, interactive, select, move, print }
       {transitions.filter(edge => edge.from === active).map(handoff)}
     </div> : <div className="cd-strip">{screens.map((screen, index) => {
       const edges = transitions.filter(edge => edge.from === screen.id);
+      const next = screens[index + 1];
       return <div className="cd-stage" key={screen.id}>
         {screenView(screen)}
         {edges.length ? <div className="cd-links">{edges.map(handoff)}</div> :
-          index + 1 < screens.length && cdItems(screen).some(row => row.to === screens[index + 1].id) && <span className="cd-arrow">➜</span>}
+          next && cdItems(screen).some(row => row.to === next.id) && <span className="cd-step">{cdFlow(stationFor(screen), stationFor(next))}</span>}
       </div>;
     })}</div>}
   </div>;
@@ -611,16 +715,71 @@ export const cdToggle = (label, value, update) => <label className="cd-choice">
 export const cdDialog = ({ title, close, children }) => {
   const ref = React.useRef(null);
   const name = React.useId();
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
+    const key = opener?.getAttribute?.("data-cd-focus");
+    const root = opener?.closest?.(".cegd");
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      if (dialog.open) dialog.close();
+      setTimeout(() => {
+        const target = opener?.isConnected && !opener.disabled ? opener
+          : key && root?.isConnected && [...root.querySelectorAll("[data-cd-focus]")].find(el => el.getAttribute("data-cd-focus") === key && !el.closest("dialog"));
+        (target || root?.querySelector(".cd-panel [role=status]"))?.focus({ preventScroll: false });
+      });
+    };
   }, []);
-  return <dialog ref={ref} aria-labelledby={name} onCancel={close}>
+  return <dialog ref={ref} aria-labelledby={name} onCancel={event => { event.preventDefault(); close(); }}>
     <div className="cd-line cd-modal-head">
       <h3 id={name}>{title}</h3><button type="button" onClick={close}>Close</button>
     </div>{children}
   </dialog>;
+};
+
+export const cdUseFieldFocus = index => {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (index !== undefined) ref.current?.querySelector("textarea")?.focus();
+  }, [index]);
+  return ref;
+};
+
+export const cdParagraph = (original, blocks, index, setBlocks, ref) => index !== undefined && <div className="cd-panel" ref={ref}>
+  <strong>Original paragraph</strong>{cdRich([original[index]])}
+  {blocks[index].runs.map((run, i) => <div key={i}>
+    {cdInput(typeof run === "string" ? "Wording" : run.href ? "Linked words" : run.bold ? "Bold wording" : run.italic ? "Italic wording" : "Wording",
+      typeof run === "string" ? run : run.text, value => {
+        const copy = structuredClone(blocks);
+        const runs = copy[index].runs;
+        runs[i] = typeof runs[i] === "string" ? value : { ...runs[i], text: value };
+        setBlocks(copy);
+      }, true)}
+  </div>)}
+</div>;
+
+export const cdProseEditor = ({ variant, selection, close, commit }) => {
+  const part = selection.prose;
+  const original = variant[part];
+  const [blocks, setBlocks] = React.useState(original);
+  const [index, setIndex] = React.useState(selection.index);
+  const [error, setError] = React.useState("");
+  const paragraph = cdUseFieldFocus(index);
+  const apply = () => {
+    try {
+      commit(next => { next[part] = blocks; });
+      close();
+    } catch (e) { setError(e.message); }
+  };
+  return cdH(cdDialog, { title: part === "introduction" ? "Edit introduction" : "Edit closing notes", close },
+    <p>Source wording for this variant only. Select a paragraph to edit it.</p>,
+    cdRich(blocks, setIndex, "dialog"),
+    cdParagraph(original, blocks, index, setBlocks, paragraph),
+    error && <p role="alert">{error}</p>,
+    <div className="cd-line cd-tools">
+      <button type="button" className="cd-primary" onClick={apply}>Apply changes</button>
+      <button type="button" onClick={close}>Cancel</button>
+    </div>);
 };
 
 export const cdUseEditor = ({ library, variant, selection, editing, close, commit }) => {
@@ -633,10 +792,7 @@ export const cdUseEditor = ({ library, variant, selection, editing, close, commi
   const [refs, setRefs] = React.useState(use.checklist.join(", "));
   const [confirm, setConfirm] = React.useState(false);
   const [error, setError] = React.useState("");
-  const paragraph = React.useRef(null);
-  React.useEffect(() => {
-    if (index !== undefined) paragraph.current?.querySelector("textarea")?.focus();
-  }, [index]);
+  const paragraph = cdUseFieldFocus(index);
   const changed = !cdSame(master, wording);
   const locations = <div><h4>Used in ({uses.length})</h4><ul>{uses.map((name, i) => <li key={i}>{name}</li>)}</ul></div>;
   const apply = () => {
@@ -657,12 +813,6 @@ export const cdUseEditor = ({ library, variant, selection, editing, close, commi
       close();
     } catch (e) { setError(e.message); setConfirm(false); }
   };
-  const updateRun = (i, text) => {
-    const copy = structuredClone(wording);
-    const runs = copy.body[index].runs;
-    runs[i] = typeof runs[i] === "string" ? text : { ...runs[i], text };
-    setWording(copy);
-  };
   const body = confirm ? <div>
     <h4>Change shared wording in all {uses.length} locations?</h4>
     {locations}<strong>Original</strong>{cdRich(master.body)}<strong>Proposed</strong>{cdRich(wording.body)}
@@ -670,13 +820,7 @@ export const cdUseEditor = ({ library, variant, selection, editing, close, commi
     {cdGuidance({ guidance: [wording] }, use, editing ? i => setIndex(i) : null)}
     {editing && <div>
       <p>Select a paragraph above to edit its wording. Emphasis and link destinations are preserved.</p>
-      {index !== undefined && <div className="cd-panel" ref={paragraph}>
-        <strong>Original paragraph</strong>{cdRich([master.body[index]])}
-        {wording.body[index].runs.map((run, i) => <div key={i}>
-          {cdInput(run.href ? "Linked words" : run.bold ? "Bold wording" : run.italic ? "Italic wording" : "Wording",
-            typeof run === "string" ? run : run.text, value => updateRun(i, value), true)}
-        </div>)}
-      </div>}
+      {cdParagraph(master.body, wording.body, index, body => setWording({ ...wording, body }), paragraph)}
       {master.title && cdInput("Guidance title", wording.title, title => setWording({ ...wording, title }))}
       {locations}
       <h4>This occurrence only</h4>
@@ -785,7 +929,16 @@ export const cdObjectEditor = ({ variant, selection, close, commit }) => {
     {kind === "item" ? controls(row, setRow) : cdInput(isGroup ? "Group heading" : "Label", row.label, label => patch({ label }))}
     {kind === "station" && cdChoice("Party", row.party,
       [...new Set(variant.stations.map(s => s.party))].map(p => ({ id: p, label: p })), party => patch({ party }))}
-    {kind === "handoff" && <p>Fixed: {objects.find(o => o.row.id === row.from).name} → {objects.find(o => o.row.id === row.to).name}</p>}
+    {kind === "handoff" && <div>
+      <p>Fixed: {objects.find(o => o.row.id === row.from).name} → {objects.find(o => o.row.id === row.to).name}</p>
+      {cdToggle("Show this label on the diagram", row.showLabel !== false, shown => {
+        const next = { ...row };
+        if (shown) delete next.showLabel;
+        else next.showLabel = false;
+        setRow(next);
+      })}
+      {row.showLabel === false && <p>The label stays available to screen readers and in this editor.</p>}
+    </div>}
     {kind === "screen" && row.progress && <div>
       {row.progress.steps.map((step, i) => <div key={i}>{cdInput("Step " + (i + 1), step,
         value => patch({ progress: { ...row.progress, steps: row.progress.steps.map((old, j) => i === j ? value : old) } }))}</div>)}
@@ -810,7 +963,7 @@ export const cdObjectEditor = ({ variant, selection, close, commit }) => {
         <button type="button" disabled={pos === siblings.length - 1} onClick={() => save(siblings[pos + 1].id, true)}>Move down</button>
       </div>
       {!isGroup && cdChoice("Group on this screen", destination, screen.groups.map((g, i) =>
-        ({ id: g.id, label: g.label || g.style + " " + (i + 1) })), setDestination)}
+        ({ id: g.id, label: cdGroupName(g, i) })), setDestination)}
     </div>}
     {error && <p role="alert">{error}</p>}
     <div className="cd-line cd-tools">
@@ -942,8 +1095,9 @@ export const cdWorkspace = ({ initial, target, settings }) => {
       <p>{editing ? "Select any label or marker. Drag rows and groups on the same screen, or select one to move it with the keyboard." : "Illustrative journey only. No real payment or account details are used."}</p>
       {cdH(cdDiagram, { ...props, key, move })}
       {cdH(cdChecklist, props)}
+      {cdProse({ variant, part: "closing", editing, select: props.select })}
     </fieldset>
-    {selection && cdH(selection.use ? cdUseEditor : cdObjectEditor, { ...props, selection, commit, close: () => setSelection(null) })}
+    {selection && cdH(selection.use ? cdUseEditor : selection.prose ? cdProseEditor : cdObjectEditor, { ...props, selection, commit, close: () => setSelection(null) })}
     {discard && cdH(cdDialog, { title: "Discard all local changes?", close: () => setDiscard(false) },
       <p>Restore every service to the loaded version. This cannot be undone.</p>,
       <div className="cd-line"><button type="button" onClick={() => { setHistory([]); setNotice({}); setDiscard(false); }}>Discard all changes</button>
@@ -953,6 +1107,7 @@ export const cdWorkspace = ({ initial, target, settings }) => {
         <h2>{caption}</h2><p>CEG · {variant.source.version} · {variant.source.url}</p>
         {cdH(cdDiagram, { variant, print: true, key: key + ":print" })}
         {cdH(cdChecklist, { library, variant, print: true })}
+        {cdProse({ variant, part: "closing" })}
       </div>
     </div>
   </div>;
@@ -1030,14 +1185,19 @@ export const cdSvg = sheet => {
     }
   };
   const draw = element => {
+    if (element.classList.contains("cd-sr")) return;
     const style = getComputedStyle(element);
     const r = element.getBoundingClientRect();
     if (!r.width || !r.height || style.display === "none") return;
     const x = r.left - bounds.left;
     const y = r.top - bounds.top;
     if (element.localName === "svg") {
-      const d = element.querySelector("path").getAttribute("d");
-      parts.push(`<path transform="translate(${x} ${y}) scale(${r.width / 48})" fill="none" stroke="${style.color}" stroke-width="3" stroke-linecap="round" d="${cdEscape(d)}"/>`);
+      const box = element.viewBox.baseVal;
+      // Rotation is only used in narrow layouts; exports are drawn from the wide print sheet.
+      element.querySelectorAll("path").forEach(path => {
+        const paint = getComputedStyle(path);
+        parts.push(`<path transform="translate(${x} ${y}) scale(${r.width / box.width} ${r.height / box.height})" fill="${paint.fill}" stroke="${paint.stroke}" stroke-width="${parseFloat(paint.strokeWidth) || 0}" stroke-linecap="round" d="${cdEscape(path.getAttribute("d"))}"/>`);
+      });
       return;
     }
     const border = parseFloat(style.borderTopWidth);
@@ -1157,16 +1317,29 @@ export const cdStyles = `
 .cegd .cd-warn,.cegd [role=alert]{padding:10px 14px;background:#fff5dc;color:#633e00;border-left:4px solid #bd7100;margin:10px 0}
 .cegd [role=alert]{background:#fff0ee;color:#891d20;border-color:#b3313a}
 .cegd .cd-bank{--accent:#783e89;--wash:#f9effb}
-.cegd .cd-map{display:flex;align-items:stretch;list-style:none;padding:0;margin:18px 0 10px}
-.cegd .cd-map li{margin:0;padding:10px 4px;flex:1;text-align:center;background:var(--wash);border-bottom:4px solid transparent;font-size:14px}
-.cegd .cd-map li[aria-current]{border-color:var(--accent)}
-.cegd .cd-stop{display:grid;gap:6px;justify-items:stretch;text-align:center}
-.cegd .cd-track{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:19px;line-height:1}
-.cegd .cd-track>span{flex:1}.cegd .cd-dot{display:grid;place-items:center;width:34px;height:34px;border:4px solid var(--ink);border-radius:50%;background:white}
-.cegd .cd-rail{display:flex;justify-content:end;align-items:center;background:currentColor;height:4px;line-height:1}
-.cegd .cd-rail:last-child{margin-right:7px}
-.cegd .cd-locked,.cegd [aria-current] .cd-dot{background:var(--accent);border-color:var(--accent);color:white}
-.cegd .cd-dot span,.cegd .cd-dot svg{display:block}
+.cegd .cd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.cegd .cd-map{display:flex;align-items:stretch;list-style:none;padding:0;margin:18px 0 10px;gap:0}
+.cegd .cd-map li{margin:0;padding:10px 0;flex:1 1 0;display:flex;flex-direction:column;align-items:stretch;text-align:center;background:var(--wash);font-size:14px}
+.cegd .cd-partyname{min-height:1.5em;font-weight:700;letter-spacing:.04em;color:#6d7b8a}
+.cegd .cd-track{display:flex;align-items:center;height:40px;color:var(--accent)}
+.cegd .cd-rail{flex:1;display:flex;align-items:center;height:5px;background:var(--accent)}
+.cegd .cd-rail.cd-open{background:transparent}
+.cegd .cd-in.cd-open{padding-right:8px}.cegd .cd-out.cd-open{padding-left:8px}
+.cegd .cd-dashes{flex:1;display:flex;justify-content:space-between;align-items:center;align-self:stretch}
+.cegd .cd-dashes>span{width:7px;height:5px;background:currentColor}
+.cegd .cd-head-arrow{display:block;flex:none;position:relative;z-index:1}
+.cegd .cd-out .cd-head-arrow,.cegd .cd-flow-rail .cd-head-arrow{margin-left:auto;margin-right:-12px}
+.cegd .cd-ring{flex:none;display:block;width:26px;height:26px;border:5px solid var(--accent);border-radius:50%;background:white}
+.cegd .cd-dot{flex:none;display:grid;place-items:center;width:36px;height:36px;border:5px solid #3f4650;border-radius:50%;background:white}
+.cegd .cd-locked{background:#3f4650;color:white}
+.cegd .cd-map li[aria-current] .cd-dot{background:var(--accent);border-color:var(--accent);color:white}
+.cegd .cd-map li[aria-current] .cd-name{box-shadow:inset 0 -4px var(--accent)}
+.cegd .cd-dot svg{display:block}
+.cegd .cd-stopmark{padding:4px 6px 0;font-weight:700}
+.cegd .cd-flow{display:flex;align-items:center;width:84px;height:30px;margin:auto}
+.cegd .cd-flow-rail{flex:1;display:flex;align-items:center;height:5px;background:var(--accent);color:var(--accent)}
+.cegd .cd-prose{max-width:75ch;margin:14px 0}
+.cegd .cd-subhead{font-size:1.05em;font-weight:700;margin-top:.8em}
 .cegd .cd-mark{display:flex;align-items:center;gap:6px}.cegd .cd-fill{flex:1}
 .cegd .cd-badge{display:inline-grid;place-items:center;border:0;background:#b72b3f;color:white;border-radius:24px;font-size:14px;line-height:1;font-weight:700;min-width:32px;height:32px;padding:3px;vertical-align:middle}
 .cegd .cd-badge.cx{background:#007278;border-radius:8px}
@@ -1205,10 +1378,12 @@ export const cdStyles = `
 .cegd .cd-tick{background:#328135;color:white;width:44px;height:44px;font-size:24px;margin:12px auto}
 .cegd .cd-strip,.cegd .cd-stage{display:flex;align-items:flex-start}.cegd .cd-stage{flex:1}
 .cegd .cd-stage:has(.cd-links){flex-basis:105px}
-.cegd .cd-stage:has(>.cd-arrow){flex-basis:32px}
-.cegd .cd-links{flex:0 0 105px}.cegd .cd-links,.cegd .cd-stage>.cd-arrow{margin-top:160px}
-.cegd .cd-edge{font-size:13px;text-align:center;flex-direction:column;padding:8px 2px;font-weight:600}
-.cegd .cd-arrow{display:block;text-align:center;color:var(--blue);font-size:28px}
+.cegd .cd-stage:has(>.cd-step){flex-basis:32px}
+.cegd .cd-links{flex:0 0 110px}.cegd .cd-links,.cegd .cd-stage>.cd-step{margin-top:160px}
+.cegd .cd-stage>.cd-step{flex:0 0 96px}
+.cegd .cd-edge{font-size:13px;text-align:center;flex-direction:column-reverse;padding:8px 2px;font-weight:600}
+.cegd .cd-edge-in{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cegd .cd-edge small{display:block;font-weight:400}
 .cegd .cd-checklist{margin-top:30px}.cegd .cd-guides article{border-top:1px solid var(--line);padding:15px 0}
 .cegd .cd-copyline{white-space:pre-wrap;display:block}
 .cegd button.cd-copyline,.cegd button.cd-pick{color:inherit;background:transparent;border:1px dashed #7395aa;text-align:left;width:100%;font-weight:inherit;padding:6px;margin:2px 0}
@@ -1223,18 +1398,34 @@ export const cdStyles = `
 .cegd .cd-print{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;width:100%;height:0;overflow:hidden}
 .cegd .cd-sheet{font-family:Arial,sans-serif;background:white;padding:25px}
 .cegd .cd-sheet .cd-guides{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
+.cegd .cd-play .cd-flow{flex-direction:column;width:30px;height:56px}
+.cegd .cd-play .cd-flow-rail{flex-direction:column;width:5px;height:auto;align-self:stretch;flex:1}
+.cegd .cd-play .cd-flow-rail .cd-head-arrow{margin:auto 0 -12px;transform:rotate(90deg)}
+.cegd .cd-play .cd-edge{flex-direction:row;justify-content:center}
+.cegd .cd-play .cd-edge .cd-fill{flex:0 1 auto}
 @container designer (max-width:1200px){
   .cegd .cd-diagram:not(.cd-sheet *) :is(.cd-strip,.cd-stage){display:block;max-width:480px;margin:auto}
-  .cegd .cd-diagram:not(.cd-sheet *) :is(.cd-links,.cd-stage>.cd-arrow){margin:8px auto}
-  .cegd .cd-diagram:not(.cd-sheet *) .cd-arrow{transform:rotate(90deg);width:36px;margin:auto}
+  .cegd .cd-diagram:not(.cd-sheet *) :is(.cd-links,.cd-stage>.cd-step){margin:6px auto}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-flow{flex-direction:column;width:30px;height:56px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-flow-rail{flex-direction:column;width:5px;height:auto;align-self:stretch;flex:1}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-flow-rail .cd-head-arrow{margin:auto 0 -12px;transform:rotate(90deg)}
   .cegd .cd-diagram:not(.cd-sheet *) .cd-edge{flex-direction:row;justify-content:center}
   .cegd .cd-diagram:not(.cd-sheet *) .cd-edge .cd-fill{flex:0 1 auto}
 }
 @container designer (max-width:630px){
   .cegd .cd-diagram:not(.cd-sheet *) .cd-map{display:block}
-  .cegd .cd-diagram:not(.cd-sheet *) .cd-stop{grid-template-columns:70px 40px 1fr;align-items:center;text-align:left}
-  .cegd .cd-diagram:not(.cd-sheet *) .cd-track{transform:rotate(90deg);font-size:12px}
-  .cegd .cd-diagram:not(.cd-sheet *) .cd-dot{transform:rotate(-90deg);flex:none;width:28px;height:28px;border-width:3px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-map li{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto 1fr;padding:0;text-align:left}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-partyname{grid-column:2;min-height:0;padding:8px 8px 0}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-partyname:empty{display:none}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-track{grid-column:1;grid-row:1 / span 2;flex-direction:column;height:auto;min-height:92px;align-self:stretch}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-rail{flex-direction:column;width:5px;height:auto;min-height:16px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-in.cd-open{padding:0 0 8px}.cegd .cd-diagram:not(.cd-sheet *) .cd-out.cd-open{padding:8px 0 0}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-dashes{flex-direction:column;align-self:stretch;align-items:center}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-rail.cd-open{flex:none;height:64px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-dashes>span{width:5px;height:5px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-head-arrow{transform:rotate(90deg)}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-out .cd-head-arrow{margin:auto 0 -12px}
+  .cegd .cd-diagram:not(.cd-sheet *) .cd-stopmark{grid-column:2;grid-row:2;align-self:center;padding:8px}
   .cegd .cd-diagram:not(.cd-sheet *) .cd-frame{padding:5px}
 }
 `;

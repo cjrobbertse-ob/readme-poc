@@ -683,7 +683,7 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                   "Standards review: item 7 is a CX consideration (turquoise) but its full text includes an ASPSPs must bullet on the FCA High Cost Credit Review (CP18/42). The hotspot pop-up omits that bullet.",
                   "Item 6a has no marker on the wireframe and no pop-up; it appears only in the checklist section (checklist 28f).",
                   "Item 8 lists checklist references 19 and 1 (printed 19 1); workbook rows 19 and 1 both exist.",
-                  "The handoff arrows have no printed labels. Their labels here use the wording of items 5, 6 and 9 (PISP to ASPSP redirection, ASPSP to PISP redirection).",
+                  "The handoff arrows have no printed labels. Each handoff keeps a descriptive label from the wording of items 5, 6 and 9 (PISP to ASPSP redirection, ASPSP to PISP redirection) for reference, with showLabel false so it is not drawn on the arrow.",
                   "Both Back buttons have no documented destination and are kept without one.",
                   "The Save these payment details switch is drawn with a blue knob at the left on a light grey track. Recorded as off; confirm the intended state.",
                   "On the first two PISP screens the Payment Total row is drawn with a square grid icon and larger text. The icon is recorded as icon grid on both rows; the larger text is treated as styling.",
@@ -692,6 +692,10 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                   "Hotspot pop-ups differ from the full text for items 2, 3, 4, 5, 6, 7, 8, 9, 11 and are kept separately; the full text is canonical. Pop-ups carry no links or emphasis. Item 2 pop-up: Open Banking V3, Note 1:, sort code, OBL standards (full text: Open Banking Standard V3, Note:, sortcode, Open Banking Standard). Item 3: item #1 and item #2 (full text: item 1, item 2). Items 4 and 7: a literal %22 where the full text has ‘. Items 5 and 9: Sections/Section (full text: sections/section). Item 6 repeats its second sentence, ending refer to section 4.1.2). Item 7: not shown on user journey (full text: on the user journey) and omits the CP18/42 must bullet. Item 8: Supplementary info) (full text: Supplementary info.). Item 11: contemplated in Using... (full text: contemplated in section Using...). Pop-ups 1, 10 and 12 match the full text apart from layout.",
                   "Full-text quotation marks are mismatched in the source (item 4 opens with ‘ and closes with “; item 7 opens with ‘ and closes with ”). Preserved as printed.",
                   "Bullets drawn with a • character in indented paragraphs (items 1, 3 and 10) are represented as bullet blocks; empty spacer paragraphs and empty list items are omitted. HTML whitespace is collapsed as rendered.",
+                  "The introduction holds the three paragraphs between the User Journey map and the Wireframes heading. The closing holds the Note heading and payment schemes paragraph and the What the research says quote with its citation link. The page's block-quote styling is represented as ordinary paragraphs.",
+                  "Standards review: the summary banner above the map is a shorter variant of the second introduction paragraph (once authenticated, without including the PSUs’ account details). Only the introduction paragraphs are included.",
+                  "Standards review: the payment schemes paragraph ends with a separate full-stop link to …/single-domestic-payments-supplementary-information/v4-0-1-draft1#SIP-BACS-CHAPS (redirected to /latest/ on 31 Dec 2026). Preserved as printed.",
+                  "Standards review: the research quote reads 64% of customersprefer (missing space) and ends with a non-breaking space. Preserved as printed apart from the trailing space.",
                   "Account Selection at ASPSP item 12 (checklist 25 26) states PISP Confirmation: As per Single Domestic Payments – a/c selection @ PISP, item 10. It is a shared-wording test case only; no ASPSP journey is included."
                 ]
               },
@@ -699,6 +703,31 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                 {
                   "label": "CEG Checklist Reference",
                   "url": "https://standards.openbanking.org.uk/wp-content/uploads/2024/06/Customer-Experience-Guidelines-Checklist-Version-v4.0-Final.xlsx"
+                }
+              ],
+              "introduction": [
+                {
+                  "type": "p",
+                  "runs": [
+                    "PSUs can initiate, by providing their consent to PISPs, an instruction to their ASPSPs to make a one-off payment for a specific amount to a specific payee."
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    "Where all information for a complete payment order (including the PSUs’ account details) is passed from PISPs to ASPSPs, once PSUs have been authenticated, PSUs must be directed back to the PISP domain without any further steps taking place in the ASPSP domain."
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    "This excludes the cases where supplementary information is required to be provided to PSUs as described in section ",
+                    {
+                      "text": "Single Domestic Payments – Supplementary info.",
+                      "bold": true,
+                      "href": "https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-supplementary-information/latest/"
+                    }
+                  ]
                 }
               ],
               "stations": [
@@ -1140,13 +1169,15 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                   "id": "pisp-to-aspsp",
                   "from": "pisp-consent",
                   "to": "aspsp-authentication",
-                  "label": "PISP to ASPSP redirection"
+                  "label": "PISP to ASPSP redirection",
+                  "showLabel": false
                 },
                 {
                   "id": "aspsp-to-pisp",
                   "from": "aspsp-authentication",
                   "to": "pisp-confirmation",
-                  "label": "ASPSP to PISP redirection"
+                  "label": "ASPSP to PISP redirection",
+                  "showLabel": false
                 }
               ],
               "occurrences": [
@@ -1280,6 +1311,53 @@ This page holds the complete CEG library for the pilot CEG designer and Account 
                   ],
                   "anchor": "pisp-confirmation",
                   "side": "right"
+                }
+              ],
+              "closing": [
+                {
+                  "type": "heading",
+                  "runs": [
+                    "Note"
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    "This core journey will result in a single domestic payment which will be processed by the ASPSPs as a Single Immediate Payment (SIP) via Faster Payments. Single domestic payments through other payment schemes can be initiated as described in section ",
+                    {
+                      "text": "Single Domestic Payments – BACS and CHAPS",
+                      "bold": true,
+                      "href": "https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-supplementary-information/latest/#SIP-BACS-CHAPS"
+                    },
+                    {
+                      "text": ".",
+                      "href": "https://standards.openbanking.org.uk/customer-experience-guidelines/payment-initiation-services/single-domestic-payments-supplementary-information/v4-0-1-draft1#SIP-BACS-CHAPS"
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    {
+                      "text": "What the research says",
+                      "bold": true
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    "“Consumer research has shown that 64% of customersprefer to be shown confirmation that the payment has been received at the TPP. This would provide reassurance that the process has worked.”"
+                  ]
+                },
+                {
+                  "type": "p",
+                  "runs": [
+                    {
+                      "text": "Click for customer research",
+                      "href": "https://standards.openbanking.org.uk/customer-experience-guidelines/appendices/cx-guidelines-consultation-research-data/latest/"
+                    }
+                  ]
                 }
               ]
             }
