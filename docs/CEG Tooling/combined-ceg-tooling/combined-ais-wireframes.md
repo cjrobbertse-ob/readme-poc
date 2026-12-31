@@ -198,7 +198,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Confirm outcome |
+| Stage | Data Request Confirmation |
 | Source | Illustrative variation |
 | Back allowed | No |
 
