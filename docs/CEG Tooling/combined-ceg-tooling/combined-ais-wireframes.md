@@ -90,7 +90,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | AISP |
-| Stage | Review request and consent |
+| Stage | Review Data Request & Consent |
 | Source | Illustrative variation |
 
 | Element           | Text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Roundel | Goes to           | Show when                                                                     |
