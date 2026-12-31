@@ -175,7 +175,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Select accounts |
+| Stage | Select Accounts & Proceed |
 | Source | Illustrative variation |
 | Back allowed | No |
 
