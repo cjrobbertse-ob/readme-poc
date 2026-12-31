@@ -284,7 +284,7 @@ Use these screen definitions to run both AIS variants in one simulator. The scre
 | Setting | Value |
 | --- | --- |
 | Party | ASPSP |
-| Stage | Confirm outcome |
+| Stage | Select Accounts & Proceed |
 | Source | Illustrative variation |
 | Outcome | Consent issue |
 | Outcome summary | You have no business accounts you are authorised to share. No data was shared. |
